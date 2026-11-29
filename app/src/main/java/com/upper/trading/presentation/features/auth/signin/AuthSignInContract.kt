@@ -7,6 +7,7 @@ import com.upper.trading.R
 import com.upper.trading.core.utils.UiText
 import com.upper.trading.domain.model.Country
 import com.upper.trading.domain.model.CountryPickerData
+import com.upper.trading.domain.model.OtpChannel
 import com.upper.trading.presentation.base.UiEffect
 import com.upper.trading.presentation.base.UiIntent
 import com.upper.trading.presentation.base.UiState
@@ -17,7 +18,29 @@ enum class AuthTab(@param:StringRes val titleRes: Int) {
     SIGN_UP(R.string.sign_up)
 }
 
-enum class AuthInputMode { EMAIL, PHONE }
+enum class AuthInputMode(@param:StringRes val titleRes: Int) {
+    EMAIL(R.string.email),
+    PHONE(R.string.phone_number);
+
+    fun getOtpChannel(): OtpChannel = when (this) {
+        EMAIL -> OtpChannel.Email
+        PHONE -> OtpChannel.Sms
+    }
+
+    /** Formats the OTP/auth destination consistently across Auth screens. */
+    fun formatDestination(
+        email: String,
+        dialCode: Int,
+        phoneNumber: String
+    ): String = when (this) {
+        EMAIL -> email.trim()
+        PHONE -> "+$dialCode ${phoneNumber.trim()}"
+    }
+}
+
+/** Extracts digits from a dial code string (e.g. "+84" -> 84), falling back to 0 when invalid. */
+fun String.toDialCodeIntOrDefault(): Int =
+    filter { it.isDigit() }.toIntOrNull() ?: 0
 
 @Immutable
 data class SignInFormState(
@@ -25,7 +48,7 @@ data class SignInFormState(
     val email: String = "",
     val phoneNumber: String = "",
     val country: Country = Country(),
-    val isCountryPickerOpen: Boolean = false,       // dropdown trailingIcon
+    val isShowCountryBottomSheet: Boolean = false,
     val password: String = "",
     val isPasswordHidden: Boolean = true,
     val hasSubmitted: Boolean = false,
@@ -37,7 +60,7 @@ data class SignInFormState(
         inputMode = inputMode,
         email = email,
         phoneNumber = phoneNumber,
-        dialCode = country.dialCode.filter { it.isDigit() }.toIntOrNull() ?: 0,
+        dialCode = country.dialCode.toDialCodeIntOrDefault(),
         fromOnboarding = fromOnboarding
     )
 }
@@ -48,7 +71,7 @@ data class SignUpFormState(
     val email: String = "",
     val phoneNumber: String = "",
     val country: Country = Country(),
-    val isCountryPickerOpen: Boolean = false,           // dropdown trailingIcon
+    val isShowCountryBottomSheet: Boolean = false,
     val password: String = "",
     val confirmPassword: String = "",
     val isPasswordHidden: Boolean = true,
@@ -64,7 +87,7 @@ data class SignUpFormState(
         inputMode = inputMode,
         email = email,
         phoneNumber = phoneNumber,
-        dialCode = country.dialCode.filter { it.isDigit() }.toIntOrNull() ?: 0,
+        dialCode = country.dialCode.toDialCodeIntOrDefault(),
         fromOnboarding = fromOnboarding
     )
 }
@@ -93,9 +116,9 @@ data class AuthSignInState(
 
     val isCurrentFormOpenCountryBottomSheet: Boolean
         get() = if (authTab == AuthTab.SIGN_IN) {
-            signInForm.isCountryPickerOpen
+            signInForm.isShowCountryBottomSheet
         } else {
-            signUpForm.isCountryPickerOpen
+            signUpForm.isShowCountryBottomSheet
         }
 
     val currentCountrySelected: Country
@@ -118,7 +141,7 @@ sealed interface AuthSignInIntent : UiIntent {
     data class OnPasswordChanged(val password: String) : AuthSignInIntent
     data class OnConfirmPasswordChanged(val confirmPassword: String) : AuthSignInIntent
 
-    data class OnSearchCountry(val query: String): AuthSignInIntent
+    data class OnSearchCountry(val query: String) : AuthSignInIntent
 
     // Form actions
     data object TogglePasswordVisibility : AuthSignInIntent
@@ -136,6 +159,7 @@ sealed interface AuthSignInIntent : UiIntent {
     data class OnAppleSignInFailed(val error: UiText) : AuthSignInIntent
     data object SignInWithBiometric : AuthSignInIntent
     data class OnBiometricSuccess(val signatureString: String, val challengeNonce: String) : AuthSignInIntent
+
     data class OnBiometricFailed(val errorMessage: UiText) : AuthSignInIntent
     data object DismissBiometricEnrollDialog : AuthSignInIntent
     data object ConfirmBiometricEnrollment : AuthSignInIntent
@@ -161,6 +185,7 @@ sealed interface AuthSignInEffect : UiEffect {
         val cryptoObject: BiometricPrompt.CryptoObject,
         val challengeNonce: String
     ) : AuthSignInEffect
+
     data object NavigateToBiometricEnrollment : AuthSignInEffect
     data object LaunchGoogleSignIn : AuthSignInEffect
     data object LaunchAppleSignIn : AuthSignInEffect

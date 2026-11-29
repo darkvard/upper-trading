@@ -41,3 +41,6 @@ sealed interface SignUpCredentials {
     data class Email(val email: String, val password: String) : SignUpCredentials
     data class Phone(val countryDialCode: String, val phone: String, val password: String) : SignUpCredentials
 }
+
+/** Thrown when an OTP action token is missing or expired before executing a protected action. */
+class ActionTokenExpiredException : IllegalStateException("Action token is missing or expired")

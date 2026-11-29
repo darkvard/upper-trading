@@ -5,16 +5,13 @@ import com.upper.trading.R
 import com.upper.trading.core.biometric.BiometricAuthManager
 import com.upper.trading.core.biometric.BiometricStatus
 import com.upper.trading.core.utils.UiText
-import com.upper.trading.domain.model.Country
-import com.upper.trading.domain.model.CountryPickerData
 import com.upper.trading.domain.model.SignInCredentials
 import com.upper.trading.domain.model.SignUpCredentials
 import com.upper.trading.domain.repository.AuthRepository
 import com.upper.trading.domain.usecase.auth.SignInUseCase
 import com.upper.trading.domain.usecase.auth.SignUpUseCase
-import com.upper.trading.domain.usecase.country.GetDefaultCountryUseCase
-import com.upper.trading.domain.usecase.country.GetGroupedCountriesUseCase
-import com.upper.trading.domain.usecase.country.GetPopularCountriesUseCase
+import com.upper.trading.domain.usecase.country.GetCountryUseCase
+import com.upper.trading.domain.usecase.country.SearchCountryUseCase
 import com.upper.trading.domain.validator.UserCredentialValidator
 import com.upper.trading.presentation.base.BaseViewModel
 import com.upper.trading.presentation.features.auth.signin.AuthSignInEffect.ShowToast
@@ -22,8 +19,6 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.collections.immutable.toImmutableList
-import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -40,9 +35,8 @@ class AuthSignInViewModel @AssistedInject constructor(
     private val signUpUseCase: SignUpUseCase,
     private val authRepository: AuthRepository,
     private val biometricAuthManager: BiometricAuthManager,
-    private val getPopularCountries: GetPopularCountriesUseCase,
-    private val getGroupedCountries: GetGroupedCountriesUseCase,
-    private val getDefaultCountry: GetDefaultCountryUseCase
+    private val getCountryUseCase: GetCountryUseCase,
+    private val searchCountryUseCase: SearchCountryUseCase
 ) : BaseViewModel<AuthSignInState, AuthSignInIntent, AuthSignInEffect>(
     initialState = AuthSignInState.from(isSignUp, fromOnboarding)
 ) {
@@ -60,10 +54,9 @@ class AuthSignInViewModel @AssistedInject constructor(
     private var confirmPasswordValidationJob: Job? = null
 
     companion object {
-        private const val TYPING_DEBOUNCE_MS = 600L
+        private const val TYPING_DEBOUNCE_MS = 450L
     }
 
-    private var cachedGroupedCountries: Map<Char, List<Country>> = emptyMap()
     private var isAwaitingEnrollment: Boolean = false
 
     init {
@@ -78,20 +71,12 @@ class AuthSignInViewModel @AssistedInject constructor(
 
     private fun setupInitialCountries() {
         viewModelScope.launch {
-            val defaultCountry = getDefaultCountry()
-            val groupedMap = getGroupedCountries().toImmutableMap()
-            val popularList = getPopularCountries().toImmutableList()
-
-            cachedGroupedCountries = groupedMap
-
+            val countryData = getCountryUseCase()
             setState {
                 copy(
-                    countryPicker = CountryPickerData(
-                        popularCountries = popularList,
-                        groupedCountries = groupedMap
-                    ),
-                    signInForm = signInForm.copy(country = defaultCountry),
-                    signUpForm = signUpForm.copy(country = defaultCountry)
+                    countryPicker = countryData.pickerData,
+                    signInForm = signInForm.copy(country = countryData.defaultCountry),
+                    signUpForm = signUpForm.copy(country = countryData.defaultCountry)
                 )
             }
         }
@@ -249,7 +234,7 @@ class AuthSignInViewModel @AssistedInject constructor(
 
             is AuthSignInIntent.OnSearchCountry -> {
                 viewModelScope.launch {
-                    val filtered = getGroupedCountries(intent.query)
+                    val filtered = searchCountryUseCase(intent.query)
                     setState {
                         copy(countryPicker = countryPicker.copy(groupedCountries = filtered.toPersistentMap()))
                     }
@@ -267,22 +252,20 @@ class AuthSignInViewModel @AssistedInject constructor(
             }
 
             AuthSignInIntent.ToggleCountryBottomSheetVisibility -> {
+                val nextVisible = !currentState.isCurrentFormOpenCountryBottomSheet
                 setState {
-                    val isOpen = !isCurrentFormOpenCountryBottomSheet
-                    val resetPicker = if (!isOpen) {
-                        countryPicker.copy(groupedCountries = cachedGroupedCountries.toPersistentMap())
-                    } else countryPicker
-
                     if (authTab == AuthTab.SIGN_IN) {
-                        copy(
-                            signInForm = signInForm.copy(isCountryPickerOpen = isOpen),
-                            countryPicker = resetPicker
-                        )
+                        copy(signInForm = signInForm.copy(isShowCountryBottomSheet = nextVisible))
                     } else {
-                        copy(
-                            signUpForm = signUpForm.copy(isCountryPickerOpen = isOpen),
-                            countryPicker = resetPicker
-                        )
+                        copy(signUpForm = signUpForm.copy(isShowCountryBottomSheet = nextVisible))
+                    }
+                }
+                if (!nextVisible) {
+                    viewModelScope.launch {
+                        val reset = searchCountryUseCase("")
+                        setState {
+                            copy(countryPicker = countryPicker.copy(groupedCountries = reset.toPersistentMap()))
+                        }
                     }
                 }
             }
@@ -620,11 +603,6 @@ class AuthSignInViewModel @AssistedInject constructor(
             signUpUseCase(form.toCredentials())
                 .onSuccess {
                     val isEmail = form.inputMode == AuthInputMode.EMAIL
-                    val destination = if (isEmail) {
-                        form.email
-                    } else {
-                        "${form.country.code} ${form.phoneNumber}"
-                    }
                     setState {
                         copy(
                             isLoading = false,

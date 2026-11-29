@@ -115,5 +115,28 @@
     <string name="notif_channel_disabled_desc">Notifications for verification codes are turned off in system settings. Please enable them to receive your OTP code.</string>
 
     <string name="no_results_for_query">No results for \"%1$s\"</string>
+    <string name="forgot_password_desc">Enter your registered email address or phone number to receive a verification code</string>
+    <string name="send_code">Send Code</string>
+    <string name="remember_password">Remember password?</string>
+    <string name="create_new_password">Create New Password</string>
+    <string name="create_new_password_desc">Your new password must be different from previously used password</string>
+    <string name="new_password">New Password</string>
+    <string name="reset_password">Reset Password</string>
+
+    <string name="password_criteria_min_length">At least %1$d characters</string>
+    <string name="password_criteria_first_letter_uppercase">First letter must be uppercase</string>
+    <string name="password_criteria_include_number">Include a number</string>
+    <string name="password_criteria_include_special_char">Include a special character</string>
+    <string name="password_reset_success">Password has been reset successfully</string>
+    <string name="otp_code_sent">Verification code has been sent</string>
+    <string name="error_invalid_input">Please check your input</string>
+    <string name="error_generic">An error occurred, please try again</string>
+    <string name="error_otp_session_expired">Your verification session has expired. Please verify OTP again.</string>
+
+    <!-- Create Password Confirmation Dialog -->
+    <string name="dialog_cancel_create_password_title">Discard password reset?</string>
+    <string name="dialog_cancel_create_password_desc">If you exit now, your new password will not be saved and you will need to verify again.</string>
+    <string name="dialog_leave">Leave</string>
+    <string name="dialog_stay">Stay</string>
 
 </resources>

@@ -21,3 +21,9 @@ data class CountryPickerData(
     val popularCountries: ImmutableList<Country> = persistentListOf(),
     val groupedCountries: ImmutableMap<Char, List<Country>> = persistentMapOf()
 )
+
+@Immutable
+data class CountrySelectionData(
+    val defaultCountry: Country = Country(),
+    val pickerData: CountryPickerData = CountryPickerData()
+)

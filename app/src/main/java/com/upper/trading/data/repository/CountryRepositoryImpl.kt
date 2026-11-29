@@ -11,19 +11,31 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class CountryRepositoryImpl @Inject constructor(
     @param:ApplicationContext private val context: Context,
     @param:DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
     private val remoteConfig: RemoteConfigManager
 ) : CountryRepository {
 
+    private var cachedCountries: List<Country>? = null
+    private var cachedGroupedCountries: Map<Char, List<Country>>? = null
+
     private val countryMap: Map<String, Country> by lazy {
         CountryLocalDataSource.COUNTRIES.associateBy { it.code.uppercase() }
     }
 
     override suspend fun getCountries(): List<Country> = withContext(defaultDispatcher) {
-        CountryLocalDataSource.COUNTRIES
+        cachedCountries ?: CountryLocalDataSource.COUNTRIES.also { cachedCountries = it }
+    }
+
+    override suspend fun getGroupedCountries(): Map<Char, List<Country>> = withContext(defaultDispatcher) {
+        cachedGroupedCountries ?: getCountries()
+            .sortedBy { it.name }
+            .groupBy { it.name.firstOrNull()?.uppercaseChar() ?: '#' }
+            .also { cachedGroupedCountries = it }
     }
 
     override suspend fun getPopularCountries(): List<Country> = withContext(defaultDispatcher) {

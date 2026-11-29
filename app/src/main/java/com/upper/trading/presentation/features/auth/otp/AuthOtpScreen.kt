@@ -43,7 +43,6 @@ import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.core.utils.bounceClick
 import com.upper.trading.presentation.components.button.AppPrimaryButton
-import com.upper.trading.presentation.components.dialog.LocalAppDialog
 import com.upper.trading.presentation.components.layout.ProgressBarActionLayout
 import com.upper.trading.presentation.components.state.LocalAppState
 import com.upper.trading.presentation.features.auth.otp.components.OtpTextField
@@ -51,6 +50,7 @@ import com.upper.trading.presentation.features.auth.otp.components.rememberOtpPe
 import com.upper.trading.presentation.features.auth.otp.components.rememberOtpTextFieldState
 import com.upper.trading.presentation.features.auth.signin.AuthInputMode
 import com.upper.trading.presentation.navigation.AuthNavKey
+import com.upper.trading.presentation.navigation.ForgotPasswordFlowStep
 import com.upper.trading.presentation.navigation.RegistrationFlowStep
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -61,7 +61,7 @@ fun AuthOtpRoute(
     navKeyOtp: AuthNavKey.Otp,
     onBackClick: () -> Unit,
     onCloseClick: () -> Unit,
-    onNextClick: () -> Unit,
+    onNextClick: (actionToken: String) -> Unit,
     viewmodel: AuthOtpViewModel = hiltViewModel(
         creationCallback = { factory: AuthOtpViewModel.Factory ->
             factory.create(navKeyOtp = navKeyOtp)
@@ -69,9 +69,10 @@ fun AuthOtpRoute(
     )
 ) {
     val uiState by viewmodel.state.collectAsStateWithLifecycle()
-    val snackbar = LocalAppState.current.snackbar
+    val appState = LocalAppState.current
+    val snackbar = appState.snackbar
     val context = LocalContext.current
-    val appDialog = LocalAppDialog.current
+    val appDialog = appState.dialog
 
     val onSendOtpWithPermissionCheck = rememberOtpPermissionHandler(
         appDialog = appDialog,
@@ -95,8 +96,8 @@ fun AuthOtpRoute(
 
     ObserveAsEvents(viewmodel.effect) { effect ->
         when (effect) {
-            AuthOtpEffect.NavigateSuccessScreen -> {
-                onNextClick()
+            is AuthOtpEffect.NavigateSuccessScreen -> {
+                onNextClick(effect.actionToken)
             }
 
             is AuthOtpEffect.ShowToast -> {
@@ -135,11 +136,11 @@ fun AuthOtpScreen(
     onResendClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val progressBarState = remember(uiState.fromOnboarding) {
-        if (uiState.fromOnboarding) {
-            RegistrationFlowStep.OTP.toProgressBarState()
-        } else {
-            null
+    val progressBarState = remember(uiState.fromOnboarding, uiState.isForgotPassword) {
+        when {
+            uiState.isForgotPassword -> ForgotPasswordFlowStep.OTP.toProgressBarState()
+            uiState.fromOnboarding -> RegistrationFlowStep.OTP.toProgressBarState()
+            else -> null
         }
     }
 

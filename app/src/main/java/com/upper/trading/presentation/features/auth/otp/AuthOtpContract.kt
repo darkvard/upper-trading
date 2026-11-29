@@ -17,6 +17,8 @@ data class AuthOtpUiState(
     val dialCode: Int = 0,
     val phoneNumber: String = "",
     val fromOnboarding: Boolean = true,
+    val isForgotPassword: Boolean = false,
+    val autoSendOtp: Boolean = false,
     val digitCount: Int = 6,
     val digitInput: ImmutableList<Int> = persistentListOf(),
     val isValid: Boolean? = null,
@@ -30,7 +32,11 @@ data class AuthOtpUiState(
     val isEmailChannel get() = inputMode == AuthInputMode.EMAIL
 
     val destination: String
-        get() = if (isEmailChannel) email else "+$dialCode $phoneNumber"
+        get() = inputMode.formatDestination(
+            email = email,
+            dialCode = dialCode,
+            phoneNumber = phoneNumber
+        )
 
     val isButtonEnabled: Boolean
         get() = if (!hasSentOtp) canSendOtp else (digitInput.size == digitCount && !isLoading)
@@ -48,7 +54,9 @@ data class AuthOtpUiState(
                 email = navKeyOtp.email,
                 dialCode = navKeyOtp.dialCode,
                 phoneNumber = navKeyOtp.phoneNumber,
-                fromOnboarding = navKeyOtp.fromOnboarding
+                fromOnboarding = navKeyOtp.fromOnboarding,
+                isForgotPassword = navKeyOtp.isForgotPassword,
+                autoSendOtp = navKeyOtp.autoSendOtp
             )
         }
     }
@@ -64,6 +72,6 @@ sealed interface AuthOtpIntent : UiIntent {
 
 sealed interface AuthOtpEffect : UiEffect {
     data class ShowToast(val isSuccess: Boolean, val message: UiText) : AuthOtpEffect
-    data object NavigateSuccessScreen : AuthOtpEffect
+    data class NavigateSuccessScreen(val actionToken: String = "") : AuthOtpEffect
     data class ShowOtpNotification(val otpCode: String, val destination: String? = null) : AuthOtpEffect
 }

@@ -17,12 +17,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
@@ -45,13 +48,32 @@ fun AppPrimaryButton(
     color: Color = AppColor.primarySurface,
     shape: Shape = RoundedCornerShape(4.dp),
     textStyle: TextStyle = MaterialTheme.typography.titleLarge,
-    isThrottled: Boolean = true
+    isThrottled: Boolean = true,
+    autoDismissKeyboard: Boolean = true
 ) {
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+
+    LaunchedEffect(isLoading) {
+        if (isLoading && autoDismissKeyboard) {
+            keyboardController?.hide()
+            focusManager.clearFocus()
+        }
+    }
+
     val isClickable = enabled && !isLoading
+    val handleClick = {
+        if (autoDismissKeyboard) {
+            keyboardController?.hide()
+            focusManager.clearFocus()
+        }
+        onClick()
+    }
+
     val clickModifier = if (isThrottled) {
-        Modifier.bounceClick(enabled = isClickable) { onClick() }
+        Modifier.bounceClick(enabled = isClickable) { handleClick() }
     } else {
-        Modifier.scaleClick { if (isClickable) onClick() }
+        Modifier.scaleClick { if (isClickable) handleClick() }
     }
 
     Box(

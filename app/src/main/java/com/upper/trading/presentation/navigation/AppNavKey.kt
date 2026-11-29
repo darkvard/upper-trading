@@ -19,9 +19,11 @@ sealed interface OnboardingNavKey: AppNavKey {
 
 @Serializable
 sealed interface AuthNavKey: AppNavKey {
+
     @Serializable data class SignIn(
         val isSignUp: Boolean = false,
-        val showProgressBar: Boolean = true
+        val showProgressBar: Boolean = true,
+        val isSkipTransitionAnimation: Boolean = true,
     ): AuthNavKey
 
     @Serializable
@@ -30,10 +32,24 @@ sealed interface AuthNavKey: AppNavKey {
         val email: String = "",
         val phoneNumber: String = "",
         val dialCode: Int = 0,
-        val fromOnboarding: Boolean = true
-    ): AuthNavKey
+        val fromOnboarding: Boolean = true,
+        val isForgotPassword: Boolean = false,
+        val autoSendOtp: Boolean = false,
+        val isSkipTransitionAnimation: Boolean = true,
+        ): AuthNavKey
 
-    @Serializable data object PinSetup: AuthNavKey
+    @Serializable data class ForgotPassword(
+        val isFromSignIn: Boolean = true,
+        val showProgressBar: Boolean = true,
+        val isSkipTransitionAnimation: Boolean = true,
+        ): AuthNavKey
+
+    @Serializable data class CreatePassword(
+        val actionToken: String = "",
+        val showProgressBar: Boolean = true,
+        val isSkipTransitionAnimation: Boolean = true,
+        ): AuthNavKey
+
     @Serializable data object Welcome: AuthNavKey
 }
 

@@ -65,8 +65,10 @@ fun ProgressBarActionLayout(
     bodyContent: @Composable ColumnScope.() -> Unit
 ) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .then(modifier)
             .statusBarsPadding()
     ) {
         Row(

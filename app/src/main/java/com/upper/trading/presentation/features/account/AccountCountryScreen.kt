@@ -1,4 +1,4 @@
-package com.upper.trading.presentation.features.kyc.account
+package com.upper.trading.presentation.features.account
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column

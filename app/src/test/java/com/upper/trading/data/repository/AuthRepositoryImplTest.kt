@@ -16,6 +16,7 @@ import com.upper.trading.data.remote.dto.auth.RefreshTokenRequestDto
 import com.upper.trading.data.remote.dto.auth.ResetPasswordRequestDto
 import com.upper.trading.data.remote.dto.auth.SignInRequestDto
 import com.upper.trading.data.remote.dto.auth.SignUpRequestDto
+import com.upper.trading.domain.model.ActionTokenExpiredException
 import com.upper.trading.domain.model.SignInCredentials
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -87,6 +88,14 @@ class AuthRepositoryImplTest {
         assertTrue(result.isSuccess)
         assertEquals("", fakeLocalDataSource.savedAccessToken)
         assertEquals("", fakeLocalDataSource.savedRefreshToken)
+    }
+
+    @Test
+    fun `resetPassword fails fast with ActionTokenExpiredException when actionToken is blank`() = runTest {
+        val result = repository.resetPassword(actionToken = "", newPassword = "NewPassword1!")
+
+        assertTrue(result.isFailure)
+        assertTrue(result.exceptionOrNull() is ActionTokenExpiredException)
     }
 
     private class FakeAuthRemoteDataSource : AuthRemoteDataSource {

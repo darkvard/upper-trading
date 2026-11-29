@@ -64,7 +64,7 @@ abstract class BaseViewModel<S: UiState, I: UiIntent, E: UiEffect>(initialState:
      * @return The newly launched [Job].
      */
     protected fun <T : Job?> T.launchDebounced(
-        delayMs: Long = 600L,
+        delayMs: Long = 450L,
         block: suspend () -> Unit
     ): Job {
         this?.cancel()

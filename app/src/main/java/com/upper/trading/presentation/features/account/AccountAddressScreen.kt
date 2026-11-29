@@ -1,4 +1,4 @@
-package com.upper.trading.presentation.features.kyc.account
+package com.upper.trading.presentation.features.account
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,7 +21,7 @@ import com.upper.trading.presentation.components.layout.ProgressBarActionLayout
 import com.upper.trading.presentation.components.layout.ProgressBarState
 
 @Composable
-fun AccountPersonalScreen(
+fun AccountAddressScreen(
     onBackClick: () -> Unit,
     onCloseClick: () -> Unit,
     onNextClick: () -> Unit,
@@ -55,7 +55,7 @@ fun AccountPersonalScreen(
                 }.orEmpty()
 
                 Text(
-                    text = "Personal Information & Email$progressText",
+                    text = "Home Address & Country$progressText",
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
@@ -74,9 +74,9 @@ fun AccountPersonalScreen(
 
 @ThemePreviews
 @Composable
-fun PreviewAccountPersonalScreen() {
+fun PreviewAccountAddressScreen() {
     TradingPreview {
-        AccountPersonalScreen(
+        AccountAddressScreen(
             onBackClick = {},
             onCloseClick = {},
             onNextClick = {}

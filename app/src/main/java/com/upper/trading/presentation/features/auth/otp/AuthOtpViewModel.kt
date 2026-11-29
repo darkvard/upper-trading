@@ -49,6 +49,23 @@ class AuthOtpViewModel @AssistedInject constructor(
                 setState { copy(hasDeniedNotificationPermission = isDenied) }
             }
         }
+        if (navKeyOtp.autoSendOtp) {
+            setState {
+                copy(
+                    hasSentOtp = true,
+                    isResending = false,
+                    digitInput = persistentListOf(),
+                    isValid = null
+                )
+            }
+            startResendCountdown(RESEND_COUNTDOWN)
+            sendEffect(
+                AuthOtpEffect.ShowOtpNotification(
+                    otpCode = MockAuthConstants.currentActiveOtp,
+                    destination = currentState.destination
+                )
+            )
+        }
     }
 
     override fun onIntent(intent: AuthOtpIntent) {
@@ -79,16 +96,15 @@ class AuthOtpViewModel @AssistedInject constructor(
         viewModelScope.launch {
             setState { copy(isLoading = true) }
 
-            val channel = if (currentState.isEmailChannel) OtpChannel.Email else OtpChannel.Sms
             val result = verifyOtpUseCase(
-                channel = channel,
+                channel = currentState.inputMode.getOtpChannel(),
                 destination = currentState.destination,
                 purpose = OtpPurpose.SIGN_UP,
                 code = otpCode
             )
 
             result.fold(
-                onSuccess = {
+                onSuccess = { actionToken ->
                     setState { copy(isValid = true, isLoading = false) }
                     sendEffect(
                         AuthOtpEffect.ShowToast(
@@ -96,7 +112,8 @@ class AuthOtpViewModel @AssistedInject constructor(
                             message = UiText.StringResource(R.string.otp_verified_success)
                         )
                     )
-                    sendEffect(AuthOtpEffect.NavigateSuccessScreen)
+                    delay(300L)
+                    sendEffect(AuthOtpEffect.NavigateSuccessScreen(actionToken = actionToken))
                 },
                 onFailure = { error ->
                     setState { copy(isValid = false, isLoading = false) }
@@ -118,15 +135,13 @@ class AuthOtpViewModel @AssistedInject constructor(
         val state = currentState
         if (!state.canSendOtp) return
         val currentDestination = state.destination
-        val isEmail = state.isEmailChannel
         val isFirstTime = !state.hasSentOtp
 
         viewModelScope.launch {
             setState { copy(isResending = true) }
 
-            val channel = if (isEmail) OtpChannel.Email else OtpChannel.Sms
             val result = sendOtpUseCase(
-                channel = channel,
+                channel = state.inputMode.getOtpChannel(),
                 destination = currentDestination,
                 purpose = OtpPurpose.SIGN_UP
             )

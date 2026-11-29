@@ -45,7 +45,5 @@ class AppDialogHostState(initialData: AppDialogData? = null) {
     }
 }
 
-val LocalAppDialog = staticCompositionLocalOf { AppDialogHostState() }
-
 @Composable
 fun rememberAppDialogHostState(): AppDialogHostState = remember { AppDialogHostState() }

@@ -58,9 +58,8 @@ import com.upper.trading.core.utils.findFragmentActivity
 import com.upper.trading.presentation.components.bottomsheet.country.CountryBottomSheet
 import com.upper.trading.presentation.components.dialog.AppDialogData
 import com.upper.trading.presentation.components.dialog.DialogType
-import com.upper.trading.presentation.components.dialog.LocalAppDialog
 import com.upper.trading.presentation.components.layout.ProgressBarActionLayout
-import com.upper.trading.presentation.components.snackbar.LocalAppSnackbar
+import com.upper.trading.presentation.components.state.LocalAppState
 import com.upper.trading.presentation.components.tab.AppSegmentedControl
 import com.upper.trading.presentation.features.auth.signin.components.AuthSignInFingerprint
 import com.upper.trading.presentation.features.auth.signin.components.AuthSignInForm
@@ -127,7 +126,7 @@ fun AuthSignInRoute(
     )
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val snackbar = LocalAppSnackbar.current
+    val snackbar = LocalAppState.current.snackbar
     val context = LocalContext.current
     val activity = remember(context) { context.findFragmentActivity() }
     val socialAuthHandler = rememberSocialAuthHandler(onIntent = viewModel::onIntent)
@@ -194,7 +193,7 @@ fun AuthSignInScreen(
     onIntent: (AuthSignInIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val appDialog = LocalAppDialog.current
+    val appDialog = LocalAppState.current.dialog
 
     AuthSignInContent(
         state = state,

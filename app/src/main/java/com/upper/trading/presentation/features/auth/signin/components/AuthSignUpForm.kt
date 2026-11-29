@@ -36,8 +36,9 @@ import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.presentation.components.button.AppPrimaryButton
 import com.upper.trading.presentation.components.textfield.AppSecureTextField
+import com.upper.trading.presentation.components.auth.AuthInputModeField
+import com.upper.trading.presentation.features.auth.signin.AuthInputMode
 import com.upper.trading.presentation.features.auth.signin.AuthSignInIntent
-import com.upper.trading.presentation.features.auth.signin.AuthTab
 import com.upper.trading.presentation.features.auth.signin.SignUpFormState
 
 @Immutable
@@ -72,12 +73,16 @@ fun AuthSignUpForm(
         modifier = modifier,
     ) {
         AuthInputModeField(
-            authTab = AuthTab.SIGN_UP,
             inputMode = formState.inputMode,
             emailState = emailState,
             phoneState = phoneState,
             countryDialCode = formState.country.dialCode,
             countryFlag = formState.country.flagRes,
+            headerActionText = if (formState.inputMode == AuthInputMode.EMAIL) {
+                stringResource(R.string.sign_up_with_phone)
+            } else {
+                stringResource(R.string.sign_up_with_email)
+            },
             emailError = formState.emailError?.asString(),
             phoneError = formState.phoneError?.asString(),
             onModeChange = {
@@ -86,7 +91,7 @@ fun AuthSignUpForm(
             onCountryClick = {
                 onIntent(AuthSignInIntent.ToggleCountryBottomSheetVisibility)
             },
-            isCountryPickerExpanded = formState.isCountryPickerOpen
+            isShowCountryBottomSheet = formState.isShowCountryBottomSheet
         )
 
         Spacer(modifier = Modifier.height(style.itemSpacing))

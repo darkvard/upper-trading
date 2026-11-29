@@ -13,6 +13,7 @@ import com.upper.trading.data.remote.dto.auth.ResetPasswordRequestDto
 import com.upper.trading.data.remote.dto.auth.SignInRequestDto
 import com.upper.trading.data.remote.dto.auth.SignUpRequestDto
 import com.upper.trading.domain.model.AccountCompletionState
+import com.upper.trading.domain.model.ActionTokenExpiredException
 import com.upper.trading.domain.model.AuthResult
 import com.upper.trading.domain.model.OtpChannel
 import com.upper.trading.domain.model.OtpPurpose
@@ -38,7 +39,7 @@ class AuthRepositoryImpl @Inject constructor(
         val response = when (credentials) {
             is SignInCredentials.Email -> remoteDataSource.signIn(
                 SignInRequestDto(
-                    loginType = "EMAIL",
+                    loginType = AuthApiValues.LOGIN_TYPE_EMAIL,
                     identifier = credentials.email,
                     password = credentials.password,
                     deviceId = resolvedDeviceId
@@ -46,7 +47,7 @@ class AuthRepositoryImpl @Inject constructor(
             )
             is SignInCredentials.Phone -> remoteDataSource.signIn(
                 SignInRequestDto(
-                    loginType = "PHONE",
+                    loginType = AuthApiValues.LOGIN_TYPE_PHONE,
                     identifier = "${credentials.countryDialCode}${credentials.phone}",
                     password = credentials.password,
                     deviceId = resolvedDeviceId
@@ -54,14 +55,14 @@ class AuthRepositoryImpl @Inject constructor(
             )
             is SignInCredentials.Google -> remoteDataSource.oauthSignIn(
                 OAuthSignInRequestDto(
-                    provider = "GOOGLE",
+                    provider = AuthApiValues.PROVIDER_GOOGLE,
                     idToken = credentials.idToken,
                     deviceId = resolvedDeviceId
                 )
             )
             is SignInCredentials.Apple -> remoteDataSource.oauthSignIn(
                 OAuthSignInRequestDto(
-                    provider = "APPLE",
+                    provider = AuthApiValues.PROVIDER_APPLE,
                     idToken = credentials.idToken,
                     deviceId = resolvedDeviceId
                 )
@@ -104,12 +105,12 @@ class AuthRepositoryImpl @Inject constructor(
     override suspend fun signUp(credentials: SignUpCredentials): Result<AuthResult> = runCatching {
         val request = when (credentials) {
             is SignUpCredentials.Email -> SignUpRequestDto(
-                loginType = "EMAIL",
+                loginType = AuthApiValues.LOGIN_TYPE_EMAIL,
                 identifier = credentials.email,
                 password = credentials.password
             )
             is SignUpCredentials.Phone -> SignUpRequestDto(
-                loginType = "PHONE",
+                loginType = AuthApiValues.LOGIN_TYPE_PHONE,
                 identifier = "${credentials.countryDialCode}${credentials.phone}",
                 password = credentials.password
             )
@@ -121,7 +122,7 @@ class AuthRepositoryImpl @Inject constructor(
     override suspend fun sendOtp(channel: OtpChannel, destination: String, purpose: OtpPurpose): Result<Unit> = runCatching {
         remoteDataSource.sendOtp(
             OtpSendRequestDto(
-                channel = if (channel is OtpChannel.Sms) "SMS" else "EMAIL",
+                channel = channel.toApiChannel(),
                 destination = destination,
                 purpose = purpose.name
             )
@@ -131,7 +132,7 @@ class AuthRepositoryImpl @Inject constructor(
     override suspend fun verifyOtp(channel: OtpChannel, destination: String, purpose: OtpPurpose, code: String): Result<String> = runCatching {
         val res = remoteDataSource.verifyOtp(
             OtpVerifyRequestDto(
-                channel = if (channel is OtpChannel.Sms) "SMS" else "EMAIL",
+                channel = channel.toApiChannel(),
                 destination = destination,
                 purpose = purpose.name,
                 otpCode = code
@@ -145,6 +146,7 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     override suspend fun resetPassword(actionToken: String, newPassword: String): Result<Unit> = runCatching {
+        if (actionToken.isBlank()) throw ActionTokenExpiredException()
         remoteDataSource.resetPassword(ResetPasswordRequestDto(actionToken, newPassword))
     }
 
@@ -171,5 +173,19 @@ class AuthRepositoryImpl @Inject constructor(
                 )
             }
         )
+    }
+
+    private fun OtpChannel.toApiChannel(): String = when (this) {
+        OtpChannel.Sms -> AuthApiValues.CHANNEL_SMS
+        OtpChannel.Email -> AuthApiValues.CHANNEL_EMAIL
+    }
+
+    private object AuthApiValues {
+        const val LOGIN_TYPE_EMAIL = "EMAIL"
+        const val LOGIN_TYPE_PHONE = "PHONE"
+        const val PROVIDER_GOOGLE = "GOOGLE"
+        const val PROVIDER_APPLE = "APPLE"
+        const val CHANNEL_SMS = "SMS"
+        const val CHANNEL_EMAIL = "EMAIL"
     }
 }

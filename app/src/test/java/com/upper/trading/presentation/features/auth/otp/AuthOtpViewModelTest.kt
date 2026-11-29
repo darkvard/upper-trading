@@ -100,7 +100,7 @@ class AuthOtpViewModelTest {
             assertTrue(toastEffect.isSuccess)
 
             val navEffect = awaitItem()
-            assertEquals(AuthOtpEffect.NavigateSuccessScreen, navEffect)
+            assertEquals(AuthOtpEffect.NavigateSuccessScreen("action_token_123"), navEffect)
         }
     }
 

@@ -5,6 +5,8 @@ import com.upper.trading.domain.model.Country
 interface CountryRepository {
     suspend fun getCountries(): List<Country>
 
+    suspend fun getGroupedCountries(): Map<Char, List<Country>>
+
     suspend fun getPopularCountries(): List<Country>
 
     fun getCountryByCode(code: String): Country?

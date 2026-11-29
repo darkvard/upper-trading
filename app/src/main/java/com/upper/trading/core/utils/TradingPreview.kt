@@ -4,8 +4,11 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import com.upper.trading.presentation.components.state.LocalAppState
+import com.upper.trading.presentation.components.state.rememberAppState
 import com.upper.trading.presentation.theme.TradingTheme
 
 /**
@@ -37,10 +40,12 @@ fun TradingPreview(
     content: @Composable () -> Unit
 ) {
     TradingTheme(darkTheme = darkTheme) {
-        Surface(
-            modifier = modifier,
-            color = color ?: MaterialTheme.colorScheme.background,
-            content = content
-        )
+        CompositionLocalProvider(LocalAppState provides rememberAppState()) {
+            Surface(
+                modifier = modifier,
+                color = color ?: MaterialTheme.colorScheme.background,
+                content = content
+            )
+        }
     }
 }

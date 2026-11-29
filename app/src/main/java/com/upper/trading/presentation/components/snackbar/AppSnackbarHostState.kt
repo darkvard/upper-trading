@@ -159,7 +159,5 @@ class AppSnackbarHostState(initialData: AppSnackbarData? = null) {
     }
 }
 
-val LocalAppSnackbar = staticCompositionLocalOf { AppSnackbarHostState() }
-
 @Composable
 fun rememberAppSnackbarHostState(): AppSnackbarHostState = remember { AppSnackbarHostState() }

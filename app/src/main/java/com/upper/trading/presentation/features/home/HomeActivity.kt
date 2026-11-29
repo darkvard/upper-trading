@@ -23,9 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.upper.trading.presentation.components.dialog.AppDialogHost
-import com.upper.trading.presentation.components.dialog.LocalAppDialog
 import com.upper.trading.presentation.components.snackbar.AppSnackbarHost
-import com.upper.trading.presentation.components.snackbar.LocalAppSnackbar
 import com.upper.trading.presentation.components.state.LocalAppState
 import com.upper.trading.presentation.components.state.rememberAppState
 import com.upper.trading.presentation.navigation.AppNavDisplay
@@ -59,11 +57,7 @@ class HomeActivity : FragmentActivity() {
             val appState = rememberAppState()
 
             TradingTheme(darkTheme = isDarkMode) {
-                CompositionLocalProvider(
-                    LocalAppState provides appState,
-                    LocalAppSnackbar provides appState.snackbar,
-                    LocalAppDialog provides appState.dialog
-                ) {
+                CompositionLocalProvider(LocalAppState provides appState) {
                     Surface(
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background
@@ -88,14 +82,11 @@ class HomeActivity : FragmentActivity() {
                 }
             }
         }
-        // [Cold Start]: Không broadcast hay xóa extra ở đây để LaunchedEffect(Unit)
-        // trong AuthOtpScreen đọc và tiêu thụ khi Composable khởi tạo.
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        // [Real-time / Hot Start]: App đang mở sẵn, broadcast ngay cho DisposableEffect đang lắng nghe
         handleOtpNotificationIntent(intent)
     }
 

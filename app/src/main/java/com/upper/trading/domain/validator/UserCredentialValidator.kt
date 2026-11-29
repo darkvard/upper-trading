@@ -104,6 +104,18 @@ class UserCredentialValidator @Inject constructor() {
         return ValidationResult(successful = true)
     }
 
+    fun hasMinLength(password: String, minLength: Int = MIN_PASSWORD_LENGTH): Boolean =
+        password.length >= minLength
+
+    fun hasFirstLetterUppercase(password: String): Boolean =
+        password.firstOrNull()?.isUpperCase() == true
+
+    fun hasNumber(password: String): Boolean =
+        password.any { it.isDigit() }
+
+    fun hasSpecialChar(password: String): Boolean =
+        password.any { !it.isLetterOrDigit() }
+
     fun validateConfirmPassword(
         password: String,
         confirmPassword: String,

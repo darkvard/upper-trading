@@ -1,4 +1,4 @@
-package com.upper.trading.presentation.features.auth.signin.components
+package com.upper.trading.presentation.components.auth
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
@@ -30,7 +30,6 @@ import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.presentation.components.textfield.AppPhoneTextField
 import com.upper.trading.presentation.components.textfield.AppTextField
 import com.upper.trading.presentation.features.auth.signin.AuthInputMode
-import com.upper.trading.presentation.features.auth.signin.AuthTab
 
 @Immutable
 data class AuthInputModeFieldStyle(
@@ -50,25 +49,23 @@ object AuthInputModeFieldDefaults {
  */
 @Composable
 fun AuthInputModeField(
-    authTab: AuthTab,
     inputMode: AuthInputMode,
     emailState: TextFieldState,
     phoneState: TextFieldState,
     countryDialCode: String,
     @DrawableRes countryFlag: Int,
-    onModeChange: (AuthInputMode) -> Unit,
-    onCountryClick: () -> Unit,
+    onModeChange: (AuthInputMode) -> Unit = {},
+    onCountryClick: () -> Unit = {},
     modifier: Modifier = Modifier.fillMaxWidth(),
     style: AuthInputModeFieldStyle = AuthInputModeFieldDefaults.style,
-    isCountryPickerExpanded: Boolean = false,
+    isShowCountryBottomSheet: Boolean = false,
+    headerActionText: String? = null,
     emailError: String? = null,
     phoneError: String? = null,
     emailLabel: String = stringResource(R.string.email),
     phoneLabel: String = stringResource(R.string.mobile_number),
     emailPlaceholder: String = stringResource(R.string.enter_your_email),
     phonePlaceholder: String = stringResource(R.string.enter_your_phone_number),
-    signInWithPhoneText: String = stringResource(R.string.sign_in_with_phone),
-    signInWithEmailText: String = stringResource(R.string.sign_in_with_email),
 ) {
     AnimatedContent(
         targetState = inputMode,
@@ -85,11 +82,7 @@ fun AuthInputModeField(
                     modifier = modifier,
                     label = emailLabel,
                     placeholder = emailPlaceholder,
-                    headerActionText = if (authTab == AuthTab.SIGN_IN) {
-                        signInWithPhoneText
-                    } else {
-                        stringResource(R.string.sign_up_with_phone)
-                    },
+                    headerActionText = headerActionText,
                     onHeaderActionClick = { onModeChange(AuthInputMode.PHONE) },
                     isError = emailError != null,
                     errorMessage = emailError,
@@ -107,14 +100,10 @@ fun AuthInputModeField(
                     countryFlag = countryFlag,
                     onCountryClick = onCountryClick,
                     modifier = modifier,
-                    isExpanded = isCountryPickerExpanded,
+                    isExpanded = isShowCountryBottomSheet,
                     label = phoneLabel,
                     placeholder = phonePlaceholder,
-                    headerActionText = if (authTab == AuthTab.SIGN_IN) {
-                        signInWithEmailText
-                    } else {
-                        stringResource(R.string.sign_up_with_email)
-                    },
+                    headerActionText = headerActionText,
                     onHeaderActionClick = { onModeChange(AuthInputMode.EMAIL) },
                     isError = phoneError != null,
                     errorMessage = phoneError,
@@ -143,7 +132,6 @@ fun PreviewAuthInputModeField() {
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             AuthInputModeField(
-                authTab = AuthTab.SIGN_IN,
                 inputMode = emailInputMode,
                 emailState = emailState,
                 phoneState = phoneState,
@@ -151,11 +139,10 @@ fun PreviewAuthInputModeField() {
                 countryFlag = R.drawable.ic_flag_vn,
                 onModeChange = { emailInputMode = it },
                 onCountryClick = { isCountryPickerOpen = !isCountryPickerOpen },
-                isCountryPickerExpanded = isCountryPickerOpen
+                isShowCountryBottomSheet = isCountryPickerOpen
             )
 
             AuthInputModeField(
-                authTab = AuthTab.SIGN_IN,
                 inputMode = phoneInputMode,
                 emailState = emailState,
                 phoneState = phoneState,
@@ -163,7 +150,7 @@ fun PreviewAuthInputModeField() {
                 countryFlag = R.drawable.ic_flag_vn,
                 onModeChange = { emailInputMode = it },
                 onCountryClick = { isCountryPickerOpen = !isCountryPickerOpen },
-                isCountryPickerExpanded = isCountryPickerOpen
+                isShowCountryBottomSheet = isCountryPickerOpen
             )
         }
     }
