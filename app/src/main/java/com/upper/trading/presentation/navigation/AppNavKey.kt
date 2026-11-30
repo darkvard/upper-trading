@@ -68,6 +68,7 @@ sealed interface KycNavKey : AppNavKey {
 
 @Serializable
 sealed interface SecurityNavKey : AppNavKey {
+    @Serializable data class CreatePasscode(val isStandalone: Boolean = false) : SecurityNavKey
     @Serializable data class AddEmail(val isStandalone: Boolean = true) : SecurityNavKey
     @Serializable data class VerifyEmailOtp(val email: String) : SecurityNavKey
     @Serializable data class AddPhone(val isStandalone: Boolean = true) : SecurityNavKey

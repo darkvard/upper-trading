@@ -4,10 +4,10 @@ import androidx.navigation3.runtime.EntryProviderScope
 import com.upper.trading.presentation.features.account.address.AccountAddressRoute
 import com.upper.trading.presentation.features.account.personal.AccountPersonalRoute
 import com.upper.trading.presentation.navigation.AppNavKey
-import com.upper.trading.presentation.navigation.KycNavKey
 import com.upper.trading.presentation.navigation.MainNavKey
 import com.upper.trading.presentation.navigation.Navigator
 import com.upper.trading.presentation.navigation.ProfileNavKey
+import com.upper.trading.presentation.navigation.SecurityNavKey
 import com.upper.trading.presentation.navigation.stepEntry
 
 fun EntryProviderScope<AppNavKey>.profileGraph(navigator: Navigator<AppNavKey>) {
@@ -30,7 +30,7 @@ fun EntryProviderScope<AppNavKey>.profileGraph(navigator: Navigator<AppNavKey>) 
                 if (entry.isStandalone) {
                     navigator.replaceAll(MainNavKey.Trade)
                 } else {
-                    navigator.push(KycNavKey.Selfie(isStandalone = false))
+                    navigator.push(SecurityNavKey.CreatePasscode(isStandalone = false))
                 }
             }
         )

@@ -33,6 +33,7 @@ import com.upper.trading.presentation.navigation.graph.homeGraph
 import com.upper.trading.presentation.navigation.graph.kycGraph
 import com.upper.trading.presentation.navigation.graph.onboardingGraph
 import com.upper.trading.presentation.navigation.graph.profileGraph
+import com.upper.trading.presentation.navigation.graph.securityGraph
 import com.upper.trading.presentation.navigation.graph.splashGraph
 
 const val NAV_METADATA_PROGRESS_STEP = "is_progress_step"
@@ -126,6 +127,7 @@ fun AppNavDisplay(
                 authGraph(navigator)
                 homeGraph(navigator)
                 profileGraph(navigator)
+                securityGraph(navigator)
                 kycGraph(navigator)
                 cardGraph(navigator)
             }

@@ -168,4 +168,13 @@
     <string name="dialog_cancel_account_setup_title">Leave account setup?</string>
     <string name="dialog_cancel_account_setup_desc">Any unsaved information on this screen will be lost.</string>
 
+    <!-- Create Passcode -->
+    <string name="create_passcode_title">Create passcode</string>
+    <string name="confirm_passcode_title">Confirm passcode</string>
+    <string name="create_passcode_desc">Create a 4-digit passcode to secure your account.</string>
+    <string name="confirm_passcode_desc">Re-enter your 4-digit passcode to confirm.</string>
+    <string name="error_passcode_mismatch">Passcodes do not match. Please try again.</string>
+    <string name="dialog_cancel_passcode_title">Leave passcode setup?</string>
+    <string name="dialog_cancel_passcode_desc">If you exit now, your passcode will not be saved.</string>
+
 </resources>

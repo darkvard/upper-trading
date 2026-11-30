@@ -66,6 +66,7 @@ fun rememberOtpTextFieldState(
 ): TextFieldState {
     val initialText = remember { digits.joinToString("") }
     val state = rememberTextFieldState(initialText = initialText)
+    val currentDigits by rememberUpdatedState(digits)
     val currentOnDigitsChange by rememberUpdatedState(onDigitsChange)
 
     // Outside-in sync: when digits change from an external source (autofill, paste, clear)
@@ -83,7 +84,7 @@ fun rememberOtpTextFieldState(
         snapshotFlow { state.text.toString() }
             .collect { newText ->
                 val newDigits = newText.mapNotNull { it.digitToIntOrNull() }.toPersistentList()
-                if (newDigits != digits) {
+                if (newDigits != currentDigits) {
                     currentOnDigitsChange(newDigits)
                 }
             }
@@ -99,6 +100,7 @@ fun OtpTextField(
     digitCount: Int = 6,
     isValid: Boolean? = null,
     enabled: Boolean = true,
+    autoFocus: Boolean = false,
     keyboardOptions: KeyboardOptions = KeyboardOptions(
         keyboardType = KeyboardType.NumberPassword,
         imeAction = ImeAction.Done
@@ -108,6 +110,13 @@ fun OtpTextField(
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val isEditable = enabled && isValid != true
+
+    LaunchedEffect(autoFocus) {
+        if (autoFocus && isEditable) {
+            focusRequester.requestFocus()
+            keyboardController?.show()
+        }
+    }
 
     LaunchedEffect(isValid) {
         if (isValid == false) {
