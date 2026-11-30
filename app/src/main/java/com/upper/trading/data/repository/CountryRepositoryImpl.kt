@@ -39,7 +39,7 @@ class CountryRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getPopularCountries(): List<Country> = withContext(defaultDispatcher) {
-        remoteConfig.getConfigOnce(waitForRemote = true).popularCountryCodes
+        remoteConfig.getConfigOnce(waitForRemote = false).popularCountryCodes
             .mapNotNull { code -> getCountryByCode(code) }
             .ifEmpty { CountryLocalDataSource.POPULAR_COUNTRY }
     }
@@ -49,7 +49,7 @@ class CountryRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getDeviceCountryCode(): String? {
-        return remoteConfig.getConfigOnce(waitForRemote = true).defaultCountryCode.ifBlank {
+        return remoteConfig.getConfigOnce(waitForRemote = false).defaultCountryCode.ifBlank {
             (context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager)?.let {
                 val simCountry = it.simCountryIso?.trim().orEmpty()
                 if (simCountry.length == 2) return simCountry.uppercase()

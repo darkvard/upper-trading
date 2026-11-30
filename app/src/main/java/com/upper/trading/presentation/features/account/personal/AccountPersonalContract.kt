@@ -14,18 +14,20 @@ data class AccountPersonalState(
     val dobIso: String = "",
     val selectedDateMillis: Long? = null,
     val isShowDatePicker: Boolean = false,
+    val isInitialLoading: Boolean = false,
     val isLoading: Boolean = false,
     val isFullNameValid: Boolean = false,
     val isUsernameValid: Boolean = false,
     val isDobValid: Boolean = false,
     val fullNameError: UiText? = null,
     val usernameError: UiText? = null,
-    val dobError: UiText? = null
+    val dobError: UiText? = null,
+    val hasUnsavedInput: Boolean = false
 ) : UiState {
     val isContinueEnabled: Boolean
         get() = !isLoading && isFullNameValid && isUsernameValid && isDobValid
 
-    val hasUnsavedInput: Boolean
+    val hasAnyInput: Boolean
         get() = fullName.isNotBlank() || username.isNotBlank() || dobDisplay.isNotBlank()
 }
 

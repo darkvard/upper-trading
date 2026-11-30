@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.upper.trading.R
 import com.upper.trading.core.utils.bounceClick
 import com.upper.trading.core.utils.throttleClick
+import com.upper.trading.presentation.components.shimmer.AppShimmerBox
 
 @Composable
 internal fun InputPlaceholderAndField(
@@ -172,6 +174,36 @@ internal fun HeaderTextAction(
                     .throttleClick {
                         onHeaderActionClick()
                     }
+            )
+        }
+    }
+}
+
+/** Shimmer skeleton matching [HeaderTextAction] label and optional trailing action. */
+@Composable
+internal fun HeaderTextActionShimmer(
+    hasLabel: Boolean,
+    hasAction: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (hasLabel) {
+            AppShimmerBox(
+                modifier = Modifier.size(width = 88.dp, height = 14.dp),
+                shape = RoundedCornerShape(4.dp)
+            )
+        } else {
+            Spacer(modifier = Modifier.width(1.dp))
+        }
+
+        if (hasAction) {
+            AppShimmerBox(
+                modifier = Modifier.size(width = 72.dp, height = 14.dp),
+                shape = RoundedCornerShape(4.dp)
             )
         }
     }

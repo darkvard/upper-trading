@@ -13,6 +13,7 @@ import com.upper.trading.domain.usecase.profile.UpdateProfileUseCase
 import com.upper.trading.presentation.base.BaseViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableMap
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -31,9 +32,14 @@ class AccountAddressViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            val countryData = getCountryUseCase()
             val profile = getProfileUseCase.observeCached().firstOrNull()
-            val savedAddress = if (profile?.isPersonalAndAddressCompleted == true) profile.address else null
+            val isCompletedProfile = profile?.isPersonalAndAddressCompleted == true
+            if (isCompletedProfile) {
+                setState { copy(isInitialLoading = true) }
+            }
+
+            val countryData = getCountryUseCase()
+            val savedAddress = if (isCompletedProfile) profile.address else null
 
             val matchedCountry = savedAddress?.let { addr ->
                 countryData.pickerData.groupedCountries.values
@@ -51,7 +57,7 @@ class AccountAddressViewModel @Inject constructor(
                 )
             }
 
-            setState {
+            updateAddressState {
                 if (savedAddress == null) {
                     copy(country = countryData)
                 } else {
@@ -62,7 +68,8 @@ class AccountAddressViewModel @Inject constructor(
                         addressLine = savedAddress.addressLine,
                         isAddressLineValid = savedAddress.addressLine.trim().length >= MIN_ADDRESS_LENGTH,
                         postcode = savedAddress.postcode,
-                        isPostcodeValid = POSTCODE_REGEX.matches(savedAddress.postcode.trim())
+                        isPostcodeValid = POSTCODE_REGEX.matches(savedAddress.postcode.trim()),
+                        isInitialLoading = false
                     )
                 }
             }
@@ -72,11 +79,17 @@ class AccountAddressViewModel @Inject constructor(
     override fun onIntent(intent: AccountAddressIntent) {
         when (intent) {
             AccountAddressIntent.ToggleCountryBottomSheetVisibility -> {
-                setState { copy(isShowCountryBottomSheet = !isShowCountryBottomSheet) }
+                val nextVisible = !currentState.isShowCountryBottomSheet
+                setState {
+                    copy(
+                        isShowCountryBottomSheet = nextVisible,
+                        isCountryLoading = nextVisible && country.pickerData.groupedCountries.isEmpty()
+                    )
+                }
             }
 
             is AccountAddressIntent.SelectedCountry -> {
-                setState {
+                updateAddressState {
                     copy(
                         country = country.copy(defaultCountry = intent.country),
                         isShowCountryBottomSheet = false
@@ -103,7 +116,7 @@ class AccountAddressViewModel @Inject constructor(
                 val error = if (intent.input.isNotEmpty() && !isValid) {
                     UiText.StringResource(R.string.error_invalid_city)
                 } else null
-                setState { copy(city = intent.input, cityError = error, isCityValid = isValid) }
+                updateAddressState { copy(city = intent.input, cityError = error, isCityValid = isValid) }
             }
 
             is AccountAddressIntent.OnAddressLineChanged -> {
@@ -112,7 +125,7 @@ class AccountAddressViewModel @Inject constructor(
                 val error = if (intent.input.isNotEmpty() && !isValid) {
                     UiText.StringResource(R.string.error_invalid_address_line)
                 } else null
-                setState {
+                updateAddressState {
                     copy(addressLine = intent.input, addressLineError = error, isAddressLineValid = isValid)
                 }
             }
@@ -123,7 +136,7 @@ class AccountAddressViewModel @Inject constructor(
                 val error = if (intent.input.isNotEmpty() && !isValid) {
                     UiText.StringResource(R.string.error_invalid_postcode)
                 } else null
-                setState {
+                updateAddressState {
                     copy(postcode = intent.input, postcodeError = error, isPostcodeValid = isValid)
                 }
             }
@@ -155,12 +168,7 @@ class AccountAddressViewModel @Inject constructor(
     private fun submitAddress() {
         if (!currentState.isContinueEnabled) return
 
-        val address = UserAddress(
-            addressLine = currentState.addressLine.trim(),
-            city = currentState.city.trim(),
-            postcode = currentState.postcode.trim(),
-            countryCode = currentState.country.defaultCountry.code
-        )
+        val address = currentState.toUserAddress()
         if (initialAddressSnapshot == address) {
             sendEffect(AccountAddressEffect.NavigateNext)
             return
@@ -168,21 +176,41 @@ class AccountAddressViewModel @Inject constructor(
 
         viewModelScope.launch {
             setState { copy(isLoading = true) }
-            updateAddressUseCase(address).onSuccess {
-                initialAddressSnapshot = address
-                setState { copy(isLoading = false) }
-                sendEffect(AccountAddressEffect.NavigateNext)
-            }.onFailure { error ->
-                setState { copy(isLoading = false) }
-                sendEffect(
-                    AccountAddressEffect.ShowToast(
-                        isError = true,
-                        message = UiText.DynamicString(error.message.orEmpty())
+            updateAddressUseCase(address).fold(
+                onSuccess = {
+                    initialAddressSnapshot = address
+                    updateAddressState { copy(isLoading = false) }
+                    sendEffect(AccountAddressEffect.NavigateNext)
+                },
+                onFailure = { error ->
+                    setState { copy(isLoading = false) }
+                    sendEffect(
+                        AccountAddressEffect.ShowToast(
+                            isError = true,
+                            message = UiText.DynamicString(error.message.orEmpty())
+                        )
                     )
-                )
-            }
+                }
+            )
         }
     }
+
+    private fun updateAddressState(
+        reducer: AccountAddressState.() -> AccountAddressState
+    ) {
+        setState {
+            val next = reducer()
+            val hasUnsaved = initialAddressSnapshot?.let { it != next.toUserAddress() } ?: next.hasAnyInput
+            next.copy(hasUnsavedInput = hasUnsaved)
+        }
+    }
+
+    private fun AccountAddressState.toUserAddress(): UserAddress = UserAddress(
+        addressLine = addressLine.trim(),
+        city = city.trim(),
+        postcode = postcode.trim(),
+        countryCode = country.defaultCountry.code
+    )
 
     private companion object {
         const val MIN_CITY_LENGTH = 2

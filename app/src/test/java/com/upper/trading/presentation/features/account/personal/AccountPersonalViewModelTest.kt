@@ -152,6 +152,7 @@ class AccountPersonalViewModelTest {
         assertEquals("05/15/2000", completedVm.state.value.dobDisplay)
         assertEquals("2000-05-15", completedVm.state.value.dobIso)
         assertTrue(completedVm.state.value.isContinueEnabled)
+        assertFalse(completedVm.state.value.hasUnsavedInput)
 
         completedVm.effect.test {
             completedVm.onIntent(AccountPersonalIntent.Submit)
@@ -160,11 +161,13 @@ class AccountPersonalViewModelTest {
             assertEquals(0, completedRepo.updateProfileCalls)
 
             completedVm.onIntent(AccountPersonalIntent.OnFullNameChanged("Robert Updated"))
+            assertTrue(completedVm.state.value.hasUnsavedInput)
             completedVm.onIntent(AccountPersonalIntent.Submit)
             advanceUntilIdle()
             assertEquals(AccountPersonalEffect.NavigateNext, awaitItem())
             assertEquals(1, completedRepo.updateProfileCalls)
             assertEquals("Robert Updated", completedRepo.lastParams?.fullName)
+            assertFalse(completedVm.state.value.hasUnsavedInput)
         }
     }
 

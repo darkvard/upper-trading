@@ -78,6 +78,7 @@ fun AppTextField(
     onKeyboardAction: KeyboardActionHandler? = null,
     leadingContent: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null,
+    isLoading: Boolean = false,
 ) {
     InputTextFieldContainer(
         modifier = modifier,
@@ -86,7 +87,8 @@ fun AppTextField(
         headerActionText = headerActionText,
         onHeaderActionClick = onHeaderActionClick,
         isError = isError,
-        errorMessage = errorMessage
+        errorMessage = errorMessage,
+        isLoading = isLoading
     ) {
         val lineLimits = if (singleLine) {
             TextFieldLineLimits.SingleLine
@@ -97,6 +99,7 @@ fun AppTextField(
         InputTextFieldFrame(
             style = style,
             borderColor = borderColor,
+            isLoading = isLoading,
             leadingContent = leadingContent,
             trailingContent = trailingContent,
         ) {
@@ -143,6 +146,7 @@ fun AppSecureTextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     onKeyboardAction: KeyboardActionHandler? = null,
     leadingContent: (@Composable () -> Unit)? = null,
+    isLoading: Boolean = false,
 ) {
     val obfuscationMode = if (isPasswordHidden) {
         TextObfuscationMode.RevealLastTyped
@@ -157,11 +161,13 @@ fun AppSecureTextField(
         headerActionText = headerActionText,
         onHeaderActionClick = onHeaderActionClick,
         isError = isError,
-        errorMessage = errorMessage
+        errorMessage = errorMessage,
+        isLoading = isLoading
     ) {
         InputTextFieldFrame(
             style = style,
             borderColor = borderColor,
+            isLoading = isLoading,
             leadingContent = leadingContent,
             trailingContent = if (onTogglePasswordVisibility != null) {
                 {
@@ -338,6 +344,12 @@ fun PreviewAppTextField() {
                 state = disabledState,
                 label = "Referral Code (Disabled)",
                 enabled = false
+            )
+
+            AppTextField(
+                state = disabledState,
+                label = "Full Name (Shimmer)",
+                isLoading = true
             )
         }
     }

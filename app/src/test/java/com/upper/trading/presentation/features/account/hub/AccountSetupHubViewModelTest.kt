@@ -120,7 +120,7 @@ class AccountSetupHubViewModelTest {
     fun `clicking continue when all completed emits NavigateToWelcome`() = runTest {
         profileFlow.value = UserProfile(
             userId = "u1", email = null, phoneNumber = null, fullName = "Rob", username = "@rob",
-            avatarUrl = null, dateOfBirth = null,
+            avatarUrl = null, dateOfBirth = "2000-05-15",
             address = UserAddress("123", "Paris", "75001", "FR"),
             security = UserSecurityFlags(), kycTier = KycTier.TIER_2_VERIFIED, createdAt = null
         )

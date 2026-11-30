@@ -55,7 +55,7 @@ import com.upper.trading.presentation.components.layout.ProgressBarActionLayout
 import com.upper.trading.presentation.components.layout.ProgressBarState
 import com.upper.trading.presentation.components.state.LocalAppState
 import com.upper.trading.presentation.components.textfield.AppTextField
-import com.upper.trading.presentation.components.textfield.CountryDropdownIcon
+import com.upper.trading.presentation.features.account.address.component.CountrySelectorField
 import com.upper.trading.presentation.features.account.components.showAccountSetupCancelDialog
 import com.upper.trading.presentation.navigation.StandaloneAccountSetupFlowStep
 import kotlinx.coroutines.FlowPreview
@@ -231,6 +231,7 @@ fun AccountAddressScreen(
             countries = state.country.pickerData,
             selectedCountry = state.country.defaultCountry,
             searchQueryState = searchQueryState,
+            isLoading = state.isCountryLoading,
             onSelectCountry = { onIntent(AccountAddressIntent.SelectedCountry(it)) },
             onDismiss = { onIntent(AccountAddressIntent.ToggleCountryBottomSheetVisibility) },
             sheetState = bottomSheetState
@@ -276,49 +277,18 @@ fun AccountAddressContent(
                 modifier = Modifier.padding(top = 8.dp, end = 32.dp)
             )
 
-            Text(
-                text = stringResource(R.string.country_label),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.padding(top = 24.dp, bottom = 6.dp)
+            CountrySelectorField(
+                selectedCountry = state.country.defaultCountry,
+                isExpanded = state.isShowCountryBottomSheet,
+                isLoading = state.isInitialLoading,
+                onToggleBottomSheet = { onIntent(AccountAddressIntent.ToggleCountryBottomSheetVisibility) },
+                modifier = Modifier.padding(top = 24.dp)
             )
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(40.dp)
-                    .border(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.outline,
-                        shape = RoundedCornerShape(4.dp)
-                    )
-                    .bounceClick(
-                        onCLick = { onIntent(AccountAddressIntent.ToggleCountryBottomSheetVisibility) }
-                    )
-                    .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Image(
-                    painter = painterResource(state.country.defaultCountry.flagRes),
-                    contentDescription = null,
-                    modifier = Modifier.size(24.dp),
-                    contentScale = ContentScale.Crop
-                )
-                Text(
-                    text = state.country.defaultCountry.name,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f)
-                )
-                CountryDropdownIcon(
-                    isExpanded = state.isShowCountryBottomSheet,
-                    onClick = { onIntent(AccountAddressIntent.ToggleCountryBottomSheetVisibility) }
-                )
-            }
 
             AppTextField(
                 state = cityState,
+                enabled = !state.isInitialLoading,
+                isLoading = state.isInitialLoading,
                 label = stringResource(R.string.city_label),
                 placeholder = stringResource(R.string.city_placeholder),
                 isError = state.cityError != null,
@@ -329,6 +299,8 @@ fun AccountAddressContent(
 
             AppTextField(
                 state = addressLineState,
+                enabled = !state.isInitialLoading,
+                isLoading = state.isInitialLoading,
                 label = stringResource(R.string.address_line_label),
                 placeholder = stringResource(R.string.address_line_placeholder),
                 isError = state.addressLineError != null,
@@ -339,6 +311,8 @@ fun AccountAddressContent(
 
             AppTextField(
                 state = postcodeState,
+                enabled = !state.isInitialLoading,
+                isLoading = state.isInitialLoading,
                 label = stringResource(R.string.postcode_label),
                 placeholder = stringResource(R.string.postcode_placeholder),
                 isError = state.postcodeError != null,

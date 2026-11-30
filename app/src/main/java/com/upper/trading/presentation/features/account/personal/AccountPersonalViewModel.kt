@@ -36,6 +36,8 @@ class AccountPersonalViewModel @Inject constructor(
             val profile = getProfileUseCase.observeCached().firstOrNull() ?: return@launch
             if (!profile.isPersonalAndAddressCompleted) return@launch
 
+            setState { copy(isInitialLoading = true) }
+
             val fullName = profile.fullName.orEmpty()
             val rawUsername = profile.username.orEmpty()
             val parsedDob = profile.dateOfBirth?.let { dob ->
@@ -49,7 +51,7 @@ class AccountPersonalViewModel @Inject constructor(
                 dateOfBirth = dobIso
             )
 
-            setState {
+            updatePersonalState {
                 copy(
                     fullName = fullName,
                     isFullNameValid = profileValidator.validateFullName(fullName).successful,
@@ -58,7 +60,8 @@ class AccountPersonalViewModel @Inject constructor(
                     dobDisplay = parsedDob?.format(DISPLAY_DOB_FORMATTER).orEmpty(),
                     dobIso = dobIso,
                     selectedDateMillis = parsedDob?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli(),
-                    isDobValid = parsedDob != null
+                    isDobValid = parsedDob != null,
+                    isInitialLoading = false
                 )
             }
         }
@@ -68,7 +71,7 @@ class AccountPersonalViewModel @Inject constructor(
         when (intent) {
             is AccountPersonalIntent.OnFullNameChanged -> {
                 val result = profileValidator.validateFullName(intent.input)
-                setState {
+                updatePersonalState {
                     copy(
                         fullName = intent.input,
                         fullNameError = result.errorMessage,
@@ -79,7 +82,7 @@ class AccountPersonalViewModel @Inject constructor(
 
             is AccountPersonalIntent.OnUsernameChanged -> {
                 val result = profileValidator.validateUsername(intent.input)
-                setState {
+                updatePersonalState {
                     copy(
                         username = intent.input,
                         usernameError = result.errorMessage,
@@ -93,7 +96,7 @@ class AccountPersonalViewModel @Inject constructor(
                     .atZone(ZoneOffset.UTC)
                     .toLocalDate()
 
-                setState {
+                updatePersonalState {
                     copy(
                         dobDisplay = localDate.format(DISPLAY_DOB_FORMATTER),
                         dobIso = localDate.format(ISO_DOB_FORMATTER),
@@ -139,11 +142,7 @@ class AccountPersonalViewModel @Inject constructor(
     private fun submitPersonalInfo() {
         if (!currentState.isContinueEnabled) return
 
-        val params = UpdateProfileParams(
-            fullName = currentState.fullName.trim(),
-            username = profileValidator.formatUsernameHandle(currentState.username),
-            dateOfBirth = currentState.dobIso
-        )
+        val params = currentState.toUpdateParams()
         if (initialPersonalSnapshot == params) {
             sendEffect(AccountPersonalEffect.NavigateNext)
             return
@@ -151,21 +150,40 @@ class AccountPersonalViewModel @Inject constructor(
 
         viewModelScope.launch {
             setState { copy(isLoading = true) }
-            updateProfileUseCase(params).onSuccess {
-                initialPersonalSnapshot = params
-                setState { copy(isLoading = false) }
-                sendEffect(AccountPersonalEffect.NavigateNext)
-            }.onFailure { error ->
-                setState { copy(isLoading = false) }
-                sendEffect(
-                    AccountPersonalEffect.ShowToast(
-                        isError = true,
-                        message = UiText.DynamicString(error.message.orEmpty())
+            updateProfileUseCase(params).fold(
+                onSuccess = {
+                    initialPersonalSnapshot = params
+                    updatePersonalState { copy(isLoading = false) }
+                    sendEffect(AccountPersonalEffect.NavigateNext)
+                },
+                onFailure = { error ->
+                    setState { copy(isLoading = false) }
+                    sendEffect(
+                        AccountPersonalEffect.ShowToast(
+                            isError = true,
+                            message = UiText.DynamicString(error.message.orEmpty())
+                        )
                     )
-                )
-            }
+                }
+            )
         }
     }
+
+    private fun updatePersonalState(
+        reducer: AccountPersonalState.() -> AccountPersonalState
+    ) {
+        setState {
+            val next = reducer()
+            val hasUnsaved = initialPersonalSnapshot?.let { it != next.toUpdateParams() } ?: next.hasAnyInput
+            next.copy(hasUnsavedInput = hasUnsaved)
+        }
+    }
+
+    private fun AccountPersonalState.toUpdateParams(): UpdateProfileParams = UpdateProfileParams(
+        fullName = fullName.trim(),
+        username = profileValidator.formatUsernameHandle(username),
+        dateOfBirth = dobIso
+    )
 
     private companion object {
         val DISPLAY_DOB_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("MM/dd/yyyy")

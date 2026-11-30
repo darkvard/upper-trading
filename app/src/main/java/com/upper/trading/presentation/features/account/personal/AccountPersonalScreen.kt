@@ -275,6 +275,8 @@ fun AccountPersonalContent(
 
             AppTextField(
                 state = fullNameState,
+                enabled = !state.isInitialLoading,
+                isLoading = state.isInitialLoading,
                 label = stringResource(R.string.full_name_label),
                 placeholder = stringResource(R.string.full_name_placeholder),
                 isError = state.fullNameError != null,
@@ -285,6 +287,8 @@ fun AccountPersonalContent(
 
             AppTextField(
                 state = usernameState,
+                enabled = !state.isInitialLoading,
+                isLoading = state.isInitialLoading,
                 label = stringResource(R.string.username_label),
                 placeholder = stringResource(R.string.username_placeholder),
                 isError = state.usernameError != null,
@@ -304,6 +308,7 @@ fun AccountPersonalContent(
                 AppTextField(
                     state = dobState,
                     enabled = false,
+                    isLoading = state.isInitialLoading,
                     label = stringResource(R.string.date_of_birth_label),
                     placeholder = stringResource(R.string.date_of_birth_placeholder),
                     isError = state.dobError != null,
@@ -317,10 +322,20 @@ fun AccountPersonalContent(
                     }
                 )
                 // Overlay intercepts taps so BasicTextField(enabled = false) does not swallow pointer events.
+                val focusManager = LocalFocusManager.current
+                val keyboardController = LocalSoftwareKeyboardController.current
                 Box(
                     modifier = Modifier
                         .matchParentSize()
-                        .bounceClick(onCLick = { onIntent(AccountPersonalIntent.ToggleDatePicker) })
+                        .bounceClick(
+                            onCLick = {
+                                if (!state.isInitialLoading) {
+                                    focusManager.clearFocus(force = true)
+                                    keyboardController?.hide()
+                                    onIntent(AccountPersonalIntent.ToggleDatePicker)
+                                }
+                            }
+                        )
                 )
             }
 

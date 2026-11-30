@@ -96,6 +96,7 @@ fun CountryBottomSheet(
     onSelectCountry: (Country) -> Unit,
     onDismiss: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    isLoading: Boolean = false,
     sheetMaxHeight: Dp? = null,
     sheetState: SheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
     style: CountryBottomSheetStyle = CountryBottomSheetDefaults.style
@@ -168,6 +169,7 @@ fun CountryBottomSheet(
                     onSelectCountry(country)
                 },
                 searchQuery = searchQueryState.text.toString(),
+                isLoading = isLoading,
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),

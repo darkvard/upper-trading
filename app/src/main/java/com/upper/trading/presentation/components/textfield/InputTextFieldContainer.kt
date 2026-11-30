@@ -8,10 +8,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,6 +28,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.upper.trading.presentation.components.shimmer.AppShimmerBox
 
 @Stable
 internal interface AppTextFieldScope {
@@ -34,7 +39,7 @@ internal interface AppTextFieldScope {
 
 private class AppTextFieldScopeImpl(
     override val interactionSource: MutableInteractionSource, initialBorderColor: Color
-): AppTextFieldScope {
+) : AppTextFieldScope {
     override var borderColor: Color by mutableStateOf(initialBorderColor)
 }
 
@@ -47,12 +52,14 @@ internal fun InputTextFieldContainer(
     onHeaderActionClick: (() -> Unit)? = null,
     isError: Boolean = false,
     errorMessage: String? = null,
+    isLoading: Boolean = false,
     content: @Composable AppTextFieldScope.() -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
 
     val borderColor = when {
+        isLoading -> MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
         isError -> MaterialTheme.colorScheme.error
         isFocused -> MaterialTheme.colorScheme.primary
         else -> MaterialTheme.colorScheme.outline
@@ -67,19 +74,29 @@ internal fun InputTextFieldContainer(
         modifier = modifier
     ) {
         if (!label.isNullOrBlank() || (!headerActionText.isNullOrBlank() && onHeaderActionClick != null)) {
-            HeaderTextAction(
-                label = label,
-                headerActionText = headerActionText,
-                onHeaderActionClick = onHeaderActionClick,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = style.headerPaddingVertical)
-            )
+            val headerModifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = style.headerPaddingVertical)
+
+            if (isLoading) {
+                HeaderTextActionShimmer(
+                    hasLabel = !label.isNullOrBlank(),
+                    hasAction = !headerActionText.isNullOrBlank() && onHeaderActionClick != null,
+                    modifier = headerModifier
+                )
+            } else {
+                HeaderTextAction(
+                    label = label,
+                    headerActionText = headerActionText,
+                    onHeaderActionClick = onHeaderActionClick,
+                    modifier = headerModifier
+                )
+            }
         }
 
         textFieldScope.content()
 
-        if (isError && !errorMessage.isNullOrBlank()) {
+        if (!isLoading && isError && !errorMessage.isNullOrBlank()) {
             Text(
                 text = errorMessage,
                 color = MaterialTheme.colorScheme.error,
@@ -95,6 +112,7 @@ internal fun InputTextFieldContainer(
 internal fun InputTextFieldFrame(
     style: AppTextFieldStyle,
     borderColor: Color,
+    isLoading: Boolean = false,
     leadingContent: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit
@@ -115,21 +133,59 @@ internal fun InputTextFieldFrame(
         horizontalArrangement = Arrangement.spacedBy(style.inputFrameSpacing),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (leadingContent != null) {
-            leadingContent()
-        }
+        if (isLoading) {
+            InputTextFieldFrameShimmer(
+                hasLeading = leadingContent != null,
+                hasTrailing = trailingContent != null
+            )
+        } else {
+            if (leadingContent != null) leadingContent()
 
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight(),
-            contentAlignment = Alignment.CenterStart,
-            content = content
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
+                contentAlignment = Alignment.CenterStart,
+                content = content
+            )
+
+            if (trailingContent != null) trailingContent()
+        }
+    }
+}
+
+/** Shimmer skeleton inside [InputTextFieldFrame] preserving leading/trailing slots. */
+@Composable
+private fun RowScope.InputTextFieldFrameShimmer(
+    hasLeading: Boolean,
+    hasTrailing: Boolean
+) {
+    if (hasLeading) {
+        AppShimmerBox(
+            modifier = Modifier.size(20.dp),
+            shape = CircleShape
         )
+    }
 
-        if (trailingContent != null) {
-            trailingContent()
-        }
+    Box(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxHeight(),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        AppShimmerBox(
+            modifier = Modifier
+                .fillMaxWidth(0.55f)
+                .height(14.dp),
+            shape = RoundedCornerShape(4.dp)
+        )
+    }
+
+    if (hasTrailing) {
+        AppShimmerBox(
+            modifier = Modifier.size(20.dp),
+            shape = CircleShape
+        )
     }
 }
 

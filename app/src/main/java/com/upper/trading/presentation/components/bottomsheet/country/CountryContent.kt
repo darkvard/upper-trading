@@ -10,8 +10,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,6 +31,7 @@ import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.data.local.datasource.CountryLocalDataSource
 import com.upper.trading.domain.model.Country
+import com.upper.trading.presentation.components.shimmer.AppShimmerBox
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.toImmutableMap
@@ -44,11 +49,17 @@ fun CountryContent(
     onCountryClick: (Country) -> Unit,
     modifier: Modifier = Modifier,
     searchQuery: String = "",
+    isLoading: Boolean = false,
     style: CountryBottomSheetStyle = CountryBottomSheetDefaults.style
 ) {
     val isEmpty = popularCountries.isEmpty() && groupedCountries.isEmpty()
 
-    if (isEmpty && searchQuery.isNotBlank()) {
+    if (isLoading) {
+        CountryShimmerContent(
+            style = style,
+            modifier = modifier
+        )
+    } else if (isEmpty && searchQuery.isNotBlank()) {
         Box(
             modifier = modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
@@ -61,6 +72,11 @@ fun CountryContent(
                 modifier = Modifier.padding(horizontal = 24.dp)
             )
         }
+    } else if (isEmpty) {
+        CountryShimmerContent(
+            style = style,
+            modifier = modifier
+        )
     } else {
         LazyColumn(
             modifier = modifier,
@@ -82,6 +98,102 @@ fun CountryContent(
                 style = style
             )
         }
+    }
+}
+
+@Composable
+private fun CountryShimmerContent(
+    style: CountryBottomSheetStyle,
+    modifier: Modifier = Modifier
+) {
+    val shimmerSections = remember {
+        listOf(
+            listOf(88.dp, 76.dp, 80.dp, 68.dp),
+            listOf(96.dp, 72.dp, 64.dp, 58.dp, 78.dp),
+            listOf(70.dp, 54.dp, 60.dp, 86.dp)
+        )
+    }
+
+    LazyColumn(
+        modifier = modifier,
+        userScrollEnabled = false,
+        verticalArrangement = Arrangement.spacedBy(style.countryListSpacing)
+    ) {
+        item(key = "SHIMMER_POPULAR") {
+            CountryPopularSectionShimmer(style = style)
+        }
+
+        shimmerSections.forEachIndexed { sectionIndex, nameWidths ->
+            item(key = "SHIMMER_HEADER_$sectionIndex") {
+                CountryGroupHeaderShimmer(style = style)
+            }
+
+            items(
+                count = nameWidths.size,
+                key = { rowIndex -> "SHIMMER_ROW_${sectionIndex}_$rowIndex" }
+            ) { rowIndex ->
+                CountryRowItemShimmer(
+                    nameWidth = nameWidths[rowIndex],
+                    style = style
+                )
+            }
+        }
+    }
+}
+
+/** Shimmer skeleton matching the Popular Countries header, chips, and divider. */
+@Composable
+private fun CountryPopularSectionShimmer(
+    style: CountryBottomSheetStyle,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Text(
+            text = stringResource(R.string.popular_countries).uppercase(),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Spacer(modifier = Modifier.height(style.popularHeaderSpacingBottom))
+
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(style.popularChipSpacing),
+            verticalArrangement = Arrangement.spacedBy(style.popularChipSpacing)
+        ) {
+            listOf(52.dp, 44.dp, 36.dp, 40.dp, 86.dp).forEach { chipWidth ->
+                PopularCountryChipShimmer(
+                    labelWidth = chipWidth,
+                    style = style
+                )
+            }
+        }
+
+        HorizontalDivider(
+            modifier = Modifier.padding(vertical = style.dividerPaddingVertical),
+            color = MaterialTheme.colorScheme.outlineVariant
+        )
+    }
+}
+
+/** Shimmer skeleton matching the alphabetical group sticky header. */
+@Composable
+private fun CountryGroupHeaderShimmer(
+    style: CountryBottomSheetStyle,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(
+                vertical = style.stickyHeaderPaddingVertical,
+                horizontal = style.itemRowPaddingHorizontal
+            )
+    ) {
+        AppShimmerBox(
+            modifier = Modifier.size(width = 14.dp, height = 16.dp),
+            shape = RoundedCornerShape(4.dp)
+        )
     }
 }
 
@@ -188,6 +300,17 @@ fun PreviewCountryContent() {
             popularCountries = popularCountries,
             selectedCountry = popularCountries.firstOrNull(),
             onCountryClick = { }
+        )
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun PreviewCountryShimmerContent() {
+    TradingPreview {
+        CountryShimmerContent(
+            style = CountryBottomSheetDefaults.style,
+            modifier = Modifier.padding(16.dp)
         )
     }
 }

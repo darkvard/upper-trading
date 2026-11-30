@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,11 +29,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.upper.trading.R
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.domain.model.Country
+import com.upper.trading.presentation.components.shimmer.AppShimmerBox
 
 @Composable
 fun PopularCountryChip(
@@ -147,6 +150,83 @@ fun CountryRowItem(
                 modifier = Modifier.size(style.itemRowCheckIconSize)
             )
         }
+    }
+}
+
+/** Shimmer skeleton matching [PopularCountryChip] dimensions, border, and padding. */
+@Composable
+fun PopularCountryChipShimmer(
+    labelWidth: Dp,
+    modifier: Modifier = Modifier,
+    style: CountryBottomSheetStyle = CountryBottomSheetDefaults.style
+) {
+    val shape = RoundedCornerShape(style.itemChipCorner)
+    Row(
+        modifier = modifier
+            .clip(shape)
+            .background(color = MaterialTheme.colorScheme.surface, shape = shape)
+            .border(
+                width = style.itemChipBorderWidth,
+                color = MaterialTheme.colorScheme.outlineVariant,
+                shape = shape
+            )
+            .padding(
+                vertical = style.itemChipPaddingVertical,
+                horizontal = style.itemChipPaddingHorizontal
+            ),
+        horizontalArrangement = Arrangement.spacedBy(style.itemChipSpacing),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        AppShimmerBox(
+            modifier = Modifier.size(width = style.itemChipFlagWidth, height = style.itemChipFlagHeight),
+            shape = RoundedCornerShape(3.dp)
+        )
+        AppShimmerBox(
+            modifier = Modifier
+                .width(labelWidth)
+                .height(14.dp),
+            shape = RoundedCornerShape(4.dp)
+        )
+    }
+}
+
+/** Shimmer skeleton matching [CountryRowItem] dimensions, spacing, and padding. */
+@Composable
+fun CountryRowItemShimmer(
+    nameWidth: Dp,
+    modifier: Modifier = Modifier,
+    style: CountryBottomSheetStyle = CountryBottomSheetDefaults.style
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(
+                vertical = style.itemRowPaddingVertical,
+                horizontal = style.itemRowPaddingHorizontal
+            ),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        AppShimmerBox(
+            modifier = Modifier.size(width = style.itemRowFlagWidth, height = style.itemRowFlagHeight),
+            shape = RoundedCornerShape(3.dp)
+        )
+
+        Spacer(modifier = Modifier.width(style.itemRowSpacing))
+
+        AppShimmerBox(
+            modifier = Modifier
+                .width(nameWidth)
+                .height(16.dp),
+            shape = RoundedCornerShape(4.dp)
+        )
+
+        Spacer(modifier = Modifier.weight(1f))
+
+        AppShimmerBox(
+            modifier = Modifier.size(width = 32.dp, height = 14.dp),
+            shape = RoundedCornerShape(4.dp)
+        )
     }
 }
 

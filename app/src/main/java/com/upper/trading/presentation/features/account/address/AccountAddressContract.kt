@@ -15,18 +15,21 @@ data class AccountAddressState(
     val addressLine: String = "",
     val postcode: String = "",
     val isShowCountryBottomSheet: Boolean = false,
+    val isCountryLoading: Boolean = false,
+    val isInitialLoading: Boolean = false,
     val isLoading: Boolean = false,
     val isCityValid: Boolean = false,
     val isAddressLineValid: Boolean = false,
     val isPostcodeValid: Boolean = false,
     val cityError: UiText? = null,
     val addressLineError: UiText? = null,
-    val postcodeError: UiText? = null
+    val postcodeError: UiText? = null,
+    val hasUnsavedInput: Boolean = false
 ) : UiState {
     val isContinueEnabled: Boolean
         get() = !isLoading && isCityValid && isAddressLineValid && isPostcodeValid
 
-    val hasUnsavedInput: Boolean
+    val hasAnyInput: Boolean
         get() = city.isNotBlank() || addressLine.isNotBlank() || postcode.isNotBlank()
 }
 
