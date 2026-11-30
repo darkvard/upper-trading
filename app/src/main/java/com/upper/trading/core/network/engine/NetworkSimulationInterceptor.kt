@@ -18,7 +18,10 @@ import javax.inject.Singleton
  */
 @Singleton
 class NetworkSimulationInterceptor @Inject constructor(
-    private val authSimulationDispatcher: AuthSimulationDispatcher
+    private val authSimulationDispatcher: AuthSimulationDispatcher,
+    private val profileSimulationDispatcher: ProfileSimulationDispatcher,
+    private val securitySimulationDispatcher: SecuritySimulationDispatcher,
+    private val kycSimulationDispatcher: KycSimulationDispatcher
 ) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -39,6 +42,9 @@ class NetworkSimulationInterceptor @Inject constructor(
 
         // 3. Dispatch to simulated domain dispatcher
         val simulationResult = authSimulationDispatcher.dispatch(request)
+            ?: profileSimulationDispatcher.dispatch(request)
+            ?: securitySimulationDispatcher.dispatch(request)
+            ?: kycSimulationDispatcher.dispatch(request)
             ?: return chain.proceed(request)
 
         // 4. Build OkHttp Response matching OpenAPI 3.0 schema

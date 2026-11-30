@@ -2,8 +2,20 @@ package com.upper.trading.di
 
 import com.upper.trading.data.local.datasource.AuthLocalDataSource
 import com.upper.trading.data.local.datasource.AuthLocalDataSourceImpl
+import com.upper.trading.data.local.datasource.KycLocalDataSource
+import com.upper.trading.data.local.datasource.KycLocalDataSourceImpl
+import com.upper.trading.data.local.datasource.ProfileLocalDataSource
+import com.upper.trading.data.local.datasource.ProfileLocalDataSourceImpl
+import com.upper.trading.data.local.datasource.SecurityLocalDataSource
+import com.upper.trading.data.local.datasource.SecurityLocalDataSourceImpl
 import com.upper.trading.data.remote.datasource.AuthRemoteDataSource
 import com.upper.trading.data.remote.datasource.AuthRemoteDataSourceImpl
+import com.upper.trading.data.remote.datasource.KycRemoteDataSource
+import com.upper.trading.data.remote.datasource.KycRemoteDataSourceImpl
+import com.upper.trading.data.remote.datasource.ProfileRemoteDataSource
+import com.upper.trading.data.remote.datasource.ProfileRemoteDataSourceImpl
+import com.upper.trading.data.remote.datasource.SecurityRemoteDataSource
+import com.upper.trading.data.remote.datasource.SecurityRemoteDataSourceImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -25,4 +37,40 @@ abstract class DataSourceModule {
     abstract fun bindAuthLocalDataSource(
         impl: AuthLocalDataSourceImpl
     ): AuthLocalDataSource
+
+    @Binds
+    @Singleton
+    abstract fun bindProfileRemoteDataSource(
+        impl: ProfileRemoteDataSourceImpl
+    ): ProfileRemoteDataSource
+
+    @Binds
+    @Singleton
+    abstract fun bindProfileLocalDataSource(
+        impl: ProfileLocalDataSourceImpl
+    ): ProfileLocalDataSource
+
+    @Binds
+    @Singleton
+    abstract fun bindSecurityRemoteDataSource(
+        impl: SecurityRemoteDataSourceImpl
+    ): SecurityRemoteDataSource
+
+    @Binds
+    @Singleton
+    abstract fun bindSecurityLocalDataSource(
+        impl: SecurityLocalDataSourceImpl
+    ): SecurityLocalDataSource
+
+    @Binds
+    @Singleton
+    abstract fun bindKycRemoteDataSource(
+        impl: KycRemoteDataSourceImpl
+    ): KycRemoteDataSource
+
+    @Binds
+    @Singleton
+    abstract fun bindKycLocalDataSource(
+        impl: KycLocalDataSourceImpl
+    ): KycLocalDataSource
 }

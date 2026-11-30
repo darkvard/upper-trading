@@ -21,5 +21,17 @@ interface UserSessionDataStorage {
 
     suspend fun setBiometricEnabled(isEnabled: Boolean)
 
+    val hasPasscode: Flow<Boolean>
+
+    suspend fun setHasPasscode(hasPasscode: Boolean)
+
+    val kycTier: Flow<String>
+
+    suspend fun setKycTier(kycTier: String)
+
+    val cachedProfileJson: Flow<String>
+
+    suspend fun setCachedProfileJson(profileJson: String)
+
     suspend fun clearSession()
 }

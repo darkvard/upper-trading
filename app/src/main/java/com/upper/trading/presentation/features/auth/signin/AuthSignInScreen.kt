@@ -418,8 +418,8 @@ private fun AuthSignInSection(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .imePadding()
             .navigationBarsPadding()
+            .imePadding()
             .verticalScroll(scrollState),
         verticalArrangement = Arrangement.spacedBy(style.itemSpacing),
     ) {

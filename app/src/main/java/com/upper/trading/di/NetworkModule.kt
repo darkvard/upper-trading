@@ -2,8 +2,13 @@ package com.upper.trading.di
 
 import com.upper.trading.BuildConfig
 import com.upper.trading.core.network.config.NetworkConfig
+import com.upper.trading.core.network.engine.AuthInterceptor
 import com.upper.trading.core.network.engine.NetworkSimulationInterceptor
+import com.upper.trading.core.network.engine.TokenAuthenticator
 import com.upper.trading.data.remote.api.AuthApi
+import com.upper.trading.data.remote.api.KycApi
+import com.upper.trading.data.remote.api.ProfileApi
+import com.upper.trading.data.remote.api.SecurityApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -45,10 +50,14 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideOkHttpClient(
+        authInterceptor: AuthInterceptor,
+        tokenAuthenticator: TokenAuthenticator,
         simulationInterceptor: NetworkSimulationInterceptor,
         loggingInterceptor: HttpLoggingInterceptor
     ): OkHttpClient {
         return OkHttpClient.Builder()
+            .addInterceptor(authInterceptor)
+            .authenticator(tokenAuthenticator)
             // Custom middleware: auto-routes to mock or passes through to real server
             .addInterceptor(simulationInterceptor)
             .addInterceptor(loggingInterceptor)
@@ -72,5 +81,23 @@ object NetworkModule {
     @Singleton
     fun provideAuthApi(retrofit: Retrofit): AuthApi {
         return retrofit.create(AuthApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideProfileApi(retrofit: Retrofit): ProfileApi {
+        return retrofit.create(ProfileApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideSecurityApi(retrofit: Retrofit): SecurityApi {
+        return retrofit.create(SecurityApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideKycApi(retrofit: Retrofit): KycApi {
+        return retrofit.create(KycApi::class.java)
     }
 }

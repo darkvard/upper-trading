@@ -1,5 +1,6 @@
 package com.upper.trading.data.local.datastore
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.provider.Settings
 import androidx.datastore.core.DataStore
@@ -46,6 +47,7 @@ class UserSessionDataStorageImpl @Inject constructor(
         dataStore.setPreference(PreferencesKeys.BALANCE_HIDDEN, isHidden)
     }
 
+    @SuppressLint("HardwareIds")
     override fun getDeviceId(): String {
         return Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID).orEmpty()
     }
@@ -57,11 +59,35 @@ class UserSessionDataStorageImpl @Inject constructor(
         dataStore.setPreference(PreferencesKeys.BIOMETRIC_ENABLED, isEnabled)
     }
 
+    override val hasPasscode: Flow<Boolean>
+        get() = dataStore.getPreference(PreferencesKeys.HAS_PASSCODE, false).flowOn(ioDispatcher)
+
+    override suspend fun setHasPasscode(hasPasscode: Boolean) = withContext(ioDispatcher) {
+        dataStore.setPreference(PreferencesKeys.HAS_PASSCODE, hasPasscode)
+    }
+
+    override val kycTier: Flow<String>
+        get() = dataStore.getPreference(PreferencesKeys.KYC_TIER, "TIER_0_UNVERIFIED").flowOn(ioDispatcher)
+
+    override suspend fun setKycTier(kycTier: String) = withContext(ioDispatcher) {
+        dataStore.setPreference(PreferencesKeys.KYC_TIER, kycTier)
+    }
+
+    override val cachedProfileJson: Flow<String>
+        get() = dataStore.getPreference(PreferencesKeys.CACHED_PROFILE_JSON, "").flowOn(ioDispatcher)
+
+    override suspend fun setCachedProfileJson(profileJson: String) = withContext(ioDispatcher) {
+        dataStore.setPreference(PreferencesKeys.CACHED_PROFILE_JSON, profileJson)
+    }
+
     override suspend fun clearSession() {
         withContext(ioDispatcher) {
             dataStore.edit { preferences ->
                 preferences.remove(ACCESS_TOKEN)
                 preferences.remove(REFRESH_TOKEN)
+                preferences.remove(PreferencesKeys.HAS_PASSCODE)
+                preferences.remove(PreferencesKeys.KYC_TIER)
+                preferences.remove(PreferencesKeys.CACHED_PROFILE_JSON)
             }
         }
     }
@@ -71,5 +97,8 @@ class UserSessionDataStorageImpl @Inject constructor(
         val REFRESH_TOKEN = stringPreferencesKey("refresh_token")
         val BALANCE_HIDDEN = booleanPreferencesKey("is_balance_hidden")
         val BIOMETRIC_ENABLED = booleanPreferencesKey("is_biometric_enabled")
+        val HAS_PASSCODE = booleanPreferencesKey("has_passcode")
+        val KYC_TIER = stringPreferencesKey("kyc_tier")
+        val CACHED_PROFILE_JSON = stringPreferencesKey("cached_profile_json")
     }
 }

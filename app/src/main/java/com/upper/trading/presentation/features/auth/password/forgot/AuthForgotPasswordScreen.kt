@@ -162,8 +162,8 @@ fun AuthForgotPasswordScreen(
         onSendOtpClick = onSendOtpClick,
         onIntent = onIntent,
         modifier = modifier
-            .imePadding()
             .navigationBarsPadding()
+            .imePadding()
     )
 
     if (state.isShowCountryBottomSheet) {

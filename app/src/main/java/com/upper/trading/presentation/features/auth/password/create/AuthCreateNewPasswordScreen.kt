@@ -173,8 +173,8 @@ fun AuthCreateNewPasswordScreen(
         onBackClick = onBackClick,
         onCloseClick = onCloseClick,
         modifier = modifier
-            .imePadding()
             .navigationBarsPadding()
+            .imePadding()
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp)) {
             Text(

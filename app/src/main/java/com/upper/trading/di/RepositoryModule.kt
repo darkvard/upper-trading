@@ -2,10 +2,16 @@ package com.upper.trading.di
 
 import com.upper.trading.data.repository.AuthRepositoryImpl
 import com.upper.trading.data.repository.CountryRepositoryImpl
+import com.upper.trading.data.repository.KycRepositoryImpl
 import com.upper.trading.data.repository.OnboardingRepositoryImpl
+import com.upper.trading.data.repository.ProfileRepositoryImpl
+import com.upper.trading.data.repository.SecurityRepositoryImpl
 import com.upper.trading.domain.repository.AuthRepository
 import com.upper.trading.domain.repository.CountryRepository
+import com.upper.trading.domain.repository.KycRepository
 import com.upper.trading.domain.repository.OnboardingRepository
+import com.upper.trading.domain.repository.ProfileRepository
+import com.upper.trading.domain.repository.SecurityRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -33,4 +39,22 @@ abstract class RepositoryModule {
     abstract fun bindAuthRepository(
         impl: AuthRepositoryImpl
     ): AuthRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindProfileRepository(
+        impl: ProfileRepositoryImpl
+    ): ProfileRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSecurityRepository(
+        impl: SecurityRepositoryImpl
+    ): SecurityRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindKycRepository(
+        impl: KycRepositoryImpl
+    ): KycRepository
 }
