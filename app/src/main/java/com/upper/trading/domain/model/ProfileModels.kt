@@ -29,6 +29,7 @@ data class UserSecurityFlags(
 
 data class UpdateProfileParams(
     val email: String? = null,
+    val phoneNumber: String? = null,
     val fullName: String? = null,
     val username: String? = null,
     val dateOfBirth: String? = null

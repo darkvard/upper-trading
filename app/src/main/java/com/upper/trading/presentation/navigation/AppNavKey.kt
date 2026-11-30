@@ -57,7 +57,6 @@ sealed interface AuthNavKey: AppNavKey {
 sealed interface ProfileNavKey : AppNavKey {
     @Serializable data class AccountSetup(val isStandalone: Boolean = false) : ProfileNavKey
     @Serializable data class AccountAddress(val isStandalone: Boolean = false) : ProfileNavKey
-    @Serializable data class AccountCountry(val isStandalone: Boolean = false) : ProfileNavKey
 }
 
 @Serializable

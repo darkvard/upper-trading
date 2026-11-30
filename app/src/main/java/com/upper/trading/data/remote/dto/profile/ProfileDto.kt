@@ -36,6 +36,7 @@ data class UserSecurityFlagsDto(
 @Serializable
 data class UpdateUserProfileRequestDto(
     @SerialName("email") val email: String? = null,
+    @SerialName("phone_number") val phoneNumber: String? = null,
     @SerialName("full_name") val fullName: String? = null,
     @SerialName("username") val username: String? = null,
     @SerialName("date_of_birth") val dateOfBirth: String? = null

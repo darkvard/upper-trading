@@ -139,4 +139,33 @@
     <string name="dialog_leave">Leave</string>
     <string name="dialog_stay">Stay</string>
 
+    <!-- Account Setup -->
+    <string name="continue_action">Continue</string>
+    <string name="account_setup_id_accuracy_desc">This info needs to be accurate with your ID document.</string>
+    <string name="add_your_email">Add your email</string>
+    <string name="add_your_phone_number">Add your phone number</string>
+    <string name="add_personal_info_title">Add your personal info</string>
+    <string name="full_name_label">Full Name</string>
+    <string name="full_name_placeholder">Mr. John Doe</string>
+    <string name="username_label">Username</string>
+    <string name="username_placeholder">username</string>
+    <string name="date_of_birth_label">Date Of Birth</string>
+    <string name="date_of_birth_placeholder">MM/DD/YYYY</string>
+    <string name="home_address_title">Home address</string>
+    <string name="country_label">Country</string>
+    <string name="city_label">City</string>
+    <string name="city_placeholder">City, State</string>
+    <string name="address_line_label">Address Line</string>
+    <string name="address_line_placeholder">House number and street name</string>
+    <string name="postcode_label">Postcode</string>
+    <string name="postcode_placeholder">Ex: 0000</string>
+    <string name="error_invalid_full_name">Please enter at least 2 characters for your full name</string>
+    <string name="error_invalid_username">Username must be 3–30 characters (letters, numbers, . or _)</string>
+    <string name="error_invalid_dob">Enter a valid date (MM/DD/YYYY) and must be at least 18 years old</string>
+    <string name="error_invalid_city">Please enter a valid city</string>
+    <string name="error_invalid_address_line">Please enter at least 4 characters for your address</string>
+    <string name="error_invalid_postcode">Please enter a valid postcode</string>
+    <string name="dialog_cancel_account_setup_title">Leave account setup?</string>
+    <string name="dialog_cancel_account_setup_desc">Any unsaved information on this screen will be lost.</string>
+
 </resources>

@@ -7,6 +7,7 @@ object MockProfileData {
 
     fun buildProfileJson(
         email: String = MockProfileConstants.DEFAULT_EMAIL,
+        phoneNumber: String = MockProfileConstants.DEFAULT_PHONE_NUMBER,
         fullName: String = MockProfileConstants.DEFAULT_FULL_NAME,
         username: String = MockProfileConstants.DEFAULT_USERNAME,
         dateOfBirth: String = MockProfileConstants.DEFAULT_DATE_OF_BIRTH,
@@ -21,7 +22,7 @@ object MockProfileData {
     {
         "user_id": "${MockProfileConstants.DEFAULT_USER_ID}",
         "email": "$email",
-        "phone_number": "${MockProfileConstants.DEFAULT_PHONE_NUMBER}",
+        "phone_number": "$phoneNumber",
         "full_name": "$fullName",
         "username": "$username",
         "avatar_url": "${MockProfileConstants.DEFAULT_AVATAR_URL}",

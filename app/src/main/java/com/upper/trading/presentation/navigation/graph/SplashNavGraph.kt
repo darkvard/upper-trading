@@ -7,6 +7,7 @@ import com.upper.trading.presentation.navigation.AuthNavKey
 import com.upper.trading.presentation.navigation.MainNavKey
 import com.upper.trading.presentation.navigation.Navigator
 import com.upper.trading.presentation.navigation.OnboardingNavKey
+import com.upper.trading.presentation.navigation.ProfileNavKey
 import com.upper.trading.presentation.navigation.SplashMetadata
 import com.upper.trading.presentation.navigation.SplashNavKey
 
@@ -15,7 +16,7 @@ fun EntryProviderScope<AppNavKey>.splashGraph(navigator: Navigator<AppNavKey>) {
         SplashRoute(
             onNavigateOnboardingTheme = {
                 // todo test ui
-//                navigator.replace(AuthNavKey.SignIn())
+//                navigator.replace(AuthNavKey.Welcome)
                 navigator.replace(OnboardingNavKey.Theme)
             },
             onNavigateMainTrade = {

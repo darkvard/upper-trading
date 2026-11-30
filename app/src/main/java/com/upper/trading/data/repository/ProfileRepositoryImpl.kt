@@ -32,6 +32,7 @@ class ProfileRepositoryImpl @Inject constructor(
         val response = remoteDataSource.updateMyProfile(
             UpdateUserProfileRequestDto(
                 email = params.email,
+                phoneNumber = params.phoneNumber,
                 fullName = params.fullName,
                 username = params.username,
                 dateOfBirth = params.dateOfBirth

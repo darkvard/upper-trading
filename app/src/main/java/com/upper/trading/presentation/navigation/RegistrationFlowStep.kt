@@ -18,17 +18,16 @@ enum class ForgotPasswordFlowStep(val step: Float, val total: Float = 3f) {
     fun toProgressBarState() = ProgressBarState(current = step, total = total)
 }
 
-enum class OnboardingSetupFlowStep(val step: Float, val total: Float = 10f) {
+enum class OnboardingSetupFlowStep(val step: Float, val total: Float = 9f) {
     ACCOUNT_PERSONAL(1f),
     ACCOUNT_ADDRESS(2f),
-    ACCOUNT_COUNTRY(3f),
-    PASSCODE_CREATE(4f),
-    PASSCODE_CONFIRM(5f),
-    KYC_SELFIE(6f),
-    KYC_DOCUMENT(7f),
-    KYC_PROCESSING(8f),
-    CARD_INFO(9f),
-    CARD_VERIFY(10f);
+    PASSCODE_CREATE(3f),
+    PASSCODE_CONFIRM(4f),
+    KYC_SELFIE(5f),
+    KYC_DOCUMENT(6f),
+    KYC_PROCESSING(7f),
+    CARD_INFO(8f),
+    CARD_VERIFY(9f);
 
     fun toProgressBarState() = ProgressBarState(current = step, total = total)
 }
@@ -40,10 +39,9 @@ enum class StandalonePasscodeFlowStep(val step: Float, val total: Float = 2f) {
     fun toProgressBarState() = ProgressBarState(current = step, total = total)
 }
 
-enum class StandaloneAccountSetupFlowStep(val step: Float, val total: Float = 3f) {
+enum class StandaloneAccountSetupFlowStep(val step: Float, val total: Float = 2f) {
     PERSONAL_INFO(1f),
-    HOME_ADDRESS(2f),
-    COUNTRY(3f);
+    HOME_ADDRESS(2f);
 
     fun toProgressBarState() = ProgressBarState(current = step, total = total)
 }

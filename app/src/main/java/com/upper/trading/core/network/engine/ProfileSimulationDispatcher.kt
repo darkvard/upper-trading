@@ -19,6 +19,7 @@ class ProfileSimulationDispatcher @Inject constructor(
     private val json: Json
 ) {
     private var email: String = MockProfileConstants.DEFAULT_EMAIL
+    private var phoneNumber: String = ""
     private var fullName: String = MockProfileConstants.DEFAULT_FULL_NAME
     private var username: String = MockProfileConstants.DEFAULT_USERNAME
     private var dateOfBirth: String = MockProfileConstants.DEFAULT_DATE_OF_BIRTH
@@ -63,6 +64,7 @@ class ProfileSimulationDispatcher @Inject constructor(
     private fun applyProfilePatch(bodyString: String) {
         val obj = runCatching { json.parseToJsonElement(bodyString).jsonObject }.getOrNull() ?: return
         obj["email"]?.jsonPrimitive?.contentOrNull?.let { email = it }
+        obj["phone_number"]?.jsonPrimitive?.contentOrNull?.let { phoneNumber = it }
         obj["full_name"]?.jsonPrimitive?.contentOrNull?.let { fullName = it }
         obj["username"]?.jsonPrimitive?.contentOrNull?.let { username = it }
         obj["date_of_birth"]?.jsonPrimitive?.contentOrNull?.let { dateOfBirth = it }
@@ -78,6 +80,7 @@ class ProfileSimulationDispatcher @Inject constructor(
 
     private fun currentProfileJson(): String = MockProfileData.buildProfileJson(
         email = email,
+        phoneNumber = phoneNumber,
         fullName = fullName,
         username = username,
         dateOfBirth = dateOfBirth,
