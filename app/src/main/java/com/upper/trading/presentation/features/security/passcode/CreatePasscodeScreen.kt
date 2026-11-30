@@ -18,6 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -36,7 +38,6 @@ import com.upper.trading.presentation.components.layout.ProgressBarState
 import com.upper.trading.presentation.components.state.LocalAppState
 import com.upper.trading.presentation.features.auth.otp.components.OtpTextField
 import com.upper.trading.presentation.features.auth.otp.components.rememberOtpTextFieldState
-import com.upper.trading.presentation.navigation.OnboardingSetupFlowStep
 import com.upper.trading.presentation.navigation.StandalonePasscodeFlowStep
 
 @Composable
@@ -50,11 +51,18 @@ fun CreatePasscodeRoute(
 ) {
     val uiState by viewModel.state.collectAsStateWithLifecycle()
     val appState = LocalAppState.current
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
 
     val otpState = rememberOtpTextFieldState(
         digits = uiState.digits,
         onDigitsChange = { viewModel.onIntent(CreatePasscodeIntent.OnDigitsChanged(it)) }
     )
+
+    val hideKeyboard: () -> Unit = {
+        focusManager.clearFocus(force = true)
+        keyboardController?.hide()
+    }
 
     val handleBack: () -> Unit = {
         when {
@@ -62,13 +70,18 @@ fun CreatePasscodeRoute(
                 viewModel.onIntent(CreatePasscodeIntent.BackToCreateStep)
             }
             uiState.hasUnsavedInput -> {
+                hideKeyboard()
                 showCancelPasscodeDialog(appState.dialog, onBackClick)
             }
-            else -> onBackClick()
+            else -> {
+                hideKeyboard()
+                onBackClick()
+            }
         }
     }
 
     val handleClose: () -> Unit = {
+        hideKeyboard()
         if (uiState.hasUnsavedInput) {
             showCancelPasscodeDialog(appState.dialog, onCloseClick)
         } else {
@@ -91,15 +104,10 @@ fun CreatePasscodeRoute(
     CreatePasscodeScreen(
         state = uiState,
         otpState = otpState,
-        progressBarState = when {
-            isStandalone && uiState.step == PasscodeSetupStep.CREATE ->
-                StandalonePasscodeFlowStep.CREATE.toProgressBarState()
-            isStandalone ->
-                StandalonePasscodeFlowStep.CONFIRM.toProgressBarState()
-            uiState.step == PasscodeSetupStep.CREATE ->
-                OnboardingSetupFlowStep.PASSCODE_CREATE.toProgressBarState()
-            else ->
-                OnboardingSetupFlowStep.PASSCODE_CONFIRM.toProgressBarState()
+        progressBarState = if (uiState.step == PasscodeSetupStep.CREATE) {
+            StandalonePasscodeFlowStep.CREATE.toProgressBarState()
+        } else {
+            StandalonePasscodeFlowStep.CONFIRM.toProgressBarState()
         },
         onBackClick = handleBack,
         onCloseClick = handleClose,
@@ -211,7 +219,7 @@ private fun PreviewCreatePasscodeScreen() {
         CreatePasscodeScreen(
             state = CreatePasscodeState(),
             otpState = rememberTextFieldState(initialText = "5871"),
-            progressBarState = OnboardingSetupFlowStep.PASSCODE_CREATE.toProgressBarState(),
+            progressBarState = StandalonePasscodeFlowStep.CREATE.toProgressBarState(),
             onBackClick = {},
             onCloseClick = {}
         )

@@ -2,10 +2,18 @@ package com.upper.trading.presentation.navigation
 
 import com.upper.trading.presentation.components.layout.ProgressBarState
 
-enum class RegistrationFlowStep(val step: Float, val total: Float = 3f) {
+enum class SignInFlowStep(val step: Float, val total: Float = 2f) {
+    SIGN_IN(1f),
+    OTP(2f);
+
+    fun toProgressBarState() = ProgressBarState(current = step, total = total)
+}
+
+enum class RegistrationFlowStep(val step: Float, val total: Float = 4f) {
     SIGN_UP(1f),
     OTP(2f),
-    WELCOME(3f);
+    SETUP_HUB(3f),
+    WELCOME(4f);
 
     fun toProgressBarState() = ProgressBarState(current = step, total = total)
 }
@@ -14,20 +22,6 @@ enum class ForgotPasswordFlowStep(val step: Float, val total: Float = 3f) {
     FORGOT_PASSWORD(1f),
     OTP(2f),
     CREATE_PASSWORD(3f);
-
-    fun toProgressBarState() = ProgressBarState(current = step, total = total)
-}
-
-enum class OnboardingSetupFlowStep(val step: Float, val total: Float = 9f) {
-    ACCOUNT_PERSONAL(1f),
-    ACCOUNT_ADDRESS(2f),
-    PASSCODE_CREATE(3f),
-    PASSCODE_CONFIRM(4f),
-    KYC_SELFIE(5f),
-    KYC_DOCUMENT(6f),
-    KYC_PROCESSING(7f),
-    CARD_INFO(8f),
-    CARD_VERIFY(9f);
 
     fun toProgressBarState() = ProgressBarState(current = step, total = total)
 }

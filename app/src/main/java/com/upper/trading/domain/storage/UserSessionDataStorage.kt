@@ -33,5 +33,9 @@ interface UserSessionDataStorage {
 
     suspend fun setCachedProfileJson(profileJson: String)
 
+    val hasLinkedCard: Flow<Boolean>
+
+    suspend fun setHasLinkedCard(hasCard: Boolean)
+
     suspend fun clearSession()
 }

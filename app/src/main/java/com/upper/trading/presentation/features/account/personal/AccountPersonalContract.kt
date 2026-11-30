@@ -35,9 +35,12 @@ sealed interface AccountPersonalIntent : UiIntent {
     data class OnDatePickerSelected(val epochMillis: Long) : AccountPersonalIntent
     data object ToggleDatePicker : AccountPersonalIntent
     data object Submit : AccountPersonalIntent
+    data class Exit(val isClose: Boolean) : AccountPersonalIntent
 }
 
 sealed interface AccountPersonalEffect : UiEffect {
     data object NavigateNext : AccountPersonalEffect
+    data object NavigateBack : AccountPersonalEffect
+    data object NavigateClose : AccountPersonalEffect
     data class ShowToast(val isError: Boolean, val message: UiText) : AccountPersonalEffect
 }

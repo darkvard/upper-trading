@@ -17,6 +17,8 @@ interface Navigator<T : NavKey> {
     fun replaceAll(destination: T)
 
     fun pop(): Boolean
+
+    fun popTo(destination: T, inclusive: Boolean = false): Boolean
 }
 
 class NavigatorImpl<T : NavKey>(override val backStack: NavBackStack<T>) : Navigator<T> {
@@ -45,6 +47,16 @@ class NavigatorImpl<T : NavKey>(override val backStack: NavBackStack<T>) : Navig
         }
         return false
     }
+
+    override fun popTo(destination: T, inclusive: Boolean): Boolean {
+        val index = backStack.indexOfLast { it == destination }
+        if (index == -1) return false
+        val removeFrom = if (inclusive) index else index + 1
+        while (backStack.size > removeFrom && backStack.size > 1) {
+            backStack.removeAt(backStack.lastIndex)
+        }
+        return true
+    }
 }
 
 @Composable
@@ -58,4 +70,14 @@ fun rememberAppNavigator(
     }
 
     return remember(backStack) { NavigatorImpl(backStack) }
+}
+
+/**
+ * Closes a setup step: pops back to [ProfileNavKey.SetupHub] when launched standalone
+ * from the hub, otherwise falls back to [MainNavKey.Trade].
+ */
+fun Navigator<AppNavKey>.closeStepToHubOrHome(isStandalone: Boolean) {
+    if (!isStandalone || !popTo(ProfileNavKey.SetupHub)) {
+        replaceAll(MainNavKey.Trade)
+    }
 }

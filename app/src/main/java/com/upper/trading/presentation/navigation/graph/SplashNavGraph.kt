@@ -17,8 +17,8 @@ fun EntryProviderScope<AppNavKey>.splashGraph(navigator: Navigator<AppNavKey>) {
         SplashRoute(
             onNavigateOnboardingTheme = {
                 // todo test ui
-//                navigator.replace(SecurityNavKey.CreatePasscode())
-                navigator.replace(OnboardingNavKey.Theme)
+                navigator.replace(ProfileNavKey.SetupHub)
+//                navigator.replace(OnboardingNavKey.Theme)
             },
             onNavigateMainTrade = {
                 navigator.replace(MainNavKey.Trade)

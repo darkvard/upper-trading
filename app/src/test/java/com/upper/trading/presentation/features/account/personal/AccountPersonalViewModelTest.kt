@@ -7,7 +7,9 @@ import com.upper.trading.domain.model.UserAddress
 import com.upper.trading.domain.model.UserProfile
 import com.upper.trading.domain.model.UserSecurityFlags
 import com.upper.trading.domain.repository.ProfileRepository
+import com.upper.trading.domain.usecase.profile.GetProfileUseCase
 import com.upper.trading.domain.usecase.profile.UpdateProfileUseCase
+import com.upper.trading.domain.validator.AccountProfileValidator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -39,7 +41,11 @@ class AccountPersonalViewModelTest {
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         fakeProfileRepository = FakeProfileRepository()
-        viewModel = AccountPersonalViewModel(UpdateProfileUseCase(fakeProfileRepository))
+        viewModel = AccountPersonalViewModel(
+            getProfileUseCase = GetProfileUseCase(fakeProfileRepository),
+            updateProfileUseCase = UpdateProfileUseCase(fakeProfileRepository),
+            profileValidator = AccountProfileValidator()
+        )
     }
 
     @After
@@ -65,35 +71,13 @@ class AccountPersonalViewModelTest {
     }
 
     @Test
-    fun `underage dob fails validation`() {
-        val underage = LocalDate.now().minusYears(17)
-        viewModel.onIntent(AccountPersonalIntent.OnDatePickerSelected(underage.toUtcMillis()))
-
-        assertNotNull(viewModel.state.value.dobError)
-        assertFalse(viewModel.state.value.isDobValid)
-        assertEquals("", viewModel.state.value.dobIso)
-    }
-
-    @Test
-    fun `exact 18th birthday passes validation`() {
-        val exact18 = LocalDate.now().minusYears(18)
-        viewModel.onIntent(AccountPersonalIntent.OnDatePickerSelected(exact18.toUtcMillis()))
+    fun `any selected date passes validation without age restriction`() {
+        val recentDate = LocalDate.now().minusYears(5)
+        viewModel.onIntent(AccountPersonalIntent.OnDatePickerSelected(recentDate.toUtcMillis()))
 
         assertNull(viewModel.state.value.dobError)
         assertTrue(viewModel.state.value.isDobValid)
-    }
-
-    @Test
-    fun `future and over-120-year dates fail validation`() {
-        viewModel.onIntent(
-            AccountPersonalIntent.OnDatePickerSelected(LocalDate.now().plusDays(1).toUtcMillis())
-        )
-        assertFalse(viewModel.state.value.isDobValid)
-
-        viewModel.onIntent(
-            AccountPersonalIntent.OnDatePickerSelected(LocalDate.now().minusYears(121).toUtcMillis())
-        )
-        assertFalse(viewModel.state.value.isDobValid)
+        assertEquals(recentDate.toString(), viewModel.state.value.dobIso)
     }
 
     @Test
@@ -130,9 +114,66 @@ class AccountPersonalViewModelTest {
         }
     }
 
-    private class FakeProfileRepository : ProfileRepository {
+    @Test
+    fun `prefills personal info only when step 1 is already completed`() = runTest {
+        val incompleteRepo = FakeProfileRepository(
+            cachedProfile = UserProfile(
+                userId = "u1", email = null, phoneNumber = null, fullName = "Partial User",
+                username = "@partial", avatarUrl = null, dateOfBirth = "2000-05-15",
+                address = null, security = UserSecurityFlags(),
+                kycTier = KycTier.TIER_0_UNVERIFIED, createdAt = null
+            )
+        )
+        val incompleteVm = AccountPersonalViewModel(
+            getProfileUseCase = GetProfileUseCase(incompleteRepo),
+            updateProfileUseCase = UpdateProfileUseCase(incompleteRepo),
+            profileValidator = AccountProfileValidator()
+        )
+        advanceUntilIdle()
+        assertEquals("", incompleteVm.state.value.fullName)
+        assertFalse(incompleteVm.state.value.isContinueEnabled)
+
+        val completedRepo = FakeProfileRepository(
+            cachedProfile = UserProfile(
+                userId = "u1", email = null, phoneNumber = null, fullName = "Robert Robson",
+                username = "@robert.robson", avatarUrl = null, dateOfBirth = "2000-05-15",
+                address = UserAddress("123 Main St", "Hanoi", "100000", "VN"),
+                security = UserSecurityFlags(), kycTier = KycTier.TIER_0_UNVERIFIED, createdAt = null
+            )
+        )
+        val completedVm = AccountPersonalViewModel(
+            getProfileUseCase = GetProfileUseCase(completedRepo),
+            updateProfileUseCase = UpdateProfileUseCase(completedRepo),
+            profileValidator = AccountProfileValidator()
+        )
+        advanceUntilIdle()
+        assertEquals("Robert Robson", completedVm.state.value.fullName)
+        assertEquals("@robert.robson", completedVm.state.value.username)
+        assertEquals("05/15/2000", completedVm.state.value.dobDisplay)
+        assertEquals("2000-05-15", completedVm.state.value.dobIso)
+        assertTrue(completedVm.state.value.isContinueEnabled)
+
+        completedVm.effect.test {
+            completedVm.onIntent(AccountPersonalIntent.Submit)
+            advanceUntilIdle()
+            assertEquals(AccountPersonalEffect.NavigateNext, awaitItem())
+            assertEquals(0, completedRepo.updateProfileCalls)
+
+            completedVm.onIntent(AccountPersonalIntent.OnFullNameChanged("Robert Updated"))
+            completedVm.onIntent(AccountPersonalIntent.Submit)
+            advanceUntilIdle()
+            assertEquals(AccountPersonalEffect.NavigateNext, awaitItem())
+            assertEquals(1, completedRepo.updateProfileCalls)
+            assertEquals("Robert Updated", completedRepo.lastParams?.fullName)
+        }
+    }
+
+    private class FakeProfileRepository(
+        cachedProfile: UserProfile? = null
+    ) : ProfileRepository {
         var lastParams: UpdateProfileParams? = null
-        private val dummy = UserProfile(
+        var updateProfileCalls: Int = 0
+        private val dummy = cachedProfile ?: UserProfile(
             userId = "u1", email = null, phoneNumber = null, fullName = null, username = null,
             avatarUrl = null, dateOfBirth = null, address = null, security = UserSecurityFlags(),
             kycTier = KycTier.TIER_0_UNVERIFIED, createdAt = null
@@ -140,6 +181,7 @@ class AccountPersonalViewModelTest {
 
         override suspend fun getProfile(): Result<UserProfile> = Result.success(dummy)
         override suspend fun updateProfile(params: UpdateProfileParams): Result<UserProfile> {
+            updateProfileCalls++
             lastParams = params
             return Result.success(dummy)
         }

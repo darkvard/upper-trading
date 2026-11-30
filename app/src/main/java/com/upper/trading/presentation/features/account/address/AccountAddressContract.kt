@@ -38,9 +38,11 @@ sealed interface AccountAddressIntent : UiIntent {
     data class OnAddressLineChanged(val input: String) : AccountAddressIntent
     data class OnPostcodeChanged(val input: String) : AccountAddressIntent
     data object Submit : AccountAddressIntent
+    data object Close : AccountAddressIntent
 }
 
 sealed interface AccountAddressEffect : UiEffect {
     data object NavigateNext : AccountAddressEffect
+    data object NavigateClose : AccountAddressEffect
     data class ShowToast(val isError: Boolean, val message: UiText) : AccountAddressEffect
 }

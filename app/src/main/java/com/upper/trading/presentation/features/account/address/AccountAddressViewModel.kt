@@ -3,28 +3,69 @@ package com.upper.trading.presentation.features.account.address
 import androidx.lifecycle.viewModelScope
 import com.upper.trading.R
 import com.upper.trading.core.utils.UiText
+import com.upper.trading.domain.model.UpdateProfileParams
 import com.upper.trading.domain.model.UserAddress
 import com.upper.trading.domain.usecase.country.GetCountryUseCase
 import com.upper.trading.domain.usecase.country.SearchCountryUseCase
+import com.upper.trading.domain.usecase.profile.GetProfileUseCase
 import com.upper.trading.domain.usecase.profile.UpdateAddressUseCase
+import com.upper.trading.domain.usecase.profile.UpdateProfileUseCase
 import com.upper.trading.presentation.base.BaseViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableMap
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class AccountAddressViewModel @Inject constructor(
+    private val getProfileUseCase: GetProfileUseCase,
+    private val updateProfileUseCase: UpdateProfileUseCase,
     private val updateAddressUseCase: UpdateAddressUseCase,
     private val getCountryUseCase: GetCountryUseCase,
     private val searchCountryUseCase: SearchCountryUseCase
 ) : BaseViewModel<AccountAddressState, AccountAddressIntent, AccountAddressEffect>(
     initialState = AccountAddressState()
 ) {
+    private var initialAddressSnapshot: UserAddress? = null
+
     init {
         viewModelScope.launch {
             val countryData = getCountryUseCase()
-            setState { copy(country = countryData) }
+            val profile = getProfileUseCase.observeCached().firstOrNull()
+            val savedAddress = if (profile?.isPersonalAndAddressCompleted == true) profile.address else null
+
+            val matchedCountry = savedAddress?.let { addr ->
+                countryData.pickerData.groupedCountries.values
+                    .asSequence()
+                    .flatten()
+                    .firstOrNull { it.code.equals(addr.countryCode, ignoreCase = true) }
+            } ?: countryData.defaultCountry
+
+            if (savedAddress != null) {
+                initialAddressSnapshot = UserAddress(
+                    addressLine = savedAddress.addressLine.trim(),
+                    city = savedAddress.city.trim(),
+                    postcode = savedAddress.postcode.trim(),
+                    countryCode = matchedCountry.code
+                )
+            }
+
+            setState {
+                if (savedAddress == null) {
+                    copy(country = countryData)
+                } else {
+                    copy(
+                        country = countryData.copy(defaultCountry = matchedCountry),
+                        city = savedAddress.city,
+                        isCityValid = savedAddress.city.trim().length >= MIN_CITY_LENGTH,
+                        addressLine = savedAddress.addressLine,
+                        isAddressLineValid = savedAddress.addressLine.trim().length >= MIN_ADDRESS_LENGTH,
+                        postcode = savedAddress.postcode,
+                        isPostcodeValid = POSTCODE_REGEX.matches(savedAddress.postcode.trim())
+                    )
+                }
+            }
         }
     }
 
@@ -88,22 +129,47 @@ class AccountAddressViewModel @Inject constructor(
             }
 
             AccountAddressIntent.Submit -> submitAddress()
+
+            AccountAddressIntent.Close -> clearPartialProfileAndClose()
+        }
+    }
+
+    private fun clearPartialProfileAndClose() {
+        viewModelScope.launch {
+            val profile = getProfileUseCase.observeCached().firstOrNull()
+            if (profile?.hasPartialPersonalInfo == true) {
+                setState { copy(isLoading = true) }
+                updateProfileUseCase(
+                    UpdateProfileParams(
+                        fullName = "",
+                        username = "",
+                        dateOfBirth = ""
+                    )
+                )
+                setState { copy(isLoading = false) }
+            }
+            sendEffect(AccountAddressEffect.NavigateClose)
         }
     }
 
     private fun submitAddress() {
         if (!currentState.isContinueEnabled) return
 
+        val address = UserAddress(
+            addressLine = currentState.addressLine.trim(),
+            city = currentState.city.trim(),
+            postcode = currentState.postcode.trim(),
+            countryCode = currentState.country.defaultCountry.code
+        )
+        if (initialAddressSnapshot == address) {
+            sendEffect(AccountAddressEffect.NavigateNext)
+            return
+        }
+
         viewModelScope.launch {
             setState { copy(isLoading = true) }
-            updateAddressUseCase(
-                UserAddress(
-                    addressLine = currentState.addressLine.trim(),
-                    city = currentState.city.trim(),
-                    postcode = currentState.postcode.trim(),
-                    countryCode = currentState.country.defaultCountry.code
-                )
-            ).onSuccess {
+            updateAddressUseCase(address).onSuccess {
+                initialAddressSnapshot = address
                 setState { copy(isLoading = false) }
                 sendEffect(AccountAddressEffect.NavigateNext)
             }.onFailure { error ->

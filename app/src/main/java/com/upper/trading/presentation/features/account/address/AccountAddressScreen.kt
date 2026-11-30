@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +35,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -54,7 +57,6 @@ import com.upper.trading.presentation.components.state.LocalAppState
 import com.upper.trading.presentation.components.textfield.AppTextField
 import com.upper.trading.presentation.components.textfield.CountryDropdownIcon
 import com.upper.trading.presentation.features.account.components.showAccountSetupCancelDialog
-import com.upper.trading.presentation.navigation.OnboardingSetupFlowStep
 import com.upper.trading.presentation.navigation.StandaloneAccountSetupFlowStep
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
@@ -78,6 +80,24 @@ private fun rememberAccountAddressInputStates(
     val addressLineState = rememberTextFieldState(initialText = state.addressLine)
     val postcodeState = rememberTextFieldState(initialText = state.postcode)
     val currentState by rememberUpdatedState(state)
+
+    LaunchedEffect(state.city) {
+        if (cityState.text.toString() != state.city) {
+            cityState.setTextAndPlaceCursorAtEnd(state.city)
+        }
+    }
+
+    LaunchedEffect(state.addressLine) {
+        if (addressLineState.text.toString() != state.addressLine) {
+            addressLineState.setTextAndPlaceCursorAtEnd(state.addressLine)
+        }
+    }
+
+    LaunchedEffect(state.postcode) {
+        if (postcodeState.text.toString() != state.postcode) {
+            postcodeState.setTextAndPlaceCursorAtEnd(state.postcode)
+        }
+    }
 
     LaunchedEffect(cityState) {
         snapshotFlow { cityState.text.toString() }
@@ -123,9 +143,13 @@ fun AccountAddressRoute(
 ) {
     val uiState by viewModel.state.collectAsStateWithLifecycle()
     val appState = LocalAppState.current
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
     val inputStates = rememberAccountAddressInputStates(state = uiState, onIntent = viewModel::onIntent)
 
     val handleExit: (() -> Unit) -> Unit = { action ->
+        focusManager.clearFocus(force = true)
+        keyboardController?.hide()
         if (uiState.hasUnsavedInput) showAccountSetupCancelDialog(appState.dialog, action)
         else action()
     }
@@ -137,6 +161,7 @@ fun AccountAddressRoute(
     ObserveAsEvents(viewModel.effect) { effect ->
         when (effect) {
             AccountAddressEffect.NavigateNext -> onNextClick()
+            AccountAddressEffect.NavigateClose -> onCloseClick()
             is AccountAddressEffect.ShowToast -> {
                 if (effect.isError) appState.snackbar.showError(title = effect.message)
                 else appState.snackbar.showSuccess(title = effect.message)
@@ -152,10 +177,10 @@ fun AccountAddressRoute(
         progressBarState = if (isStandalone) {
             StandaloneAccountSetupFlowStep.HOME_ADDRESS.toProgressBarState()
         } else {
-            OnboardingSetupFlowStep.ACCOUNT_ADDRESS.toProgressBarState()
+            null
         },
         onBackClick = { handleExit(onBackClick) },
-        onCloseClick = { handleExit(onCloseClick) },
+        onCloseClick = { handleExit { viewModel.onIntent(AccountAddressIntent.Close) } },
         onIntent = viewModel::onIntent,
         modifier = modifier
     )
@@ -347,7 +372,7 @@ private fun PreviewAccountAddressScreen() {
             cityState = rememberTextFieldState(),
             addressLineState = rememberTextFieldState(),
             postcodeState = rememberTextFieldState(),
-            progressBarState = OnboardingSetupFlowStep.ACCOUNT_ADDRESS.toProgressBarState(),
+            progressBarState = StandaloneAccountSetupFlowStep.HOME_ADDRESS.toProgressBarState(),
             onBackClick = {},
             onCloseClick = {},
             onIntent = {}

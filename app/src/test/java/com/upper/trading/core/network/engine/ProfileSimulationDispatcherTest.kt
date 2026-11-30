@@ -8,6 +8,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -35,8 +36,8 @@ class ProfileSimulationDispatcherTest {
         assertNotNull(result)
         assertEquals(200, result!!.statusCode)
         val dto = json.decodeFromString<UserProfileResponseDto>(result.jsonBody)
-        assertEquals(MockProfileConstants.DEFAULT_FULL_NAME, dto.fullName)
-        assertEquals(MockProfileConstants.DEFAULT_COUNTRY_CODE, dto.address?.countryCode)
+        assertNull(dto.fullName)
+        assertNull(dto.address)
     }
 
     @Test

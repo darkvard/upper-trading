@@ -52,6 +52,7 @@ import com.upper.trading.presentation.features.auth.signin.AuthInputMode
 import com.upper.trading.presentation.navigation.AuthNavKey
 import com.upper.trading.presentation.navigation.ForgotPasswordFlowStep
 import com.upper.trading.presentation.navigation.RegistrationFlowStep
+import com.upper.trading.presentation.navigation.SignInFlowStep
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
@@ -140,7 +141,7 @@ fun AuthOtpScreen(
         when {
             uiState.isForgotPassword -> ForgotPasswordFlowStep.OTP.toProgressBarState()
             uiState.fromOnboarding -> RegistrationFlowStep.OTP.toProgressBarState()
-            else -> null
+            else -> SignInFlowStep.OTP.toProgressBarState()
         }
     }
 

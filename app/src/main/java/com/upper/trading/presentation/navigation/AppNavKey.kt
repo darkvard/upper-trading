@@ -49,14 +49,14 @@ sealed interface AuthNavKey: AppNavKey {
         val showProgressBar: Boolean = true,
         val isSkipTransitionAnimation: Boolean = true,
         ): AuthNavKey
-
-    @Serializable data object Welcome: AuthNavKey
 }
 
 @Serializable
 sealed interface ProfileNavKey : AppNavKey {
+    @Serializable data object SetupHub : ProfileNavKey
     @Serializable data class AccountSetup(val isStandalone: Boolean = false) : ProfileNavKey
     @Serializable data class AccountAddress(val isStandalone: Boolean = false) : ProfileNavKey
+    @Serializable data object Welcome : ProfileNavKey
 }
 
 @Serializable

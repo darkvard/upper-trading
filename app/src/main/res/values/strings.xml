@@ -177,4 +177,21 @@
     <string name="dialog_cancel_passcode_title">Leave passcode setup?</string>
     <string name="dialog_cancel_passcode_desc">If you exit now, your passcode will not be saved.</string>
 
+    <!-- Account Setup Hub -->
+    <string name="setup_hub_title">Setting up your account</string>
+    <string name="setup_hub_subtitle">Complete each step in order to unlock full trading and payment features.</string>
+    <string name="setup_hub_step_profile_title">Personal &amp; address info</string>
+    <string name="setup_hub_step_profile_desc">Full name, date of birth &amp; home address</string>
+    <string name="setup_hub_step_passcode_title">Create passcode</string>
+    <string name="setup_hub_step_passcode_desc">4-digit PIN to secure your account</string>
+    <string name="setup_hub_step_kyc_title">Identity verification</string>
+    <string name="setup_hub_step_kyc_desc">Selfie &amp; ID document check</string>
+    <string name="setup_hub_step_card_title">Add payment card</string>
+    <string name="setup_hub_step_card_desc">Link a bank card for deposits</string>
+    <string name="setup_hub_status_completed">Completed</string>
+    <string name="setup_hub_status_start">Start</string>
+    <string name="setup_hub_status_locked">Locked</string>
+    <string name="setup_hub_locked_message">Please complete step %1$d first</string>
+    <string name="account_setup_complete_title">Your account is all set up and ready to go!</string>
+
 </resources>

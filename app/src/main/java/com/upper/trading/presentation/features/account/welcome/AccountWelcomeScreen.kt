@@ -1,4 +1,4 @@
-package com.upper.trading.presentation.features.auth.welcome
+package com.upper.trading.presentation.features.account.welcome
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
@@ -15,12 +15,12 @@ import com.upper.trading.presentation.components.button.AppPrimaryButton
 import com.upper.trading.presentation.components.layout.ImageActionLayout
 
 @Composable
-fun AuthWelcomeRoute(
+fun AccountWelcomeRoute(
     onSkipClick: () -> Unit,
     onGetStartedClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    AuthWelcomeScreen(
+    AccountWelcomeScreen(
         onSkipClick = onSkipClick,
         onGetStartedClick = onGetStartedClick,
         modifier = modifier
@@ -28,7 +28,7 @@ fun AuthWelcomeRoute(
 }
 
 @Composable
-fun AuthWelcomeScreen(
+fun AccountWelcomeScreen(
     onSkipClick: () -> Unit,
     onGetStartedClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -40,7 +40,7 @@ fun AuthWelcomeScreen(
         modifier = modifier
     ) {
         Text(
-            text = stringResource(R.string.account_created_success_title),
+            text = stringResource(R.string.account_setup_complete_title),
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center
@@ -55,9 +55,9 @@ fun AuthWelcomeScreen(
 
 @ThemePreviews
 @Composable
-private fun PreviewAuthWelcomeScreen() {
+private fun PreviewAccountWelcomeScreen() {
     TradingPreview {
-        AuthWelcomeScreen(
+        AccountWelcomeScreen(
             onSkipClick = {},
             onGetStartedClick = {}
         )

@@ -20,13 +20,13 @@ class ProfileSimulationDispatcher @Inject constructor(
 ) {
     private var email: String = MockProfileConstants.DEFAULT_EMAIL
     private var phoneNumber: String = ""
-    private var fullName: String = MockProfileConstants.DEFAULT_FULL_NAME
-    private var username: String = MockProfileConstants.DEFAULT_USERNAME
-    private var dateOfBirth: String = MockProfileConstants.DEFAULT_DATE_OF_BIRTH
-    private var addressLine: String = MockProfileConstants.DEFAULT_ADDRESS_LINE
-    private var city: String = MockProfileConstants.DEFAULT_CITY
-    private var postcode: String = MockProfileConstants.DEFAULT_POSTCODE
-    private var countryCode: String = MockProfileConstants.DEFAULT_COUNTRY_CODE
+    private var fullName: String? = null
+    private var username: String? = null
+    private var dateOfBirth: String? = null
+    private var addressLine: String? = null
+    private var city: String? = null
+    private var postcode: String? = null
+    private var countryCode: String? = null
 
     fun dispatch(request: Request): SimulationResult? {
         val path = request.url.encodedPath
@@ -65,17 +65,17 @@ class ProfileSimulationDispatcher @Inject constructor(
         val obj = runCatching { json.parseToJsonElement(bodyString).jsonObject }.getOrNull() ?: return
         obj["email"]?.jsonPrimitive?.contentOrNull?.let { email = it }
         obj["phone_number"]?.jsonPrimitive?.contentOrNull?.let { phoneNumber = it }
-        obj["full_name"]?.jsonPrimitive?.contentOrNull?.let { fullName = it }
-        obj["username"]?.jsonPrimitive?.contentOrNull?.let { username = it }
-        obj["date_of_birth"]?.jsonPrimitive?.contentOrNull?.let { dateOfBirth = it }
+        obj["full_name"]?.jsonPrimitive?.contentOrNull?.let { fullName = it.ifBlank { null } }
+        obj["username"]?.jsonPrimitive?.contentOrNull?.let { username = it.ifBlank { null } }
+        obj["date_of_birth"]?.jsonPrimitive?.contentOrNull?.let { dateOfBirth = it.ifBlank { null } }
     }
 
     private fun applyAddressUpdate(bodyString: String) {
         val obj = runCatching { json.parseToJsonElement(bodyString).jsonObject }.getOrNull() ?: return
-        obj["address_line"]?.jsonPrimitive?.contentOrNull?.let { addressLine = it }
-        obj["city"]?.jsonPrimitive?.contentOrNull?.let { city = it }
-        obj["postcode"]?.jsonPrimitive?.contentOrNull?.let { postcode = it }
-        obj["country_code"]?.jsonPrimitive?.contentOrNull?.let { countryCode = it }
+        obj["address_line"]?.jsonPrimitive?.contentOrNull?.let { addressLine = it.ifBlank { null } }
+        obj["city"]?.jsonPrimitive?.contentOrNull?.let { city = it.ifBlank { null } }
+        obj["postcode"]?.jsonPrimitive?.contentOrNull?.let { postcode = it.ifBlank { null } }
+        obj["country_code"]?.jsonPrimitive?.contentOrNull?.let { countryCode = it.ifBlank { null } }
     }
 
     private fun currentProfileJson(): String = MockProfileData.buildProfileJson(

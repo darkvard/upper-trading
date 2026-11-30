@@ -80,6 +80,13 @@ class UserSessionDataStorageImpl @Inject constructor(
         dataStore.setPreference(PreferencesKeys.CACHED_PROFILE_JSON, profileJson)
     }
 
+    override val hasLinkedCard: Flow<Boolean>
+        get() = dataStore.getPreference(PreferencesKeys.HAS_LINKED_CARD, false).flowOn(ioDispatcher)
+
+    override suspend fun setHasLinkedCard(hasCard: Boolean) = withContext(ioDispatcher) {
+        dataStore.setPreference(PreferencesKeys.HAS_LINKED_CARD, hasCard)
+    }
+
     override suspend fun clearSession() {
         withContext(ioDispatcher) {
             dataStore.edit { preferences ->
@@ -88,6 +95,7 @@ class UserSessionDataStorageImpl @Inject constructor(
                 preferences.remove(PreferencesKeys.HAS_PASSCODE)
                 preferences.remove(PreferencesKeys.KYC_TIER)
                 preferences.remove(PreferencesKeys.CACHED_PROFILE_JSON)
+                preferences.remove(PreferencesKeys.HAS_LINKED_CARD)
             }
         }
     }
@@ -100,5 +108,6 @@ class UserSessionDataStorageImpl @Inject constructor(
         val HAS_PASSCODE = booleanPreferencesKey("has_passcode")
         val KYC_TIER = stringPreferencesKey("kyc_tier")
         val CACHED_PROFILE_JSON = stringPreferencesKey("cached_profile_json")
+        val HAS_LINKED_CARD = booleanPreferencesKey("has_linked_card")
     }
 }

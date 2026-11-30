@@ -68,6 +68,7 @@ import com.upper.trading.presentation.features.auth.signin.components.AuthSocial
 import com.upper.trading.presentation.features.auth.signin.components.rememberSocialAuthHandler
 import com.upper.trading.presentation.navigation.AuthNavKey
 import com.upper.trading.presentation.navigation.RegistrationFlowStep
+import com.upper.trading.presentation.navigation.SignInFlowStep
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.FlowPreview
@@ -246,9 +247,13 @@ private fun AuthSignInContent(
     val focusManager = LocalFocusManager.current
     val coroutineScope = rememberCoroutineScope()
 
-    val progressBarState = remember(state.isShowProgressBar) {
+    val progressBarState = remember(state.isShowProgressBar, state.authTab) {
         if (state.isShowProgressBar) {
-            RegistrationFlowStep.SIGN_UP.toProgressBarState()
+            if (state.authTab == AuthTab.SIGN_UP) {
+                RegistrationFlowStep.SIGN_UP.toProgressBarState()
+            } else {
+                SignInFlowStep.SIGN_IN.toProgressBarState()
+            }
         } else {
             null
         }

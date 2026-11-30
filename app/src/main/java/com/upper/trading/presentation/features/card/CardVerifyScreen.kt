@@ -14,11 +14,37 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.upper.trading.core.utils.ObserveAsEvents
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.presentation.components.button.AppPrimaryButton
 import com.upper.trading.presentation.components.layout.ProgressBarActionLayout
 import com.upper.trading.presentation.components.layout.ProgressBarState
+
+@Composable
+fun CardVerifyRoute(
+    onBackClick: () -> Unit,
+    onCloseClick: () -> Unit,
+    onCompleteClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    progressBarState: ProgressBarState? = null,
+    viewModel: CardVerifyViewModel = hiltViewModel()
+) {
+    ObserveAsEvents(viewModel.effect) { effect ->
+        when (effect) {
+            CardVerifyEffect.NavigateComplete -> onCompleteClick()
+        }
+    }
+
+    CardVerifyScreen(
+        onBackClick = onBackClick,
+        onCloseClick = onCloseClick,
+        onCompleteClick = viewModel::completeCardVerification,
+        progressBarState = progressBarState,
+        modifier = modifier
+    )
+}
 
 @Composable
 fun CardVerifyScreen(

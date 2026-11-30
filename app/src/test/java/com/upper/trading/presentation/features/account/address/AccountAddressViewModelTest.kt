@@ -11,7 +11,9 @@ import com.upper.trading.domain.repository.CountryRepository
 import com.upper.trading.domain.repository.ProfileRepository
 import com.upper.trading.domain.usecase.country.GetCountryUseCase
 import com.upper.trading.domain.usecase.country.SearchCountryUseCase
+import com.upper.trading.domain.usecase.profile.GetProfileUseCase
 import com.upper.trading.domain.usecase.profile.UpdateAddressUseCase
+import com.upper.trading.domain.usecase.profile.UpdateProfileUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -42,6 +44,8 @@ class AccountAddressViewModelTest {
         fakeProfileRepository = FakeProfileRepository()
         fakeCountryRepository = FakeCountryRepository()
         viewModel = AccountAddressViewModel(
+            getProfileUseCase = GetProfileUseCase(fakeProfileRepository),
+            updateProfileUseCase = UpdateProfileUseCase(fakeProfileRepository),
             updateAddressUseCase = UpdateAddressUseCase(fakeProfileRepository),
             getCountryUseCase = GetCountryUseCase(testDispatcher, fakeCountryRepository),
             searchCountryUseCase = SearchCountryUseCase(testDispatcher, fakeCountryRepository)
@@ -77,9 +81,51 @@ class AccountAddressViewModelTest {
         }
     }
 
-    private class FakeProfileRepository : ProfileRepository {
+    @Test
+    fun `prefills address only when step 1 is already completed`() = runTest {
+        val completedRepo = FakeProfileRepository(
+            cachedProfile = UserProfile(
+                userId = "u1", email = null, phoneNumber = null, fullName = "Robert Robson",
+                username = "@robert.robson", avatarUrl = null, dateOfBirth = "2000-05-15",
+                address = UserAddress("123 Le Loi", "Ho Chi Minh", "700000", "VN"),
+                security = UserSecurityFlags(), kycTier = KycTier.TIER_0_UNVERIFIED, createdAt = null
+            )
+        )
+        val completedVm = AccountAddressViewModel(
+            getProfileUseCase = GetProfileUseCase(completedRepo),
+            updateProfileUseCase = UpdateProfileUseCase(completedRepo),
+            updateAddressUseCase = UpdateAddressUseCase(completedRepo),
+            getCountryUseCase = GetCountryUseCase(testDispatcher, fakeCountryRepository),
+            searchCountryUseCase = SearchCountryUseCase(testDispatcher, fakeCountryRepository)
+        )
+        advanceUntilIdle()
+        assertEquals("VN", completedVm.state.value.country.defaultCountry.code)
+        assertEquals("Ho Chi Minh", completedVm.state.value.city)
+        assertEquals("123 Le Loi", completedVm.state.value.addressLine)
+        assertEquals("700000", completedVm.state.value.postcode)
+        assertTrue(completedVm.state.value.isContinueEnabled)
+
+        completedVm.effect.test {
+            completedVm.onIntent(AccountAddressIntent.Submit)
+            advanceUntilIdle()
+            assertEquals(AccountAddressEffect.NavigateNext, awaitItem())
+            assertEquals(0, completedRepo.updateAddressCalls)
+
+            completedVm.onIntent(AccountAddressIntent.OnCityChanged("Da Nang"))
+            completedVm.onIntent(AccountAddressIntent.Submit)
+            advanceUntilIdle()
+            assertEquals(AccountAddressEffect.NavigateNext, awaitItem())
+            assertEquals(1, completedRepo.updateAddressCalls)
+            assertEquals("Da Nang", completedRepo.lastAddress?.city)
+        }
+    }
+
+    private class FakeProfileRepository(
+        cachedProfile: UserProfile? = null
+    ) : ProfileRepository {
         var lastAddress: UserAddress? = null
-        private val dummy = UserProfile(
+        var updateAddressCalls: Int = 0
+        private val dummy = cachedProfile ?: UserProfile(
             userId = "u1", email = null, phoneNumber = null, fullName = null, username = null,
             avatarUrl = null, dateOfBirth = null, address = null, security = UserSecurityFlags(),
             kycTier = KycTier.TIER_0_UNVERIFIED, createdAt = null
@@ -88,6 +134,7 @@ class AccountAddressViewModelTest {
         override suspend fun getProfile(): Result<UserProfile> = Result.success(dummy)
         override suspend fun updateProfile(params: UpdateProfileParams): Result<UserProfile> = Result.success(dummy)
         override suspend fun updateAddress(address: UserAddress): Result<UserProfile> {
+            updateAddressCalls++
             lastAddress = address
             return Result.success(dummy)
         }

@@ -4,9 +4,12 @@ import androidx.lifecycle.viewModelScope
 import com.upper.trading.R
 import com.upper.trading.core.utils.UiText
 import com.upper.trading.domain.model.UpdateProfileParams
+import com.upper.trading.domain.usecase.profile.GetProfileUseCase
 import com.upper.trading.domain.usecase.profile.UpdateProfileUseCase
+import com.upper.trading.domain.validator.AccountProfileValidator
 import com.upper.trading.presentation.base.BaseViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
@@ -16,31 +19,72 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AccountPersonalViewModel @Inject constructor(
-    private val updateProfileUseCase: UpdateProfileUseCase
+    private val getProfileUseCase: GetProfileUseCase,
+    private val updateProfileUseCase: UpdateProfileUseCase,
+    private val profileValidator: AccountProfileValidator
 ) : BaseViewModel<AccountPersonalState, AccountPersonalIntent, AccountPersonalEffect>(
     initialState = AccountPersonalState()
 ) {
+    private var initialPersonalSnapshot: UpdateProfileParams? = null
+
+    init {
+        prefillIfStepCompleted()
+    }
+
+    private fun prefillIfStepCompleted() {
+        viewModelScope.launch {
+            val profile = getProfileUseCase.observeCached().firstOrNull() ?: return@launch
+            if (!profile.isPersonalAndAddressCompleted) return@launch
+
+            val fullName = profile.fullName.orEmpty()
+            val rawUsername = profile.username.orEmpty()
+            val parsedDob = profile.dateOfBirth?.let { dob ->
+                runCatching { LocalDate.parse(dob, ISO_DOB_FORMATTER) }.getOrNull()
+            }
+            val dobIso = parsedDob?.format(ISO_DOB_FORMATTER).orEmpty()
+
+            initialPersonalSnapshot = UpdateProfileParams(
+                fullName = fullName.trim(),
+                username = profileValidator.formatUsernameHandle(rawUsername),
+                dateOfBirth = dobIso
+            )
+
+            setState {
+                copy(
+                    fullName = fullName,
+                    isFullNameValid = profileValidator.validateFullName(fullName).successful,
+                    username = rawUsername,
+                    isUsernameValid = profileValidator.validateUsername(rawUsername).successful,
+                    dobDisplay = parsedDob?.format(DISPLAY_DOB_FORMATTER).orEmpty(),
+                    dobIso = dobIso,
+                    selectedDateMillis = parsedDob?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli(),
+                    isDobValid = parsedDob != null
+                )
+            }
+        }
+    }
+
     override fun onIntent(intent: AccountPersonalIntent) {
         when (intent) {
             is AccountPersonalIntent.OnFullNameChanged -> {
-                val trimmed = intent.input.trim()
-                val isValid = trimmed.length >= MIN_FULL_NAME_LENGTH
-                val error = if (intent.input.isNotEmpty() && !isValid) {
-                    UiText.StringResource(R.string.error_invalid_full_name)
-                } else null
+                val result = profileValidator.validateFullName(intent.input)
                 setState {
-                    copy(fullName = intent.input, fullNameError = error, isFullNameValid = isValid)
+                    copy(
+                        fullName = intent.input,
+                        fullNameError = result.errorMessage,
+                        isFullNameValid = result.successful
+                    )
                 }
             }
 
             is AccountPersonalIntent.OnUsernameChanged -> {
-                val normalized = intent.input.trim().removePrefix("@")
-                val isValid = USERNAME_REGEX.matches(normalized)
-                val error = if (intent.input.isNotEmpty() && !isValid) {
-                    UiText.StringResource(R.string.error_invalid_username)
-                } else null
+                val result = profileValidator.validateUsername(intent.input)
                 setState {
-                    copy(username = intent.input, usernameError = error, isUsernameValid = isValid)
+                    copy(
+                        username = intent.input,
+                        usernameError = result.errorMessage,
+                        isUsernameValid = result.successful
+                    )
                 }
             }
 
@@ -48,18 +92,14 @@ class AccountPersonalViewModel @Inject constructor(
                 val localDate = Instant.ofEpochMilli(intent.epochMillis)
                     .atZone(ZoneOffset.UTC)
                     .toLocalDate()
-                val today = LocalDate.now()
-                val maxAdultDate = today.minusYears(MIN_AGE_YEARS)
-                val minValidDate = today.minusYears(MAX_AGE_YEARS)
-                val isValidAge = !localDate.isAfter(maxAdultDate) && !localDate.isBefore(minValidDate)
 
                 setState {
                     copy(
                         dobDisplay = localDate.format(DISPLAY_DOB_FORMATTER),
-                        dobIso = if (isValidAge) localDate.format(ISO_DOB_FORMATTER) else "",
+                        dobIso = localDate.format(ISO_DOB_FORMATTER),
                         selectedDateMillis = intent.epochMillis,
-                        dobError = if (isValidAge) null else UiText.StringResource(R.string.error_invalid_dob),
-                        isDobValid = isValidAge,
+                        dobError = null,
+                        isDobValid = true,
                         isShowDatePicker = false
                     )
                 }
@@ -70,22 +110,49 @@ class AccountPersonalViewModel @Inject constructor(
             }
 
             AccountPersonalIntent.Submit -> submitPersonalInfo()
+
+            is AccountPersonalIntent.Exit -> clearPartialProfileAndExit(intent.isClose)
+        }
+    }
+
+    private fun clearPartialProfileAndExit(isClose: Boolean) {
+        viewModelScope.launch {
+            val profile = getProfileUseCase.observeCached().firstOrNull()
+            if (profile?.hasPartialPersonalInfo == true) {
+                setState { copy(isLoading = true) }
+                updateProfileUseCase(
+                    UpdateProfileParams(
+                        fullName = "",
+                        username = "",
+                        dateOfBirth = ""
+                    )
+                )
+                setState { copy(isLoading = false) }
+            }
+            sendEffect(
+                if (isClose) AccountPersonalEffect.NavigateClose
+                else AccountPersonalEffect.NavigateBack
+            )
         }
     }
 
     private fun submitPersonalInfo() {
         if (!currentState.isContinueEnabled) return
 
-        val normalizedUsername = "@${currentState.username.trim().removePrefix("@")}"
+        val params = UpdateProfileParams(
+            fullName = currentState.fullName.trim(),
+            username = profileValidator.formatUsernameHandle(currentState.username),
+            dateOfBirth = currentState.dobIso
+        )
+        if (initialPersonalSnapshot == params) {
+            sendEffect(AccountPersonalEffect.NavigateNext)
+            return
+        }
+
         viewModelScope.launch {
             setState { copy(isLoading = true) }
-            updateProfileUseCase(
-                UpdateProfileParams(
-                    fullName = currentState.fullName.trim(),
-                    username = normalizedUsername,
-                    dateOfBirth = currentState.dobIso
-                )
-            ).onSuccess {
+            updateProfileUseCase(params).onSuccess {
+                initialPersonalSnapshot = params
                 setState { copy(isLoading = false) }
                 sendEffect(AccountPersonalEffect.NavigateNext)
             }.onFailure { error ->
@@ -101,10 +168,6 @@ class AccountPersonalViewModel @Inject constructor(
     }
 
     private companion object {
-        const val MIN_FULL_NAME_LENGTH = 2
-        const val MIN_AGE_YEARS = 18L
-        const val MAX_AGE_YEARS = 120L
-        val USERNAME_REGEX = Regex("^[A-Za-z0-9._]{3,30}$")
         val DISPLAY_DOB_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("MM/dd/yyyy")
         val ISO_DOB_FORMATTER: DateTimeFormatter = DateTimeFormatter.ISO_LOCAL_DATE
     }

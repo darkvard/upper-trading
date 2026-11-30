@@ -14,11 +14,37 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.upper.trading.core.utils.ObserveAsEvents
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.presentation.components.button.AppPrimaryButton
 import com.upper.trading.presentation.components.layout.ProgressBarActionLayout
 import com.upper.trading.presentation.components.layout.ProgressBarState
+
+@Composable
+fun KycProcessingRoute(
+    onBackClick: () -> Unit,
+    onCloseClick: () -> Unit,
+    onNextClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    progressBarState: ProgressBarState? = null,
+    viewModel: KycProcessingViewModel = hiltViewModel()
+) {
+    ObserveAsEvents(viewModel.effect) { effect ->
+        when (effect) {
+            KycProcessingEffect.NavigateComplete -> onNextClick()
+        }
+    }
+
+    KycProcessingScreen(
+        onBackClick = onBackClick,
+        onCloseClick = onCloseClick,
+        onNextClick = viewModel::completeKycProcessing,
+        progressBarState = progressBarState,
+        modifier = modifier
+    )
+}
 
 @Composable
 fun KycProcessingScreen(

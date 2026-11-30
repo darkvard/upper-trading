@@ -18,7 +18,6 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -30,6 +29,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -48,7 +49,6 @@ import com.upper.trading.presentation.components.layout.ProgressBarState
 import com.upper.trading.presentation.components.state.LocalAppState
 import com.upper.trading.presentation.components.textfield.AppTextField
 import com.upper.trading.presentation.features.account.components.showAccountSetupCancelDialog
-import com.upper.trading.presentation.navigation.OnboardingSetupFlowStep
 import com.upper.trading.presentation.navigation.StandaloneAccountSetupFlowStep
 import kotlinx.coroutines.flow.distinctUntilChanged
 import java.time.LocalDate
@@ -60,7 +60,6 @@ private class AccountPersonalInputStates(
     val dob: TextFieldState
 )
 
-// Synchronizes Compose TextFieldState with ViewModel personal info state, including DatePicker updates.
 @Composable
 private fun rememberAccountPersonalInputStates(
     state: AccountPersonalState,
@@ -70,6 +69,18 @@ private fun rememberAccountPersonalInputStates(
     val usernameState = rememberTextFieldState(initialText = state.username)
     val dobState = rememberTextFieldState(initialText = state.dobDisplay)
     val currentState by rememberUpdatedState(state)
+
+    LaunchedEffect(state.fullName) {
+        if (fullNameState.text.toString() != state.fullName) {
+            fullNameState.setTextAndPlaceCursorAtEnd(state.fullName)
+        }
+    }
+
+    LaunchedEffect(state.username) {
+        if (usernameState.text.toString() != state.username) {
+            usernameState.setTextAndPlaceCursorAtEnd(state.username)
+        }
+    }
 
     LaunchedEffect(state.dobDisplay) {
         if (dobState.text.toString() != state.dobDisplay) {
@@ -113,23 +124,36 @@ fun AccountPersonalRoute(
 ) {
     val uiState by viewModel.state.collectAsStateWithLifecycle()
     val appState = LocalAppState.current
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
     val inputStates = rememberAccountPersonalInputStates(state = uiState, onIntent = viewModel::onIntent)
 
-    val handleExit: (() -> Unit) -> Unit = { action ->
-        if (uiState.hasUnsavedInput) showAccountSetupCancelDialog(appState.dialog, action)
-        else action()
+    val handleExit: (isClose: Boolean) -> Unit = { isClose ->
+        focusManager.clearFocus(force = true)
+        keyboardController?.hide()
+        val exitAction = { viewModel.onIntent(AccountPersonalIntent.Exit(isClose = isClose)) }
+        if (uiState.hasUnsavedInput) {
+            showAccountSetupCancelDialog(appState.dialog, exitAction)
+        } else {
+            exitAction()
+        }
     }
 
     BackHandler {
-        handleExit(onBackClick)
+        handleExit(false)
     }
 
     ObserveAsEvents(viewModel.effect) { effect ->
         when (effect) {
             AccountPersonalEffect.NavigateNext -> onNextClick()
+            AccountPersonalEffect.NavigateBack -> onBackClick()
+            AccountPersonalEffect.NavigateClose -> onCloseClick()
             is AccountPersonalEffect.ShowToast -> {
-                if (effect.isError) appState.snackbar.showError(title = effect.message)
-                else appState.snackbar.showSuccess(title = effect.message)
+                if (effect.isError) {
+                    appState.snackbar.showError(title = effect.message)
+                } else {
+                    appState.snackbar.showSuccess(title = effect.message)
+                }
             }
         }
     }
@@ -142,10 +166,10 @@ fun AccountPersonalRoute(
         progressBarState = if (isStandalone) {
             StandaloneAccountSetupFlowStep.PERSONAL_INFO.toProgressBarState()
         } else {
-            OnboardingSetupFlowStep.ACCOUNT_PERSONAL.toProgressBarState()
+            null
         },
-        onBackClick = { handleExit(onBackClick) },
-        onCloseClick = { handleExit(onCloseClick) },
+        onBackClick = { handleExit(false) },
+        onCloseClick = { handleExit(true) },
         onIntent = viewModel::onIntent,
         modifier = modifier
     )
@@ -179,31 +203,8 @@ fun AccountPersonalScreen(
     )
 
     if (state.isShowDatePicker) {
-        val today = remember { LocalDate.now() }
-        val maxAdultDate = remember(today) { today.minusYears(18) }
-        val minValidDate = remember(today) { today.minusYears(120) }
-        val initialMillis = remember(state.selectedDateMillis, maxAdultDate) {
-            state.selectedDateMillis
-                ?: maxAdultDate.atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
-        }
-        val maxAdultMillis = remember(maxAdultDate) {
-            maxAdultDate.atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
-        }
-        val minValidMillis = remember(minValidDate) {
-            minValidDate.atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
-        }
         val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = initialMillis,
-            yearRange = minValidDate.year..maxAdultDate.year,
-            selectableDates = object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
-                    return utcTimeMillis in minValidMillis..maxAdultMillis
-                }
-
-                override fun isSelectableYear(year: Int): Boolean {
-                    return year in minValidDate.year..maxAdultDate.year
-                }
-            }
+            initialSelectedDateMillis = state.selectedDateMillis
         )
         DatePickerDialog(
             onDismissRequest = { onIntent(AccountPersonalIntent.ToggleDatePicker) },
@@ -345,7 +346,7 @@ private fun PreviewAccountPersonalScreen() {
             fullNameState = rememberTextFieldState(),
             usernameState = rememberTextFieldState(),
             dobState = rememberTextFieldState(),
-            progressBarState = OnboardingSetupFlowStep.ACCOUNT_PERSONAL.toProgressBarState(),
+            progressBarState = StandaloneAccountSetupFlowStep.PERSONAL_INFO.toProgressBarState(),
             onBackClick = {},
             onCloseClick = {},
             onIntent = {}

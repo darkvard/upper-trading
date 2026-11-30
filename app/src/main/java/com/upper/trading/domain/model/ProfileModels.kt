@@ -12,7 +12,15 @@ data class UserProfile(
     val security: UserSecurityFlags,
     val kycTier: KycTier,
     val createdAt: String?
-)
+) {
+    /** True when both personal info and home address (Setup Step 1) have been completed. */
+    val isPersonalAndAddressCompleted: Boolean
+        get() = !fullName.isNullOrBlank() && address != null
+
+    /** True when personal info was saved temporarily without completing home address yet. */
+    val hasPartialPersonalInfo: Boolean
+        get() = !fullName.isNullOrBlank() && address == null
+}
 
 data class UserAddress(
     val addressLine: String,

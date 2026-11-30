@@ -6,7 +6,6 @@ import com.upper.trading.presentation.features.auth.otp.AuthOtpRoute
 import com.upper.trading.presentation.features.auth.password.create.AuthCreateNewPasswordRoute
 import com.upper.trading.presentation.features.auth.password.forgot.AuthForgotPasswordRoute
 import com.upper.trading.presentation.features.auth.signin.AuthSignInRoute
-import com.upper.trading.presentation.features.auth.welcome.AuthWelcomeRoute
 import com.upper.trading.presentation.navigation.AppNavKey
 import com.upper.trading.presentation.navigation.AuthNavKey
 import com.upper.trading.presentation.navigation.MainNavKey
@@ -33,7 +32,7 @@ fun EntryProviderScope<AppNavKey>.authGraph(navigator: Navigator<AppNavKey>) {
                 navigator.push(AuthNavKey.ForgotPassword())
             },
             onNavigateCreatedSuccess = {
-                navigator.replace(AuthNavKey.Welcome)
+                navigator.replace(ProfileNavKey.SetupHub)
             }
         )
     }
@@ -68,7 +67,7 @@ fun EntryProviderScope<AppNavKey>.authGraph(navigator: Navigator<AppNavKey>) {
                 if (entry.isForgotPassword) {
                     navigator.push(AuthNavKey.CreatePassword(actionToken = actionToken))
                 } else if (entry.fromOnboarding) {
-                    navigator.replace(AuthNavKey.Welcome)
+                    navigator.replace(ProfileNavKey.SetupHub)
                 } else {
                     navigator.replaceAll(MainNavKey.Trade)
                 }
@@ -91,15 +90,6 @@ fun EntryProviderScope<AppNavKey>.authGraph(navigator: Navigator<AppNavKey>) {
             onBackClick = onPopToOriginalScreen,
             onCloseClick = onPopToOriginalScreen,
             onNavigateNextScreen = onPopToOriginalScreen
-        )
-    }
-
-    entry<AuthNavKey.Welcome> {
-        AuthWelcomeRoute(
-            onSkipClick = { navigator.replaceAll(MainNavKey.Trade) },
-            onGetStartedClick = {
-                navigator.push(ProfileNavKey.AccountSetup(isStandalone = false))
-            }
         )
     }
 }
