@@ -13,6 +13,7 @@ import com.upper.trading.presentation.base.BaseViewModel
 import com.upper.trading.presentation.features.auth.signin.AuthInputMode
 import com.upper.trading.presentation.features.auth.signin.toDialCodeIntOrDefault
 import com.upper.trading.presentation.navigation.AuthNavKey
+import com.upper.trading.presentation.navigation.OtpFlowType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.coroutines.Job
@@ -161,8 +162,7 @@ class AuthForgotPasswordViewModel @Inject constructor(
                                 email = state.email,
                                 phoneNumber = state.phoneNumber,
                                 dialCode = dialCodeInt,
-                                fromOnboarding = false,
-                                isForgotPassword = true,
+                                flowType = OtpFlowType.FORGOT_PASSWORD,
                                 autoSendOtp = true
                             )
                         )

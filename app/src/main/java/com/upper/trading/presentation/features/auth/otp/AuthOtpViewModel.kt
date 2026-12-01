@@ -7,12 +7,15 @@ import com.upper.trading.core.network.mock.MockAuthConstants
 import com.upper.trading.core.utils.UiText
 import com.upper.trading.domain.model.OtpChannel
 import com.upper.trading.domain.model.OtpPurpose
+import com.upper.trading.domain.storage.UserSessionDataStorage
 import com.upper.trading.domain.usecase.auth.SendOtpUseCase
 import com.upper.trading.domain.usecase.auth.VerifyOtpUseCase
+import com.upper.trading.domain.usecase.card.VerifyCardOtpUseCase
 import com.upper.trading.domain.usecase.notification.HasDeniedNotificationPermissionUseCase
 import com.upper.trading.domain.usecase.notification.SetNotificationPermissionDeniedUseCase
 import com.upper.trading.presentation.base.BaseViewModel
 import com.upper.trading.presentation.navigation.AuthNavKey
+import com.upper.trading.presentation.navigation.OtpFlowType
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -29,9 +32,11 @@ private const val RESEND_COUNTDOWN = 30
 class AuthOtpViewModel @AssistedInject constructor(
     @Assisted(ASSISTED_QUALIFIER) private val navKeyOtp: AuthNavKey.Otp,
     private val verifyOtpUseCase: VerifyOtpUseCase,
+    private val verifyCardOtpUseCase: VerifyCardOtpUseCase,
     private val sendOtpUseCase: SendOtpUseCase,
     private val hasDeniedNotificationPermissionUseCase: HasDeniedNotificationPermissionUseCase,
     private val setNotificationPermissionDeniedUseCase: SetNotificationPermissionDeniedUseCase,
+    private val userSessionDataStorage: UserSessionDataStorage,
 ) : BaseViewModel<AuthOtpUiState, AuthOtpIntent, AuthOtpEffect>(
     initialState = AuthOtpUiState.from(navKeyOtp)
 ) {
@@ -96,15 +101,29 @@ class AuthOtpViewModel @AssistedInject constructor(
         viewModelScope.launch {
             setState { copy(isLoading = true) }
 
-            val result = verifyOtpUseCase(
-                channel = currentState.inputMode.getOtpChannel(),
-                destination = currentState.destination,
-                purpose = OtpPurpose.SIGN_UP,
-                code = otpCode
-            )
+            val result: Result<String> = if (currentState.flowType == OtpFlowType.ADD_CARD) {
+                verifyCardOtpUseCase(cardId = currentState.cardId, otpCode = otpCode).map { it.id }
+            } else {
+                val purpose = when (currentState.flowType) {
+                    OtpFlowType.FORGOT_PASSWORD -> OtpPurpose.RESET_PASSWORD
+                    OtpFlowType.ACCOUNT_CONTACT -> {
+                        if (currentState.isEmailChannel) OtpPurpose.SIGN_UP else OtpPurpose.CHANGE_PHONE
+                    }
+                    OtpFlowType.SIGN_IN, OtpFlowType.ONBOARDING, OtpFlowType.ADD_CARD -> OtpPurpose.SIGN_UP
+                }
+                verifyOtpUseCase(
+                    channel = currentState.inputMode.getOtpChannel(),
+                    destination = currentState.destination,
+                    purpose = purpose,
+                    code = otpCode
+                )
+            }
 
             result.fold(
                 onSuccess = { actionToken ->
+                    if (currentState.flowType == OtpFlowType.ACCOUNT_CONTACT) {
+                        userSessionDataStorage.setHasCompletedContactStep(true)
+                    }
                     setState { copy(isValid = true, isLoading = false) }
                     sendEffect(
                         AuthOtpEffect.ShowToast(

@@ -6,6 +6,7 @@ import com.upper.trading.core.network.engine.AuthInterceptor
 import com.upper.trading.core.network.engine.NetworkSimulationInterceptor
 import com.upper.trading.core.network.engine.TokenAuthenticator
 import com.upper.trading.data.remote.api.AuthApi
+import com.upper.trading.data.remote.api.CardApi
 import com.upper.trading.data.remote.api.KycApi
 import com.upper.trading.data.remote.api.ProfileApi
 import com.upper.trading.data.remote.api.SecurityApi
@@ -99,5 +100,11 @@ object NetworkModule {
     @Singleton
     fun provideKycApi(retrofit: Retrofit): KycApi {
         return retrofit.create(KycApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideCardApi(retrofit: Retrofit): CardApi {
+        return retrofit.create(CardApi::class.java)
     }
 }

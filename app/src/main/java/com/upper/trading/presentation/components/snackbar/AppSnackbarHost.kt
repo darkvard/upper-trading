@@ -31,6 +31,11 @@ import com.upper.trading.core.utils.UiText
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
+enum class SnackbarPlacement {
+    BOTTOM,
+    TOP
+}
+
 object AppSnackbarAnimationDefaults {
     const val ENTER_DURATION_MS = 300
     const val ENTER_FADE_DURATION_MS = 220
@@ -53,7 +58,9 @@ object AppSnackbarAnimationDefaults {
 @Composable
 fun AppSnackbarHost(
     hostState: AppSnackbarHostState,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    placement: SnackbarPlacement = SnackbarPlacement.BOTTOM,
+    onDismissed: (() -> Unit)? = null
 ) {
     val current = hostState.currentData
     var lastData by remember { mutableStateOf<AppSnackbarData?>(null) }
@@ -67,14 +74,19 @@ fun AppSnackbarHost(
             delay(current.durationMillis.milliseconds)
             if (hostState.currentData == current) {
                 hostState.dismiss()
+                onDismissed?.invoke()
             }
         }
     }
 
+    val slideSign = if (placement == SnackbarPlacement.TOP) -1f else 1f
+
     AnimatedVisibility(
         visible = current != null,
         enter = slideInVertically(
-            initialOffsetY = { fullHeight -> (fullHeight * AppSnackbarAnimationDefaults.ENTER_OFFSET_MULTIPLIER).toInt() },
+            initialOffsetY = { fullHeight ->
+                (fullHeight * AppSnackbarAnimationDefaults.ENTER_OFFSET_MULTIPLIER * slideSign).toInt()
+            },
             animationSpec = tween(
                 durationMillis = AppSnackbarAnimationDefaults.ENTER_DURATION_MS,
                 easing = LinearOutSlowInEasing
@@ -92,7 +104,9 @@ fun AppSnackbarHost(
             )
         ),
         exit = slideOutVertically(
-            targetOffsetY = { fullHeight -> (fullHeight * AppSnackbarAnimationDefaults.EXIT_OFFSET_MULTIPLIER).toInt() },
+            targetOffsetY = { fullHeight ->
+                (fullHeight * AppSnackbarAnimationDefaults.EXIT_OFFSET_MULTIPLIER * slideSign).toInt()
+            },
             animationSpec = tween(
                 durationMillis = AppSnackbarAnimationDefaults.EXIT_DURATION_MS,
                 easing = FastOutLinearInEasing
@@ -117,6 +131,7 @@ fun AppSnackbarHost(
                 data = data,
                 onDismiss = {
                     hostState.dismiss()
+                    onDismissed?.invoke()
                 }
             )
         }

@@ -13,4 +13,6 @@ interface ProfileRepository {
     suspend fun updateAddress(address: UserAddress): Result<UserProfile>
 
     fun observeCachedProfile(): Flow<UserProfile?>
+
+    fun getCachedProfileSync(): UserProfile? = null
 }

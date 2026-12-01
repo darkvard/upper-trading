@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
@@ -76,6 +78,8 @@ fun AppTextField(
     errorMessage: String? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     onKeyboardAction: KeyboardActionHandler? = null,
+    inputTransformation: InputTransformation? = null,
+    outputTransformation: OutputTransformation? = null,
     leadingContent: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null,
     isLoading: Boolean = false,
@@ -115,6 +119,8 @@ fun AppTextField(
                 interactionSource = interactionSource,
                 keyboardOptions = keyboardOptions,
                 onKeyboardAction = onKeyboardAction,
+                inputTransformation = inputTransformation,
+                outputTransformation = outputTransformation,
                 lineLimits = lineLimits,
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                 decorator = { innerTextField ->
@@ -223,6 +229,7 @@ fun AppPhoneTextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
     onKeyboardAction: KeyboardActionHandler? = null,
     trailingContent: (@Composable () -> Unit)? = null,
+    isLoading: Boolean = false,
 ) {
     AppTextField(
         state = state,
@@ -238,6 +245,7 @@ fun AppPhoneTextField(
         errorMessage = errorMessage,
         keyboardOptions = keyboardOptions,
         onKeyboardAction = onKeyboardAction,
+        isLoading = isLoading,
         leadingContent = {
             PhoneCountryPrefix(
                 countryDialCode = countryDialCode,

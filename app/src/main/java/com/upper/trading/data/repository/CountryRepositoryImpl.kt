@@ -49,26 +49,37 @@ class CountryRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getDeviceCountryCode(): String? {
-        return remoteConfig.getConfigOnce(waitForRemote = false).defaultCountryCode.ifBlank {
-            (context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager)?.let {
-                val simCountry = it.simCountryIso?.trim().orEmpty()
-                if (simCountry.length == 2) return simCountry.uppercase()
-
-                val networkCountry = it.networkCountryIso?.trim().orEmpty()
-                if (networkCountry.length == 2) return networkCountry.uppercase()
-
-                val localeCountry = context.resources.configuration.locales[0].country.trim()
-                if (localeCountry.length == 2) return localeCountry.uppercase()
-
-                null
-            }
-            null
-        }
+        val configuredCode = remoteConfig.getConfigOnce(waitForRemote = false).defaultCountryCode
+        return resolveDeviceCountryCode(configuredCode)
     }
 
     override suspend fun getDefaultCountry(): Country = withContext(defaultDispatcher) {
         getDeviceCountryCode()?.let {
             getCountryByCode(it)
         } ?: CountryLocalDataSource.DEFAULT_COUNTRY
+    }
+
+    override fun getDefaultCountrySync(): Country {
+        val configuredCode = remoteConfig.configState.value.defaultCountryCode
+        return resolveDeviceCountryCode(configuredCode)?.let(::getCountryByCode)
+            ?: CountryLocalDataSource.DEFAULT_COUNTRY
+    }
+
+    override fun getCountriesSync(): List<Country> = CountryLocalDataSource.COUNTRIES
+
+    private fun resolveDeviceCountryCode(configuredCode: String): String? {
+        if (configuredCode.isNotBlank()) return configuredCode
+
+        val telephonyManager = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
+        val simCountry = telephonyManager?.simCountryIso?.trim().orEmpty()
+        if (simCountry.length == 2) return simCountry.uppercase()
+
+        val networkCountry = telephonyManager?.networkCountryIso?.trim().orEmpty()
+        if (networkCountry.length == 2) return networkCountry.uppercase()
+
+        val localeCountry = context.resources.configuration.locales[0].country.trim()
+        if (localeCountry.length == 2) return localeCountry.uppercase()
+
+        return null
     }
 }

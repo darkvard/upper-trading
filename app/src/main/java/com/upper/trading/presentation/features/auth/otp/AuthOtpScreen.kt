@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.util.Log
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,6 +43,7 @@ import com.upper.trading.core.utils.ObserveAsEvents
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.core.utils.bounceClick
+import com.upper.trading.core.utils.rememberKeyboardSafeAction
 import com.upper.trading.presentation.components.button.AppPrimaryButton
 import com.upper.trading.presentation.components.layout.ProgressBarActionLayout
 import com.upper.trading.presentation.components.state.LocalAppState
@@ -51,8 +53,11 @@ import com.upper.trading.presentation.features.auth.otp.components.rememberOtpTe
 import com.upper.trading.presentation.features.auth.signin.AuthInputMode
 import com.upper.trading.presentation.navigation.AuthNavKey
 import com.upper.trading.presentation.navigation.ForgotPasswordFlowStep
+import com.upper.trading.presentation.navigation.OtpFlowType
 import com.upper.trading.presentation.navigation.RegistrationFlowStep
 import com.upper.trading.presentation.navigation.SignInFlowStep
+import com.upper.trading.presentation.navigation.StandaloneAccountSetupFlowStep
+import com.upper.trading.presentation.navigation.StandaloneCardFlowStep
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
@@ -74,6 +79,9 @@ fun AuthOtpRoute(
     val snackbar = appState.snackbar
     val context = LocalContext.current
     val appDialog = appState.dialog
+    val safeBackClick = rememberKeyboardSafeAction(action = onBackClick)
+
+    BackHandler(onBack = safeBackClick)
 
     val onSendOtpWithPermissionCheck = rememberOtpPermissionHandler(
         appDialog = appDialog,
@@ -137,11 +145,13 @@ fun AuthOtpScreen(
     onResendClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val progressBarState = remember(uiState.fromOnboarding, uiState.isForgotPassword) {
-        when {
-            uiState.isForgotPassword -> ForgotPasswordFlowStep.OTP.toProgressBarState()
-            uiState.fromOnboarding -> RegistrationFlowStep.OTP.toProgressBarState()
-            else -> SignInFlowStep.OTP.toProgressBarState()
+    val progressBarState = remember(uiState.flowType) {
+        when (uiState.flowType) {
+            OtpFlowType.FORGOT_PASSWORD -> ForgotPasswordFlowStep.OTP.toProgressBarState()
+            OtpFlowType.ONBOARDING -> RegistrationFlowStep.OTP.toProgressBarState()
+            OtpFlowType.ACCOUNT_CONTACT -> StandaloneAccountSetupFlowStep.CONTACT_OTP.toProgressBarState()
+            OtpFlowType.ADD_CARD -> StandaloneCardFlowStep.CARD_VERIFY.toProgressBarState()
+            OtpFlowType.SIGN_IN -> SignInFlowStep.OTP.toProgressBarState()
         }
     }
 
@@ -176,10 +186,14 @@ fun AuthOtpContent(
             .padding(top = 24.dp, start = 16.dp, end = 16.dp)
     ) {
         Text(
-            text = if (uiState.isEmailChannel) {
-                stringResource(R.string.confirm_your_email)
-            } else {
-                stringResource(R.string.confirm_your_phone)
+            text = when {
+                uiState.flowType == OtpFlowType.ADD_CARD -> stringResource(R.string.verify_your_card)
+                uiState.flowType == OtpFlowType.ACCOUNT_CONTACT && uiState.isEmailChannel ->
+                    stringResource(R.string.verify_your_email)
+                uiState.flowType == OtpFlowType.ACCOUNT_CONTACT ->
+                    stringResource(R.string.verify_your_number)
+                uiState.isEmailChannel -> stringResource(R.string.confirm_your_email)
+                else -> stringResource(R.string.confirm_your_phone)
             },
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onBackground
@@ -188,7 +202,11 @@ fun AuthOtpContent(
 
         Text(
             text = stringResource(
-                R.string.confirm_otp_description,
+                if (uiState.flowType == OtpFlowType.ADD_CARD) {
+                    R.string.verify_card_otp_description
+                } else {
+                    R.string.confirm_otp_description
+                },
                 uiState.digitCount,
                 uiState.destination
             ),
@@ -311,7 +329,7 @@ fun PreviewAuthOtpDefaultScreen() {
             AuthOtpUiState(
                 inputMode = AuthInputMode.EMAIL,
                 email = "user@gmail.com",
-                fromOnboarding = true,
+                flowType = OtpFlowType.ONBOARDING,
                 digitInput = persistentListOf(1, 2, 3),
                 resendCountdown = 25
             )

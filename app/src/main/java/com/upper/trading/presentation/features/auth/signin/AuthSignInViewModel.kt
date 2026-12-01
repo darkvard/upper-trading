@@ -15,6 +15,7 @@ import com.upper.trading.domain.usecase.country.SearchCountryUseCase
 import com.upper.trading.domain.validator.UserCredentialValidator
 import com.upper.trading.presentation.base.BaseViewModel
 import com.upper.trading.presentation.features.auth.signin.AuthSignInEffect.ShowToast
+import com.upper.trading.presentation.navigation.OtpFlowType
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -436,9 +437,7 @@ class AuthSignInViewModel @AssistedInject constructor(
                     if (fromOnboarding) {
                         sendEffect(
                             AuthSignInEffect.NavigateOTPScreen(
-                                form.toOtpNavKey(
-                                    fromOnboarding = true
-                                )
+                                form.toOtpNavKey(flowType = OtpFlowType.ONBOARDING)
                             )
                         )
                     } else {
@@ -630,7 +629,7 @@ class AuthSignInViewModel @AssistedInject constructor(
                         sendEffect(
                             AuthSignInEffect.NavigateOTPScreen(
                                 form.toOtpNavKey(
-                                    fromOnboarding = fromOnboarding
+                                    flowType = if (fromOnboarding) OtpFlowType.ONBOARDING else OtpFlowType.SIGN_IN
                                 )
                             )
                         )

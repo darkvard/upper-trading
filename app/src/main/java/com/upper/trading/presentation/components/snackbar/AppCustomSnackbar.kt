@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,6 +40,7 @@ import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.core.utils.UiText
 import com.upper.trading.presentation.theme.AppColor
+import com.upper.trading.presentation.theme.LocalIsDarkTheme
 import com.upper.trading.presentation.theme.blackShades10
 import com.upper.trading.presentation.theme.blackShades4
 import com.upper.trading.presentation.theme.blackShades7
@@ -90,9 +90,9 @@ fun AppCustomSnackbar(
     data: AppSnackbarData,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    style: AppSnackbarStyle = AppSnackbarDefaults.style,
-    isDark: Boolean = isSystemInDarkTheme()
+    style: AppSnackbarStyle = AppSnackbarDefaults.style
 ) {
+    val isDark = LocalIsDarkTheme.current
     val (bgColor, borderColor, accentColor) = when (data.type) {
         SnackbarType.SUCCESS -> if (isDark) {
             Triple(darkBlueShades5, green7, green5)

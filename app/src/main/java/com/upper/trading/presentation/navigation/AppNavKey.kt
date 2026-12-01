@@ -21,6 +21,15 @@ sealed interface OnboardingNavKey : AppNavKey {
 }
 
 @Serializable
+enum class OtpFlowType {
+    SIGN_IN,
+    ONBOARDING,
+    FORGOT_PASSWORD,
+    ACCOUNT_CONTACT,
+    ADD_CARD
+}
+
+@Serializable
 sealed interface AuthNavKey : AppNavKey {
 
     @Serializable
@@ -36,8 +45,9 @@ sealed interface AuthNavKey : AppNavKey {
         val email: String = "",
         val phoneNumber: String = "",
         val dialCode: Int = 0,
-        val fromOnboarding: Boolean = true,
-        val isForgotPassword: Boolean = false,
+        val flowType: OtpFlowType = OtpFlowType.ONBOARDING,
+        val cardId: String = "",
+        val isStandalone: Boolean = true,
         val autoSendOtp: Boolean = false,
         val isSkipTransitionAnimation: Boolean = true
     ) : AuthNavKey
@@ -65,6 +75,8 @@ sealed interface ProfileNavKey : AppNavKey {
     data class AccountSetup(val isStandalone: Boolean = false) : ProfileNavKey
     @Serializable
     data class AccountAddress(val isStandalone: Boolean = false) : ProfileNavKey
+    @Serializable
+    data class AccountContact(val isStandalone: Boolean = false) : ProfileNavKey
     @Serializable
     data object Welcome : ProfileNavKey
 }
@@ -98,7 +110,10 @@ sealed interface CardNavKey : AppNavKey {
     @Serializable
     data class AddCard(val isStandalone: Boolean = false) : CardNavKey
     @Serializable
-    data class Verify(val isStandalone: Boolean = false) : CardNavKey
+    data class List(
+        val isStandalone: Boolean = false,
+        val addedCardId: String? = null
+    ) : CardNavKey
 }
 
 @Serializable

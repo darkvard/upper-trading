@@ -2,6 +2,7 @@ package com.upper.trading.presentation.navigation.graph
 
 import androidx.navigation3.runtime.EntryProviderScope
 import com.upper.trading.presentation.features.account.address.AccountAddressRoute
+import com.upper.trading.presentation.features.account.contact.AccountContactRoute
 import com.upper.trading.presentation.features.account.hub.AccountSetupHubRoute
 import com.upper.trading.presentation.features.account.personal.AccountPersonalRoute
 import com.upper.trading.presentation.features.account.welcome.AccountWelcomeRoute
@@ -30,8 +31,12 @@ fun EntryProviderScope<AppNavKey>.profileGraph(navigator: Navigator<AppNavKey>) 
             onNavigateToKyc = {
                 navigator.push(KycNavKey.FaceDetector(isStandalone = true))
             },
-            onNavigateToCard = {
-                navigator.push(CardNavKey.AddCard(isStandalone = true))
+            onNavigateToCard = { hasLinkedCard ->
+                if (hasLinkedCard) {
+                    navigator.push(CardNavKey.List(isStandalone = true))
+                } else {
+                    navigator.push(CardNavKey.AddCard(isStandalone = true))
+                }
             },
             onContinueToWelcome = {
                 navigator.replace(ProfileNavKey.Welcome)
@@ -62,6 +67,18 @@ fun EntryProviderScope<AppNavKey>.profileGraph(navigator: Navigator<AppNavKey>) 
             isStandalone = entry.isStandalone,
             onBackClick = { navigator.pop() },
             onCloseClick = { navigator.closeStepToHubOrHome(entry.isStandalone) },
+            onNextClick = {
+                navigator.push(ProfileNavKey.AccountContact(isStandalone = entry.isStandalone))
+            }
+        )
+    }
+
+    stepEntry<ProfileNavKey.AccountContact> { entry ->
+        AccountContactRoute(
+            isStandalone = entry.isStandalone,
+            onBackClick = { navigator.pop() },
+            onCloseClick = { navigator.closeStepToHubOrHome(entry.isStandalone) },
+            onNavigateToOtp = { otpKey -> navigator.push(otpKey) },
             onNextClick = {
                 if (entry.isStandalone) {
                     navigator.closeStepToHubOrHome(isStandalone = true)

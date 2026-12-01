@@ -52,6 +52,7 @@ fun AppPrimaryButton(
     color: Color = AppColor.primarySurface,
     shape: Shape = RoundedCornerShape(4.dp),
     textStyle: TextStyle = MaterialTheme.typography.titleLarge,
+    leadingIcon: (@Composable () -> Unit)? = null,
     isThrottled: Boolean = true,
     autoDismissKeyboard: Boolean = true
 ) {
@@ -103,11 +104,17 @@ fun AppPrimaryButton(
                     strokeWidth = 2.dp
                 )
             } else {
-                Text(
-                    text = text,
-                    color = Color.White,
-                    style = textStyle
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (leadingIcon != null) leadingIcon()
+                    Text(
+                        text = text,
+                        color = Color.White,
+                        style = textStyle
+                    )
+                }
             }
         }
     }

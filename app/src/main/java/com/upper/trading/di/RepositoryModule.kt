@@ -1,12 +1,14 @@
 package com.upper.trading.di
 
 import com.upper.trading.data.repository.AuthRepositoryImpl
+import com.upper.trading.data.repository.CardRepositoryImpl
 import com.upper.trading.data.repository.CountryRepositoryImpl
 import com.upper.trading.data.repository.KycRepositoryImpl
 import com.upper.trading.data.repository.OnboardingRepositoryImpl
 import com.upper.trading.data.repository.ProfileRepositoryImpl
 import com.upper.trading.data.repository.SecurityRepositoryImpl
 import com.upper.trading.domain.repository.AuthRepository
+import com.upper.trading.domain.repository.CardRepository
 import com.upper.trading.domain.repository.CountryRepository
 import com.upper.trading.domain.repository.KycRepository
 import com.upper.trading.domain.repository.OnboardingRepository
@@ -57,4 +59,10 @@ abstract class RepositoryModule {
     abstract fun bindKycRepository(
         impl: KycRepositoryImpl
     ): KycRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindCardRepository(
+        impl: CardRepositoryImpl
+    ): CardRepository
 }

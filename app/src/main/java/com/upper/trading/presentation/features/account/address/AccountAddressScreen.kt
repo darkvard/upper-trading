@@ -49,6 +49,7 @@ import com.upper.trading.core.utils.ObserveAsEvents
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.core.utils.bounceClick
+import com.upper.trading.core.utils.rememberKeyboardSafeAction
 import com.upper.trading.presentation.components.bottomsheet.country.CountryBottomSheet
 import com.upper.trading.presentation.components.button.AppPrimaryButton
 import com.upper.trading.presentation.components.layout.ProgressBarActionLayout
@@ -143,24 +144,24 @@ fun AccountAddressRoute(
 ) {
     val uiState by viewModel.state.collectAsStateWithLifecycle()
     val appState = LocalAppState.current
-    val focusManager = LocalFocusManager.current
-    val keyboardController = LocalSoftwareKeyboardController.current
     val inputStates = rememberAccountAddressInputStates(state = uiState, onIntent = viewModel::onIntent)
 
-    val handleExit: (() -> Unit) -> Unit = { action ->
-        focusManager.clearFocus(force = true)
-        keyboardController?.hide()
-        if (uiState.hasUnsavedInput) showAccountSetupCancelDialog(appState.dialog, action)
-        else action()
+    val safeBackExit = rememberKeyboardSafeAction {
+        if (uiState.hasUnsavedInput) showAccountSetupCancelDialog(appState.dialog, onBackClick)
+        else onBackClick()
     }
+    val safeCloseExit = rememberKeyboardSafeAction {
+        val closeAction = { viewModel.onIntent(AccountAddressIntent.Close) }
+        if (uiState.hasUnsavedInput) showAccountSetupCancelDialog(appState.dialog, closeAction)
+        else closeAction()
+    }
+    val safeNextClick = rememberKeyboardSafeAction(action = onNextClick)
 
-    BackHandler {
-        handleExit(onBackClick)
-    }
+    BackHandler(onBack = safeBackExit)
 
     ObserveAsEvents(viewModel.effect) { effect ->
         when (effect) {
-            AccountAddressEffect.NavigateNext -> onNextClick()
+            AccountAddressEffect.NavigateNext -> safeNextClick()
             AccountAddressEffect.NavigateClose -> onCloseClick()
             is AccountAddressEffect.ShowToast -> {
                 if (effect.isError) appState.snackbar.showError(title = effect.message)
@@ -179,8 +180,8 @@ fun AccountAddressRoute(
         } else {
             null
         },
-        onBackClick = { handleExit(onBackClick) },
-        onCloseClick = { handleExit { viewModel.onIntent(AccountAddressIntent.Close) } },
+        onBackClick = safeBackExit,
+        onCloseClick = safeCloseExit,
         onIntent = viewModel::onIntent,
         modifier = modifier
     )

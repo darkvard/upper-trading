@@ -21,7 +21,8 @@ class NetworkSimulationInterceptor @Inject constructor(
     private val authSimulationDispatcher: AuthSimulationDispatcher,
     private val profileSimulationDispatcher: ProfileSimulationDispatcher,
     private val securitySimulationDispatcher: SecuritySimulationDispatcher,
-    private val kycSimulationDispatcher: KycSimulationDispatcher
+    private val kycSimulationDispatcher: KycSimulationDispatcher,
+    private val cardSimulationDispatcher: CardSimulationDispatcher
 ) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -45,6 +46,7 @@ class NetworkSimulationInterceptor @Inject constructor(
             ?: profileSimulationDispatcher.dispatch(request)
             ?: securitySimulationDispatcher.dispatch(request)
             ?: kycSimulationDispatcher.dispatch(request)
+            ?: cardSimulationDispatcher.dispatch(request)
             ?: return chain.proceed(request)
 
         // 4. Build OkHttp Response matching OpenAPI 3.0 schema

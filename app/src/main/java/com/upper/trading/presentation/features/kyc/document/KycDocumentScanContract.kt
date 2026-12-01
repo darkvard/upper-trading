@@ -14,7 +14,7 @@ sealed interface KycDocumentScanIntent : UiIntent {
 }
 
 sealed interface KycDocumentScanEffect: UiEffect {
-    data class ShowToast(val isSuccess: Boolean, val message: String)
+    data class ShowToast(val isSuccess: Boolean, val message: String): KycDocumentScanEffect
 
     object NavigateComplete: KycDocumentScanEffect
 }

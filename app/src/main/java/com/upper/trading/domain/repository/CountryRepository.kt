@@ -14,4 +14,8 @@ interface CountryRepository {
     suspend fun getDeviceCountryCode(): String?
 
     suspend fun getDefaultCountry(): Country
+
+    fun getDefaultCountrySync(): Country = Country()
+
+    fun getCountriesSync(): List<Country> = emptyList()
 }

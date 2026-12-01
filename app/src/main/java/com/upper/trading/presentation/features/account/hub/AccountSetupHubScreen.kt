@@ -44,7 +44,7 @@ fun AccountSetupHubRoute(
     onNavigateToProfile: () -> Unit,
     onNavigateToPasscode: () -> Unit,
     onNavigateToKyc: () -> Unit,
-    onNavigateToCard: () -> Unit,
+    onNavigateToCard: (hasLinkedCard: Boolean) -> Unit,
     onContinueToWelcome: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AccountSetupHubViewModel = hiltViewModel()
@@ -58,7 +58,7 @@ fun AccountSetupHubRoute(
                 SetupStepType.PERSONAL_AND_ADDRESS -> onNavigateToProfile()
                 SetupStepType.PASSCODE -> onNavigateToPasscode()
                 SetupStepType.KYC_VERIFICATION -> onNavigateToKyc()
-                SetupStepType.PAYMENT_CARD -> onNavigateToCard()
+                SetupStepType.PAYMENT_CARD -> onNavigateToCard(effect.isCompleted)
             }
 
             AccountSetupHubEffect.NavigateToWelcome -> onContinueToWelcome()

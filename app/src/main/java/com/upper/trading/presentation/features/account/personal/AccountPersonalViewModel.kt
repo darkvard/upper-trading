@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.upper.trading.R
 import com.upper.trading.core.utils.UiText
 import com.upper.trading.domain.model.UpdateProfileParams
+import com.upper.trading.domain.model.UserProfile
 import com.upper.trading.domain.usecase.profile.GetProfileUseCase
 import com.upper.trading.domain.usecase.profile.UpdateProfileUseCase
 import com.upper.trading.domain.validator.AccountProfileValidator
@@ -28,42 +29,48 @@ class AccountPersonalViewModel @Inject constructor(
     private var initialPersonalSnapshot: UpdateProfileParams? = null
 
     init {
-        prefillIfStepCompleted()
+        val cached = getProfileUseCase.getCachedSync()
+        if (cached != null) {
+            applyProfilePrefill(cached)
+        } else {
+            prefillIfStepCompleted()
+        }
     }
 
     private fun prefillIfStepCompleted() {
         viewModelScope.launch {
             val profile = getProfileUseCase.observeCached().firstOrNull() ?: return@launch
-            if (!profile.isPersonalAndAddressCompleted) return@launch
+            applyProfilePrefill(profile)
+        }
+    }
 
-            setState { copy(isInitialLoading = true) }
+    private fun applyProfilePrefill(profile: UserProfile) {
+        if (!profile.isPersonalAndAddressCompleted) return
 
-            val fullName = profile.fullName.orEmpty()
-            val rawUsername = profile.username.orEmpty()
-            val parsedDob = profile.dateOfBirth?.let { dob ->
-                runCatching { LocalDate.parse(dob, ISO_DOB_FORMATTER) }.getOrNull()
-            }
-            val dobIso = parsedDob?.format(ISO_DOB_FORMATTER).orEmpty()
+        val fullName = profile.fullName.orEmpty()
+        val rawUsername = profile.username.orEmpty()
+        val parsedDob = profile.dateOfBirth?.let { dob ->
+            runCatching { LocalDate.parse(dob, ISO_DOB_FORMATTER) }.getOrNull()
+        }
+        val dobIso = parsedDob?.format(ISO_DOB_FORMATTER).orEmpty()
 
-            initialPersonalSnapshot = UpdateProfileParams(
-                fullName = fullName.trim(),
-                username = profileValidator.formatUsernameHandle(rawUsername),
-                dateOfBirth = dobIso
+        initialPersonalSnapshot = UpdateProfileParams(
+            fullName = fullName.trim(),
+            username = profileValidator.formatUsernameHandle(rawUsername),
+            dateOfBirth = dobIso
+        )
+
+        updatePersonalState {
+            copy(
+                fullName = fullName,
+                isFullNameValid = profileValidator.validateFullName(fullName).successful,
+                username = rawUsername,
+                isUsernameValid = profileValidator.validateUsername(rawUsername).successful,
+                dobDisplay = parsedDob?.format(DISPLAY_DOB_FORMATTER).orEmpty(),
+                dobIso = dobIso,
+                selectedDateMillis = parsedDob?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli(),
+                isDobValid = parsedDob != null
             )
-
-            updatePersonalState {
-                copy(
-                    fullName = fullName,
-                    isFullNameValid = profileValidator.validateFullName(fullName).successful,
-                    username = rawUsername,
-                    isUsernameValid = profileValidator.validateUsername(rawUsername).successful,
-                    dobDisplay = parsedDob?.format(DISPLAY_DOB_FORMATTER).orEmpty(),
-                    dobIso = dobIso,
-                    selectedDateMillis = parsedDob?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli(),
-                    isDobValid = parsedDob != null,
-                    isInitialLoading = false
-                )
-            }
         }
     }
 

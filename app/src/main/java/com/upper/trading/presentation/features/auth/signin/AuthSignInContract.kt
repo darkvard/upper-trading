@@ -12,6 +12,7 @@ import com.upper.trading.presentation.base.UiEffect
 import com.upper.trading.presentation.base.UiIntent
 import com.upper.trading.presentation.base.UiState
 import com.upper.trading.presentation.navigation.AuthNavKey
+import com.upper.trading.presentation.navigation.OtpFlowType
 
 enum class AuthTab(@param:StringRes val titleRes: Int) {
     SIGN_IN(R.string.sign_in),
@@ -34,7 +35,10 @@ enum class AuthInputMode(@param:StringRes val titleRes: Int) {
         phoneNumber: String
     ): String = when (this) {
         EMAIL -> email.trim()
-        PHONE -> "+$dialCode ${phoneNumber.trim()}"
+        PHONE -> {
+            val trimmed = phoneNumber.trim()
+            if (trimmed.startsWith("+") || dialCode <= 0) trimmed else "+$dialCode $trimmed"
+        }
     }
 }
 
@@ -56,12 +60,12 @@ data class SignInFormState(
     val phoneError: UiText? = null,
     val passwordError: UiText? = null,
 ) {
-    fun toOtpNavKey(fromOnboarding: Boolean = true): AuthNavKey.Otp = AuthNavKey.Otp(
+    fun toOtpNavKey(flowType: OtpFlowType = OtpFlowType.ONBOARDING): AuthNavKey.Otp = AuthNavKey.Otp(
         inputMode = inputMode,
         email = email,
         phoneNumber = phoneNumber,
         dialCode = country.dialCode.toDialCodeIntOrDefault(),
-        fromOnboarding = fromOnboarding
+        flowType = flowType
     )
 }
 
@@ -83,12 +87,12 @@ data class SignUpFormState(
     val passwordError: UiText? = null,
     val confirmPasswordError: UiText? = null,
 ) {
-    fun toOtpNavKey(fromOnboarding: Boolean = true): AuthNavKey.Otp = AuthNavKey.Otp(
+    fun toOtpNavKey(flowType: OtpFlowType = OtpFlowType.ONBOARDING): AuthNavKey.Otp = AuthNavKey.Otp(
         inputMode = inputMode,
         email = email,
         phoneNumber = phoneNumber,
         dialCode = country.dialCode.toDialCodeIntOrDefault(),
-        fromOnboarding = fromOnboarding
+        flowType = flowType
     )
 }
 

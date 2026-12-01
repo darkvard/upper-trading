@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
@@ -24,6 +25,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.upper.trading.presentation.components.dialog.AppDialogHost
 import com.upper.trading.presentation.components.snackbar.AppSnackbarHost
+import com.upper.trading.presentation.components.snackbar.SnackbarPlacement
 import com.upper.trading.presentation.components.state.LocalAppState
 import com.upper.trading.presentation.components.state.rememberAppState
 import com.upper.trading.presentation.navigation.AppNavDisplay
@@ -64,6 +66,15 @@ class HomeActivity : FragmentActivity() {
                     ) {
                         Box(modifier = Modifier.fillMaxSize()) {
                             AppNavDisplay()
+
+                            AppSnackbarHost(
+                                hostState = appState.topSnackbar,
+                                placement = SnackbarPlacement.TOP,
+                                modifier = Modifier
+                                    .align(Alignment.TopCenter)
+                                    .statusBarsPadding()
+                                    .padding(top = 12.dp, start = 16.dp, end = 16.dp)
+                            )
 
                             AppSnackbarHost(
                                 hostState = appState.snackbar,

@@ -59,7 +59,6 @@ internal fun InputTextFieldContainer(
     val isFocused by interactionSource.collectIsFocusedAsState()
 
     val borderColor = when {
-        isLoading -> MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
         isError -> MaterialTheme.colorScheme.error
         isFocused -> MaterialTheme.colorScheme.primary
         else -> MaterialTheme.colorScheme.outline
@@ -74,24 +73,14 @@ internal fun InputTextFieldContainer(
         modifier = modifier
     ) {
         if (!label.isNullOrBlank() || (!headerActionText.isNullOrBlank() && onHeaderActionClick != null)) {
-            val headerModifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = style.headerPaddingVertical)
-
-            if (isLoading) {
-                HeaderTextActionShimmer(
-                    hasLabel = !label.isNullOrBlank(),
-                    hasAction = !headerActionText.isNullOrBlank() && onHeaderActionClick != null,
-                    modifier = headerModifier
-                )
-            } else {
-                HeaderTextAction(
-                    label = label,
-                    headerActionText = headerActionText,
-                    onHeaderActionClick = onHeaderActionClick,
-                    modifier = headerModifier
-                )
-            }
+            HeaderTextAction(
+                label = label,
+                headerActionText = headerActionText,
+                onHeaderActionClick = onHeaderActionClick,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = style.headerPaddingVertical)
+            )
         }
 
         textFieldScope.content()

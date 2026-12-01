@@ -1,7 +1,9 @@
 package com.upper.trading.data.repository
 
 import com.upper.trading.data.local.datasource.AuthLocalDataSource
+import com.upper.trading.data.local.datasource.CardLocalDataSource
 import com.upper.trading.data.remote.datasource.AuthRemoteDataSource
+import com.upper.trading.data.remote.dto.card.CardItemDto
 import com.upper.trading.data.remote.dto.auth.AccountCompletionStateDto
 import com.upper.trading.data.remote.dto.auth.AuthTokenResponseDto
 import com.upper.trading.data.remote.dto.auth.BiometricChallengeRequestDto
@@ -30,13 +32,15 @@ class AuthRepositoryImplTest {
 
     private lateinit var fakeRemoteDataSource: FakeAuthRemoteDataSource
     private lateinit var fakeLocalDataSource: FakeAuthLocalDataSource
+    private lateinit var fakeCardLocalDataSource: FakeCardLocalDataSource
     private lateinit var repository: AuthRepositoryImpl
 
     @Before
     fun setUp() {
         fakeRemoteDataSource = FakeAuthRemoteDataSource()
         fakeLocalDataSource = FakeAuthLocalDataSource()
-        repository = AuthRepositoryImpl(fakeRemoteDataSource, fakeLocalDataSource)
+        fakeCardLocalDataSource = FakeCardLocalDataSource()
+        repository = AuthRepositoryImpl(fakeRemoteDataSource, fakeLocalDataSource, fakeCardLocalDataSource)
     }
 
     @Test
@@ -170,5 +174,14 @@ class AuthRepositoryImplTest {
             _accessTokenFlow.value = ""
             _refreshTokenFlow.value = ""
         }
+    }
+
+    private class FakeCardLocalDataSource : CardLocalDataSource {
+        override val cachedCards: Flow<List<CardItemDto>> = MutableStateFlow(emptyList())
+        override suspend fun existsCardByNumber(rawCardNumber: String): Boolean = false
+        override suspend fun saveCards(cards: List<CardItemDto>) {}
+        override suspend fun upsertCard(card: CardItemDto, rawCardNumber: String?) {}
+        override suspend fun removeCard(cardId: String) {}
+        override suspend fun clearCards() {}
     }
 }

@@ -13,11 +13,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+
+/** Tracks the active in-app dark mode state independently of the device OS night configuration. */
+val LocalIsDarkTheme = staticCompositionLocalOf { false }
 
 /**
  * Custom [ContextWrapper] designed to bridge Android's resource qualifier system with Compose in-app theming.
@@ -173,7 +177,8 @@ fun TradingTheme(
     // Note: We deliberately do NOT override `LocalConfiguration` here so that `isSystemInDarkTheme()`
     // continues to accurately reflect the real device OS theme.
     CompositionLocalProvider(
-        LocalContext provides themedContext
+        LocalContext provides themedContext,
+        LocalIsDarkTheme provides darkTheme
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

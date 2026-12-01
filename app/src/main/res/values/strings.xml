@@ -199,5 +199,57 @@
     <string name="scan">Scan</string>
     <string name="scan_id_document_to_verify_your_identity">Scan ID document\n to verify your identity</string>
     <string name="scan_id_document_to_verify_your_identity_desc">Confirm your identity with just a few taps on your phone</string>
+    <string name="add_card">Add Card</string>
+    <string name="add_card_desc">Enter your credit card info into the box below</string>
+    <string name="card_number">Card Number</string>
+    <string name="name_on_card">Name On Card</string>
+    <string name="card_number_hint" translatable="false">0000 0000 0000 0000</string>
+    <string name="expiry_date">Expiry Date</string>
+    <string name="expiry_date_hint" translatable="false">MM / YY</string>
+    <string name="security_code">Security Code</string>
+    <string name="security_code_hint" translatable="false">CVV</string>
+
+    <!-- Card Groups & Brand Picker -->
+    <string name="card_group_global">Global</string>
+    <string name="card_group_debit">Debit</string>
+    <string name="card_group_regional">Regional</string>
+    <string name="card_group_specialty">Specialty</string>
+    <string name="card_group_unknown">Other</string>
+    <string name="payment_method">Payment method</string>
+    <string name="select_card_type">Select card type</string>
+    <string name="popular_cards">Popular cards</string>
+    <string name="search_card_type">Search card type</string>
+    <string name="card_brand_cvv_digits">CVV %1$d</string>
+
+    <!-- Card Validation & Errors -->
+    <string name="error_empty_card_number">Card number cannot be empty</string>
+    <string name="error_card_number_brand_mismatch">Card number does not match %1$s</string>
+    <string name="error_invalid_card_number_length">Please enter a valid card number length</string>
+    <string name="error_invalid_card_number_luhn">Invalid card number. Please check again.</string>
+    <string name="error_empty_card_name">Name on card cannot be empty</string>
+    <string name="error_invalid_card_name">Please enter a valid cardholder name</string>
+    <string name="error_empty_card_expiry">Expiry date cannot be empty</string>
+    <string name="error_invalid_card_expiry">Enter a valid expiry date (MM/YY)</string>
+    <string name="error_expired_card">This card has expired</string>
+    <string name="error_empty_card_cvv">Security code cannot be empty</string>
+    <string name="error_invalid_card_cvv">Security code must be %1$d digits</string>
+    <string name="error_duplicate_card">This card has already been added to your account</string>
+    <string name="error_missing_contact_for_card_otp">Please add an email or phone number in Step 1 first</string>
+
+    <!-- Card OTP & List -->
+    <string name="verify_your_card">Verify your card</string>
+    <string name="verify_card_otp_description">We send %1$d digits code to %2$s to verify your card</string>
+    <string name="card_list">Card list</string>
+    <string name="card_added_success">Your card successfully added</string>
+    <string name="add_your_card">Add your card</string>
+    <string name="no_cards_linked">No cards linked yet</string>
+    <string name="no_cards_linked_desc">Add a credit or debit card to deposit funds quickly.</string>
+    <string name="dialog_delete_card_title">Remove card?</string>
+    <string name="dialog_delete_card_desc">Are you sure you want to remove card ending in %1$s?</string>
+    <string name="dialog_delete_confirm">Remove</string>
+    <string name="card_deleted_success">Card removed successfully</string>
+
+    <!-- Account Contact (Step 1) -->
+    <string name="account_contact_desc">Add a contact method to receive security alerts and 3DS verification codes.</string>
 
 </resources>

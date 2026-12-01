@@ -2,6 +2,8 @@ package com.upper.trading.di
 
 import com.upper.trading.data.local.datasource.AuthLocalDataSource
 import com.upper.trading.data.local.datasource.AuthLocalDataSourceImpl
+import com.upper.trading.data.local.datasource.CardLocalDataSource
+import com.upper.trading.data.local.datasource.CardLocalDataSourceImpl
 import com.upper.trading.data.local.datasource.KycLocalDataSource
 import com.upper.trading.data.local.datasource.KycLocalDataSourceImpl
 import com.upper.trading.data.local.datasource.ProfileLocalDataSource
@@ -10,6 +12,8 @@ import com.upper.trading.data.local.datasource.SecurityLocalDataSource
 import com.upper.trading.data.local.datasource.SecurityLocalDataSourceImpl
 import com.upper.trading.data.remote.datasource.AuthRemoteDataSource
 import com.upper.trading.data.remote.datasource.AuthRemoteDataSourceImpl
+import com.upper.trading.data.remote.datasource.CardRemoteDataSource
+import com.upper.trading.data.remote.datasource.CardRemoteDataSourceImpl
 import com.upper.trading.data.remote.datasource.KycRemoteDataSource
 import com.upper.trading.data.remote.datasource.KycRemoteDataSourceImpl
 import com.upper.trading.data.remote.datasource.ProfileRemoteDataSource
@@ -73,4 +77,16 @@ abstract class DataSourceModule {
     abstract fun bindKycLocalDataSource(
         impl: KycLocalDataSourceImpl
     ): KycLocalDataSource
+
+    @Binds
+    @Singleton
+    abstract fun bindCardRemoteDataSource(
+        impl: CardRemoteDataSourceImpl
+    ): CardRemoteDataSource
+
+    @Binds
+    @Singleton
+    abstract fun bindCardLocalDataSource(
+        impl: CardLocalDataSourceImpl
+    ): CardLocalDataSource
 }

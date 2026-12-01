@@ -7,6 +7,7 @@ import com.upper.trading.presentation.base.UiIntent
 import com.upper.trading.presentation.base.UiState
 import com.upper.trading.presentation.features.auth.signin.AuthInputMode
 import com.upper.trading.presentation.navigation.AuthNavKey
+import com.upper.trading.presentation.navigation.OtpFlowType
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -16,8 +17,8 @@ data class AuthOtpUiState(
     val email: String = "",
     val dialCode: Int = 0,
     val phoneNumber: String = "",
-    val fromOnboarding: Boolean = true,
-    val isForgotPassword: Boolean = false,
+    val flowType: OtpFlowType = OtpFlowType.ONBOARDING,
+    val cardId: String = "",
     val autoSendOtp: Boolean = false,
     val digitCount: Int = 6,
     val digitInput: ImmutableList<Int> = persistentListOf(),
@@ -54,8 +55,8 @@ data class AuthOtpUiState(
                 email = navKeyOtp.email,
                 dialCode = navKeyOtp.dialCode,
                 phoneNumber = navKeyOtp.phoneNumber,
-                fromOnboarding = navKeyOtp.fromOnboarding,
-                isForgotPassword = navKeyOtp.isForgotPassword,
+                flowType = navKeyOtp.flowType,
+                cardId = navKeyOtp.cardId,
                 autoSendOtp = navKeyOtp.autoSendOtp
             )
         }

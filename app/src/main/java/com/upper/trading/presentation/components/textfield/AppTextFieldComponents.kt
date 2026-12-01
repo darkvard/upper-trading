@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,7 +32,6 @@ import androidx.compose.ui.unit.dp
 import com.upper.trading.R
 import com.upper.trading.core.utils.bounceClick
 import com.upper.trading.core.utils.throttleClick
-import com.upper.trading.presentation.components.shimmer.AppShimmerBox
 
 @Composable
 internal fun InputPlaceholderAndField(
@@ -90,6 +88,33 @@ internal fun PhoneCountryPrefix(
 }
 
 @Composable
+fun DropdownChevronIcon(
+    isExpanded: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    expandDescription: String = "Open options",
+    collapseDescription: String = "Close options",
+    style: AppTextFieldStyle = AppTextFieldDefault.style
+) {
+    val rotation by animateFloatAsState(
+        targetValue = if (isExpanded) 180f else 0f,
+        animationSpec = tween(durationMillis = 200),
+        label = "DropdownChevronArrowAnimation"
+    )
+
+    Icon(
+        painter = painterResource(R.drawable.ic_chevron_down),
+        contentDescription = if (isExpanded) collapseDescription else expandDescription,
+        modifier = modifier
+            .size(style.iconSize)
+            .graphicsLayer { rotationZ = rotation }
+            .bounceClick(enabled = enabled, onCLick = onClick),
+        tint = MaterialTheme.colorScheme.onBackground
+    )
+}
+
+@Composable
 internal fun CountryDropdownIcon(
     isExpanded: Boolean,
     onClick: () -> Unit,
@@ -97,20 +122,14 @@ internal fun CountryDropdownIcon(
     enabled: Boolean = true,
     style: AppTextFieldStyle = AppTextFieldDefault.style
 ) {
-    val rotation by animateFloatAsState(
-        targetValue = if (isExpanded) 180f else 0f,
-        animationSpec = tween(durationMillis = 200),
-        label = "CountryDropdownArrowAnimation"
-    )
-
-    Icon(
-        painter = painterResource(R.drawable.ic_chevron_down),
-        contentDescription = if (isExpanded) "Close country list" else "Open country list",
-        modifier = modifier
-            .size(style.iconSize)
-            .graphicsLayer { rotationZ = rotation }
-            .bounceClick(enabled = enabled, onCLick = onClick),
-        tint = MaterialTheme.colorScheme.onBackground
+    DropdownChevronIcon(
+        isExpanded = isExpanded,
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        expandDescription = "Open country list",
+        collapseDescription = "Close country list",
+        style = style
     )
 }
 
@@ -174,36 +193,6 @@ internal fun HeaderTextAction(
                     .throttleClick {
                         onHeaderActionClick()
                     }
-            )
-        }
-    }
-}
-
-/** Shimmer skeleton matching [HeaderTextAction] label and optional trailing action. */
-@Composable
-internal fun HeaderTextActionShimmer(
-    hasLabel: Boolean,
-    hasAction: Boolean,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (hasLabel) {
-            AppShimmerBox(
-                modifier = Modifier.size(width = 88.dp, height = 14.dp),
-                shape = RoundedCornerShape(4.dp)
-            )
-        } else {
-            Spacer(modifier = Modifier.width(1.dp))
-        }
-
-        if (hasAction) {
-            AppShimmerBox(
-                modifier = Modifier.size(width = 72.dp, height = 14.dp),
-                shape = RoundedCornerShape(4.dp)
             )
         }
     }

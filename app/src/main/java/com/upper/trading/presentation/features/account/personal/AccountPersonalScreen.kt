@@ -43,6 +43,7 @@ import com.upper.trading.core.utils.ObserveAsEvents
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.core.utils.bounceClick
+import com.upper.trading.core.utils.rememberKeyboardSafeAction
 import com.upper.trading.presentation.components.button.AppPrimaryButton
 import com.upper.trading.presentation.components.layout.ProgressBarActionLayout
 import com.upper.trading.presentation.components.layout.ProgressBarState
@@ -124,28 +125,25 @@ fun AccountPersonalRoute(
 ) {
     val uiState by viewModel.state.collectAsStateWithLifecycle()
     val appState = LocalAppState.current
-    val focusManager = LocalFocusManager.current
-    val keyboardController = LocalSoftwareKeyboardController.current
     val inputStates = rememberAccountPersonalInputStates(state = uiState, onIntent = viewModel::onIntent)
 
-    val handleExit: (isClose: Boolean) -> Unit = { isClose ->
-        focusManager.clearFocus(force = true)
-        keyboardController?.hide()
-        val exitAction = { viewModel.onIntent(AccountPersonalIntent.Exit(isClose = isClose)) }
-        if (uiState.hasUnsavedInput) {
-            showAccountSetupCancelDialog(appState.dialog, exitAction)
-        } else {
-            exitAction()
-        }
+    val safeBackExit = rememberKeyboardSafeAction {
+        val exitAction = { viewModel.onIntent(AccountPersonalIntent.Exit(isClose = false)) }
+        if (uiState.hasUnsavedInput) showAccountSetupCancelDialog(appState.dialog, exitAction)
+        else exitAction()
     }
+    val safeCloseExit = rememberKeyboardSafeAction {
+        val exitAction = { viewModel.onIntent(AccountPersonalIntent.Exit(isClose = true)) }
+        if (uiState.hasUnsavedInput) showAccountSetupCancelDialog(appState.dialog, exitAction)
+        else exitAction()
+    }
+    val safeNextClick = rememberKeyboardSafeAction(action = onNextClick)
 
-    BackHandler {
-        handleExit(false)
-    }
+    BackHandler(onBack = safeBackExit)
 
     ObserveAsEvents(viewModel.effect) { effect ->
         when (effect) {
-            AccountPersonalEffect.NavigateNext -> onNextClick()
+            AccountPersonalEffect.NavigateNext -> safeNextClick()
             AccountPersonalEffect.NavigateBack -> onBackClick()
             AccountPersonalEffect.NavigateClose -> onCloseClick()
             is AccountPersonalEffect.ShowToast -> {
@@ -168,8 +166,8 @@ fun AccountPersonalRoute(
         } else {
             null
         },
-        onBackClick = { handleExit(false) },
-        onCloseClick = { handleExit(true) },
+        onBackClick = safeBackExit,
+        onCloseClick = safeCloseExit,
         onIntent = viewModel::onIntent,
         modifier = modifier
     )

@@ -1,19 +1,28 @@
 package com.upper.trading.presentation.features.auth.otp
 
 import app.cash.turbine.test
+import com.upper.trading.domain.model.AddCardParams
 import com.upper.trading.domain.model.AuthResult
+import com.upper.trading.domain.model.CardBrand
+import com.upper.trading.domain.model.CardGroup
+import com.upper.trading.domain.model.CardType
+import com.upper.trading.domain.model.LinkedCard
 import com.upper.trading.domain.model.OtpChannel
 import com.upper.trading.domain.model.OtpPurpose
 import com.upper.trading.domain.model.SignInCredentials
 import com.upper.trading.domain.model.SignUpCredentials
 import com.upper.trading.domain.repository.AuthRepository
+import com.upper.trading.domain.repository.CardRepository
 import com.upper.trading.domain.storage.AppDataStorage
+import com.upper.trading.domain.storage.UserSessionDataStorage
 import com.upper.trading.domain.usecase.auth.SendOtpUseCase
 import com.upper.trading.domain.usecase.auth.VerifyOtpUseCase
+import com.upper.trading.domain.usecase.card.VerifyCardOtpUseCase
 import com.upper.trading.domain.usecase.notification.HasDeniedNotificationPermissionUseCase
 import com.upper.trading.domain.usecase.notification.SetNotificationPermissionDeniedUseCase
 import com.upper.trading.presentation.features.auth.signin.AuthInputMode
 import com.upper.trading.presentation.navigation.AuthNavKey
+import com.upper.trading.presentation.navigation.OtpFlowType
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -36,8 +45,11 @@ class AuthOtpViewModelTest {
 
     private val testDispatcher: TestDispatcher = StandardTestDispatcher()
     private lateinit var fakeAuthRepository: FakeAuthRepository
+    private lateinit var fakeCardRepository: FakeCardRepository
     private lateinit var fakeAppDataStorage: FakeAppDataStorage
+    private lateinit var fakeUserSessionDataStorage: FakeUserSessionDataStorage
     private lateinit var verifyOtpUseCase: VerifyOtpUseCase
+    private lateinit var verifyCardOtpUseCase: VerifyCardOtpUseCase
     private lateinit var sendOtpUseCase: SendOtpUseCase
     private lateinit var hasDeniedNotificationPermissionUseCase: HasDeniedNotificationPermissionUseCase
     private lateinit var setNotificationPermissionDeniedUseCase: SetNotificationPermissionDeniedUseCase
@@ -46,15 +58,18 @@ class AuthOtpViewModelTest {
     private val defaultNavKey = AuthNavKey.Otp(
         inputMode = AuthInputMode.EMAIL,
         email = "test@example.com",
-        fromOnboarding = true
+        flowType = OtpFlowType.ONBOARDING
     )
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         fakeAuthRepository = FakeAuthRepository()
+        fakeCardRepository = FakeCardRepository()
         fakeAppDataStorage = FakeAppDataStorage()
+        fakeUserSessionDataStorage = FakeUserSessionDataStorage()
         verifyOtpUseCase = VerifyOtpUseCase(fakeAuthRepository)
+        verifyCardOtpUseCase = VerifyCardOtpUseCase(fakeCardRepository)
         sendOtpUseCase = SendOtpUseCase(fakeAuthRepository)
         hasDeniedNotificationPermissionUseCase = HasDeniedNotificationPermissionUseCase(fakeAppDataStorage)
         setNotificationPermissionDeniedUseCase = SetNotificationPermissionDeniedUseCase(fakeAppDataStorage)
@@ -62,9 +77,11 @@ class AuthOtpViewModelTest {
         viewModel = AuthOtpViewModel(
             navKeyOtp = defaultNavKey,
             verifyOtpUseCase = verifyOtpUseCase,
+            verifyCardOtpUseCase = verifyCardOtpUseCase,
             sendOtpUseCase = sendOtpUseCase,
             hasDeniedNotificationPermissionUseCase = hasDeniedNotificationPermissionUseCase,
-            setNotificationPermissionDeniedUseCase = setNotificationPermissionDeniedUseCase
+            setNotificationPermissionDeniedUseCase = setNotificationPermissionDeniedUseCase,
+            userSessionDataStorage = fakeUserSessionDataStorage
         )
     }
 
@@ -190,6 +207,69 @@ class AuthOtpViewModelTest {
         assertTrue(viewModel.state.value.hasDeniedNotificationPermission)
     }
 
+    @Test
+    fun `verifyOtp in ADD_CARD flow calls VerifyCardOtpUseCase and emits success navigation`() = runTest(testDispatcher) {
+        val cardOtpVm = AuthOtpViewModel(
+            navKeyOtp = AuthNavKey.Otp(
+                inputMode = AuthInputMode.PHONE,
+                phoneNumber = "+84912345678",
+                flowType = OtpFlowType.ADD_CARD,
+                cardId = "card-uuid-99",
+                autoSendOtp = false
+            ),
+            verifyOtpUseCase = verifyOtpUseCase,
+            verifyCardOtpUseCase = verifyCardOtpUseCase,
+            sendOtpUseCase = sendOtpUseCase,
+            hasDeniedNotificationPermissionUseCase = hasDeniedNotificationPermissionUseCase,
+            setNotificationPermissionDeniedUseCase = setNotificationPermissionDeniedUseCase,
+            userSessionDataStorage = fakeUserSessionDataStorage
+        )
+        assertFalse(cardOtpVm.state.value.hasSentOtp)
+
+        cardOtpVm.onIntent(AuthOtpIntent.OnDigitsChange(persistentListOf(1, 2, 3, 4, 5, 6)))
+        cardOtpVm.effect.test {
+            cardOtpVm.onIntent(AuthOtpIntent.VerifyOtp)
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            assertEquals("card-uuid-99", fakeCardRepository.verifiedCardId)
+            val toast = awaitItem() as AuthOtpEffect.ShowToast
+            assertTrue(toast.isSuccess)
+            val nav = awaitItem() as AuthOtpEffect.NavigateSuccessScreen
+            assertEquals("card-uuid-99", nav.actionToken)
+        }
+    }
+
+    @Test
+    fun `verifyOtp in ACCOUNT_CONTACT flow marks contact step completed`() = runTest(testDispatcher) {
+        val contactOtpVm = AuthOtpViewModel(
+            navKeyOtp = AuthNavKey.Otp(
+                inputMode = AuthInputMode.PHONE,
+                phoneNumber = "912345678",
+                dialCode = 84,
+                flowType = OtpFlowType.ACCOUNT_CONTACT,
+                autoSendOtp = false
+            ),
+            verifyOtpUseCase = verifyOtpUseCase,
+            verifyCardOtpUseCase = verifyCardOtpUseCase,
+            sendOtpUseCase = sendOtpUseCase,
+            hasDeniedNotificationPermissionUseCase = hasDeniedNotificationPermissionUseCase,
+            setNotificationPermissionDeniedUseCase = setNotificationPermissionDeniedUseCase,
+            userSessionDataStorage = fakeUserSessionDataStorage
+        )
+        assertFalse(fakeUserSessionDataStorage.contactCompleted)
+
+        contactOtpVm.onIntent(AuthOtpIntent.OnDigitsChange(persistentListOf(1, 2, 3, 4, 5, 6)))
+        contactOtpVm.effect.test {
+            contactOtpVm.onIntent(AuthOtpIntent.VerifyOtp)
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            assertTrue(fakeUserSessionDataStorage.contactCompleted)
+            val toast = awaitItem() as AuthOtpEffect.ShowToast
+            assertTrue(toast.isSuccess)
+            assertTrue(awaitItem() is AuthOtpEffect.NavigateSuccessScreen)
+        }
+    }
+
     private class FakeAppDataStorage : AppDataStorage {
         private val _onboardingCompleted = MutableStateFlow(false)
         override val isOnboardingCompleted: Flow<Boolean> = _onboardingCompleted
@@ -231,5 +311,59 @@ class AuthOtpViewModelTest {
         override suspend fun forgotPassword(identifier: String): Result<Unit> = Result.success(Unit)
         override suspend fun resetPassword(actionToken: String, newPassword: String): Result<Unit> = Result.success(Unit)
         override suspend fun signOut(): Result<Unit> = Result.success(Unit)
+    }
+
+    private class FakeCardRepository : CardRepository {
+        var verifiedCardId: String? = null
+        override suspend fun getCardBrands(): List<CardBrand> = emptyList()
+        override suspend fun getGroupedCardBrands(): Map<CardGroup, List<CardBrand>> = emptyMap()
+        override suspend fun getPopularCardBrands(): List<CardBrand> = emptyList()
+        override suspend fun getDefaultCardBrand(): CardBrand = CardBrand()
+        override fun getCardBrandByType(type: CardType): CardBrand = CardBrand(type)
+        override fun observeLinkedCards(): Flow<List<LinkedCard>> = MutableStateFlow(emptyList())
+        override suspend fun isCardAlreadyAddedLocally(cardNumber: String): Boolean = false
+        override suspend fun fetchLinkedCards(): Result<List<LinkedCard>> = Result.success(emptyList())
+        override suspend fun addCard(params: AddCardParams): Result<String> = Result.success("card-1")
+        override suspend fun verifyCardOtp(cardId: String, otpCode: String): Result<LinkedCard> {
+            verifiedCardId = cardId
+            return Result.success(
+                LinkedCard(
+                    id = cardId,
+                    type = CardType.MASTER_CARD,
+                    maskedNumber = "**** **** **** **34",
+                    nameOnCard = "ROBERT",
+                    expiryMmYy = "08/28",
+                    isVerified = true,
+                    isDefault = true
+                )
+            )
+        }
+        override suspend fun deleteCard(cardId: String): Result<Unit> = Result.success(Unit)
+    }
+
+    private class FakeUserSessionDataStorage : UserSessionDataStorage {
+        var contactCompleted = false
+        override val accessToken: Flow<String> = MutableStateFlow("")
+        override suspend fun setAccessToken(token: String) {}
+        override val refreshToken: Flow<String> = MutableStateFlow("")
+        override suspend fun setRefreshToken(token: String) {}
+        override val isBalanceHidden: Flow<Boolean> = MutableStateFlow(false)
+        override suspend fun setBalanceHidden(isHidden: Boolean) {}
+        override fun getDeviceId(): String = "dev"
+        override val isBiometricEnabled: Flow<Boolean> = MutableStateFlow(false)
+        override suspend fun setBiometricEnabled(isEnabled: Boolean) {}
+        override val hasPasscode: Flow<Boolean> = MutableStateFlow(false)
+        override suspend fun setHasPasscode(hasPasscode: Boolean) {}
+        override val kycTier: Flow<String> = MutableStateFlow("TIER_0_UNVERIFIED")
+        override suspend fun setKycTier(kycTier: String) {}
+        override val cachedProfileJson: Flow<String> = MutableStateFlow("")
+        override suspend fun setCachedProfileJson(profileJson: String) {}
+        override val hasLinkedCard: Flow<Boolean> = MutableStateFlow(false)
+        override suspend fun setHasLinkedCard(hasCard: Boolean) {}
+        override val hasCompletedContactStep: Flow<Boolean> = MutableStateFlow(false)
+        override suspend fun setHasCompletedContactStep(completed: Boolean) {
+            contactCompleted = completed
+        }
+        override suspend fun clearSession() {}
     }
 }

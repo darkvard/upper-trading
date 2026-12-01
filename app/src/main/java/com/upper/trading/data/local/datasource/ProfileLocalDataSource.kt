@@ -5,5 +5,6 @@ import kotlinx.coroutines.flow.Flow
 
 interface ProfileLocalDataSource {
     val cachedProfile: Flow<UserProfileResponseDto?>
+    fun getCachedProfileSync(): UserProfileResponseDto? = null
     suspend fun saveProfile(profile: UserProfileResponseDto)
 }

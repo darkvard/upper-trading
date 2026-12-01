@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,6 +31,7 @@ import com.upper.trading.R
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.core.utils.bounceClick
+import com.upper.trading.core.utils.rememberKeyboardSafeAction
 
 data class ProgressBarStyle(
     val touchSize: Dp = 40.dp,
@@ -57,7 +59,7 @@ object ProgressBarActionDefaults {
 
 @Composable
 fun ProgressBarActionLayout(
-    onBackClick: () -> Unit,
+    onBackClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     onCloseClick: (() -> Unit)? = null,
     progressBarState: ProgressBarState? = null,
@@ -78,23 +80,29 @@ fun ProgressBarActionLayout(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_arrow_long_left),
-                contentDescription = "Back",
-                modifier = Modifier
-                    .size(style.touchSize)
-                    .padding(style.iconPadding)
-                    .bounceClick(onCLick = onBackClick)
-            )
+            if (onBackClick != null) {
+                val safeBackClick = rememberKeyboardSafeAction(action = onBackClick)
+                Icon(
+                    painter = painterResource(R.drawable.ic_arrow_long_left),
+                    contentDescription = "Back",
+                    modifier = Modifier
+                        .size(style.touchSize)
+                        .padding(style.iconPadding)
+                        .bounceClick(onCLick = safeBackClick)
+                )
+            } else {
+                Spacer(modifier = Modifier.size(style.touchSize))
+            }
 
             if (onCloseClick != null && progressBarState != null) {
+                val safeCloseClick = rememberKeyboardSafeAction(action = onCloseClick)
                 Icon(
                     painter = painterResource(R.drawable.ic_close),
                     contentDescription = "Close",
                     modifier = Modifier
                         .size(style.touchSize)
                         .padding(style.iconPadding)
-                        .bounceClick(onCLick = onCloseClick)
+                        .bounceClick(onCLick = safeCloseClick)
                 )
             }
         }

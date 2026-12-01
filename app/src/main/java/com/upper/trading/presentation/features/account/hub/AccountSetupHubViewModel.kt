@@ -32,9 +32,10 @@ class AccountSetupHubViewModel @Inject constructor(
                 profileRepository.observeCachedProfile(),
                 securityRepository.observeHasPasscode(),
                 kycRepository.observeKycTier(),
-                userSessionDataStorage.hasLinkedCard
-            ) { profile, hasPasscode, kycTier, hasLinkedCard ->
-                val isProfileDone = profile?.isPersonalAndAddressCompleted == true
+                userSessionDataStorage.hasLinkedCard,
+                userSessionDataStorage.hasCompletedContactStep
+            ) { profile, hasPasscode, kycTier, hasLinkedCard, hasCompletedContact ->
+                val isProfileDone = profile?.isPersonalAndAddressCompleted == true && hasCompletedContact
                 val isKycDone = kycTier != KycTier.TIER_0_UNVERIFIED
 
                 buildSteps(
@@ -60,7 +61,12 @@ class AccountSetupHubViewModel @Inject constructor(
                 val clicked = currentState.steps.firstOrNull { it.type == intent.type } ?: return
                 when (clicked.status) {
                     SetupStepStatus.CURRENT, SetupStepStatus.COMPLETED -> {
-                        sendEffect(AccountSetupHubEffect.NavigateToStep(intent.type))
+                        sendEffect(
+                            AccountSetupHubEffect.NavigateToStep(
+                                type = intent.type,
+                                isCompleted = clicked.status == SetupStepStatus.COMPLETED
+                            )
+                        )
                     }
                     SetupStepStatus.LOCKED -> {
                         sendEffect(AccountSetupHubEffect.ShowLockedToast(clicked.stepNumber - 1))

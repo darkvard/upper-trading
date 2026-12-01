@@ -42,7 +42,10 @@ sealed interface AccountSetupHubIntent : UiIntent {
 }
 
 sealed interface AccountSetupHubEffect : UiEffect {
-    data class NavigateToStep(val type: SetupStepType) : AccountSetupHubEffect
+    data class NavigateToStep(
+        val type: SetupStepType,
+        val isCompleted: Boolean = false
+    ) : AccountSetupHubEffect
     data object NavigateToWelcome : AccountSetupHubEffect
     data class ShowLockedToast(val stepNumberRequired: Int) : AccountSetupHubEffect
 }

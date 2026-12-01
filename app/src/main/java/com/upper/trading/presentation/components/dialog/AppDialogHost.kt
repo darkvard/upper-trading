@@ -3,7 +3,6 @@ package com.upper.trading.presentation.components.dialog
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +32,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.upper.trading.presentation.theme.LocalIsDarkTheme
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -86,9 +86,9 @@ fun AppDialogHost(
     onConfirmClick: (() -> Unit)? = null,
     dismissOnClickOutside: Boolean = true,
     style: AppDialogStyle = AppDialogHostDefaults.style,
-    primaryColor: Color = MaterialTheme.colorScheme.primary,
-    isDark: Boolean = isSystemInDarkTheme()
+    primaryColor: Color = MaterialTheme.colorScheme.primary
 ) {
+    val isDark = LocalIsDarkTheme.current
     val currentData = state.currentData ?: return
 
     val actualPrimary = currentData.primaryColor ?: primaryColor

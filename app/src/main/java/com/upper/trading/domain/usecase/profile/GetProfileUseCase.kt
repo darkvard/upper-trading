@@ -11,4 +11,6 @@ class GetProfileUseCase @Inject constructor(
     suspend operator fun invoke(): Result<UserProfile> = profileRepository.getProfile()
 
     fun observeCached(): Flow<UserProfile?> = profileRepository.observeCachedProfile()
+
+    fun getCachedSync(): UserProfile? = profileRepository.getCachedProfileSync()
 }

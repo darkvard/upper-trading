@@ -37,5 +37,9 @@ interface UserSessionDataStorage {
 
     suspend fun setHasLinkedCard(hasCard: Boolean)
 
+    val hasCompletedContactStep: Flow<Boolean>
+
+    suspend fun setHasCompletedContactStep(completed: Boolean)
+
     suspend fun clearSession()
 }

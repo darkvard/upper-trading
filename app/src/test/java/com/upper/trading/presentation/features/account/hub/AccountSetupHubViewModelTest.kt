@@ -40,6 +40,7 @@ class AccountSetupHubViewModelTest {
     private lateinit var passcodeFlow: MutableStateFlow<Boolean>
     private lateinit var kycTierFlow: MutableStateFlow<KycTier>
     private lateinit var linkedCardFlow: MutableStateFlow<Boolean>
+    private lateinit var completedContactFlow: MutableStateFlow<Boolean>
     private lateinit var viewModel: AccountSetupHubViewModel
 
     @Before
@@ -49,12 +50,13 @@ class AccountSetupHubViewModelTest {
         passcodeFlow = MutableStateFlow(false)
         kycTierFlow = MutableStateFlow(KycTier.TIER_0_UNVERIFIED)
         linkedCardFlow = MutableStateFlow(false)
+        completedContactFlow = MutableStateFlow(false)
 
         viewModel = AccountSetupHubViewModel(
             profileRepository = FakeProfileRepository(profileFlow),
             securityRepository = FakeSecurityRepository(passcodeFlow),
             kycRepository = FakeKycRepository(kycTierFlow),
-            userSessionDataStorage = FakeUserSessionDataStorage(linkedCardFlow)
+            userSessionDataStorage = FakeUserSessionDataStorage(linkedCardFlow, completedContactFlow)
         )
     }
 
@@ -82,7 +84,7 @@ class AccountSetupHubViewModelTest {
         profileFlow.value = UserProfile(
             userId = "u1",
             email = "a@b.com",
-            phoneNumber = null,
+            phoneNumber = "+84912345678",
             fullName = "Robert Robson",
             username = "@rob",
             avatarUrl = null,
@@ -92,6 +94,7 @@ class AccountSetupHubViewModelTest {
             kycTier = KycTier.TIER_0_UNVERIFIED,
             createdAt = null
         )
+        completedContactFlow.value = true
         advanceUntilIdle()
         assertEquals(SetupStepStatus.COMPLETED, viewModel.state.value.steps[0].status)
         assertEquals(SetupStepStatus.CURRENT, viewModel.state.value.steps[1].status)
@@ -119,11 +122,12 @@ class AccountSetupHubViewModelTest {
     @Test
     fun `clicking continue when all completed emits NavigateToWelcome`() = runTest {
         profileFlow.value = UserProfile(
-            userId = "u1", email = null, phoneNumber = null, fullName = "Rob", username = "@rob",
+            userId = "u1", email = "a@b.com", phoneNumber = "+84912345678", fullName = "Rob", username = "@rob",
             avatarUrl = null, dateOfBirth = "2000-05-15",
             address = UserAddress("123", "Paris", "75001", "FR"),
             security = UserSecurityFlags(), kycTier = KycTier.TIER_2_VERIFIED, createdAt = null
         )
+        completedContactFlow.value = true
         passcodeFlow.value = true
         kycTierFlow.value = KycTier.TIER_2_VERIFIED
         linkedCardFlow.value = true
@@ -160,7 +164,8 @@ class AccountSetupHubViewModelTest {
     }
 
     private class FakeUserSessionDataStorage(
-        override val hasLinkedCard: Flow<Boolean>
+        override val hasLinkedCard: Flow<Boolean>,
+        override val hasCompletedContactStep: Flow<Boolean> = MutableStateFlow(false)
     ) : UserSessionDataStorage {
         override val accessToken: Flow<String> = MutableStateFlow("")
         override suspend fun setAccessToken(token: String) {}
@@ -178,6 +183,7 @@ class AccountSetupHubViewModelTest {
         override val cachedProfileJson: Flow<String> = MutableStateFlow("")
         override suspend fun setCachedProfileJson(profileJson: String) {}
         override suspend fun setHasLinkedCard(hasCard: Boolean) {}
+        override suspend fun setHasCompletedContactStep(completed: Boolean) {}
         override suspend fun clearSession() {}
     }
 }

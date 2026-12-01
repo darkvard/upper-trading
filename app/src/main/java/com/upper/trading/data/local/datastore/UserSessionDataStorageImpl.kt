@@ -87,6 +87,13 @@ class UserSessionDataStorageImpl @Inject constructor(
         dataStore.setPreference(PreferencesKeys.HAS_LINKED_CARD, hasCard)
     }
 
+    override val hasCompletedContactStep: Flow<Boolean>
+        get() = dataStore.getPreference(PreferencesKeys.HAS_COMPLETED_CONTACT_STEP, false).flowOn(ioDispatcher)
+
+    override suspend fun setHasCompletedContactStep(completed: Boolean) = withContext(ioDispatcher) {
+        dataStore.setPreference(PreferencesKeys.HAS_COMPLETED_CONTACT_STEP, completed)
+    }
+
     override suspend fun clearSession() {
         withContext(ioDispatcher) {
             dataStore.edit { preferences ->
@@ -96,6 +103,7 @@ class UserSessionDataStorageImpl @Inject constructor(
                 preferences.remove(PreferencesKeys.KYC_TIER)
                 preferences.remove(PreferencesKeys.CACHED_PROFILE_JSON)
                 preferences.remove(PreferencesKeys.HAS_LINKED_CARD)
+                preferences.remove(PreferencesKeys.HAS_COMPLETED_CONTACT_STEP)
             }
         }
     }
@@ -109,5 +117,6 @@ class UserSessionDataStorageImpl @Inject constructor(
         val KYC_TIER = stringPreferencesKey("kyc_tier")
         val CACHED_PROFILE_JSON = stringPreferencesKey("cached_profile_json")
         val HAS_LINKED_CARD = booleanPreferencesKey("has_linked_card")
+        val HAS_COMPLETED_CONTACT_STEP = booleanPreferencesKey("has_completed_contact_step")
     }
 }

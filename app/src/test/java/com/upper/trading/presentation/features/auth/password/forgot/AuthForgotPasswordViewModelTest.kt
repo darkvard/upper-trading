@@ -14,6 +14,7 @@ import com.upper.trading.domain.usecase.country.GetCountryUseCase
 import com.upper.trading.domain.usecase.country.SearchCountryUseCase
 import com.upper.trading.domain.validator.UserCredentialValidator
 import com.upper.trading.presentation.features.auth.signin.AuthInputMode
+import com.upper.trading.presentation.navigation.OtpFlowType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -107,7 +108,7 @@ class AuthForgotPasswordViewModelTest {
             assertTrue(navEffect is AuthForgotPasswordEffect.NavigateOtp)
             val otpNavKey = (navEffect as AuthForgotPasswordEffect.NavigateOtp).otp
             assertEquals("valid@example.com", otpNavKey.email)
-            assertTrue(otpNavKey.isForgotPassword)
+            assertEquals(OtpFlowType.FORGOT_PASSWORD, otpNavKey.flowType)
         }
     }
 

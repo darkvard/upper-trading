@@ -59,6 +59,10 @@ class ProfileRepositoryImpl @Inject constructor(
         return localDataSource.cachedProfile.map { it?.toDomain() }
     }
 
+    override fun getCachedProfileSync(): UserProfile? {
+        return localDataSource.getCachedProfileSync()?.toDomain()
+    }
+
     private fun UserProfileResponseDto.toDomain(): UserProfile = UserProfile(
         userId = userId,
         email = email,

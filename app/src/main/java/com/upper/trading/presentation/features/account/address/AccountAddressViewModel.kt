@@ -3,8 +3,11 @@ package com.upper.trading.presentation.features.account.address
 import androidx.lifecycle.viewModelScope
 import com.upper.trading.R
 import com.upper.trading.core.utils.UiText
+import com.upper.trading.domain.model.Country
+import com.upper.trading.domain.model.CountrySelectionData
 import com.upper.trading.domain.model.UpdateProfileParams
 import com.upper.trading.domain.model.UserAddress
+import com.upper.trading.domain.model.UserProfile
 import com.upper.trading.domain.usecase.country.GetCountryUseCase
 import com.upper.trading.domain.usecase.country.SearchCountryUseCase
 import com.upper.trading.domain.usecase.profile.GetProfileUseCase
@@ -26,53 +29,76 @@ class AccountAddressViewModel @Inject constructor(
     private val getCountryUseCase: GetCountryUseCase,
     private val searchCountryUseCase: SearchCountryUseCase
 ) : BaseViewModel<AccountAddressState, AccountAddressIntent, AccountAddressEffect>(
-    initialState = AccountAddressState()
+    initialState = AccountAddressState(
+        country = CountrySelectionData(defaultCountry = getCountryUseCase.getDefaultCountrySync())
+    )
 ) {
     private var initialAddressSnapshot: UserAddress? = null
 
     init {
+        val syncDefaultCountry = getCountryUseCase.getDefaultCountrySync()
+        val cachedProfile = getProfileUseCase.getCachedSync()
+        if (cachedProfile != null) {
+            applyProfilePrefill(cachedProfile, defaultCountry = syncDefaultCountry)
+        }
+
         viewModelScope.launch {
-            val profile = getProfileUseCase.observeCached().firstOrNull()
-            val isCompletedProfile = profile?.isPersonalAndAddressCompleted == true
-            if (isCompletedProfile) {
-                setState { copy(isInitialLoading = true) }
-            }
-
             val countryData = getCountryUseCase()
-            val savedAddress = if (isCompletedProfile) profile.address else null
-
-            val matchedCountry = savedAddress?.let { addr ->
-                countryData.pickerData.groupedCountries.values
-                    .asSequence()
-                    .flatten()
-                    .firstOrNull { it.code.equals(addr.countryCode, ignoreCase = true) }
-            } ?: countryData.defaultCountry
-
-            if (savedAddress != null) {
-                initialAddressSnapshot = UserAddress(
-                    addressLine = savedAddress.addressLine.trim(),
-                    city = savedAddress.city.trim(),
-                    postcode = savedAddress.postcode.trim(),
-                    countryCode = matchedCountry.code
-                )
-            }
-
-            updateAddressState {
-                if (savedAddress == null) {
-                    copy(country = countryData)
-                } else {
-                    copy(
-                        country = countryData.copy(defaultCountry = matchedCountry),
-                        city = savedAddress.city,
-                        isCityValid = savedAddress.city.trim().length >= MIN_CITY_LENGTH,
-                        addressLine = savedAddress.addressLine,
-                        isAddressLineValid = savedAddress.addressLine.trim().length >= MIN_ADDRESS_LENGTH,
-                        postcode = savedAddress.postcode,
-                        isPostcodeValid = POSTCODE_REGEX.matches(savedAddress.postcode.trim()),
-                        isInitialLoading = false
+            if (cachedProfile == null) {
+                val profile = getProfileUseCase.observeCached().firstOrNull()
+                if (profile != null && profile.isPersonalAndAddressCompleted && profile.address != null) {
+                    applyProfilePrefill(
+                        profile = profile,
+                        defaultCountry = countryData.defaultCountry,
+                        countryData = countryData
                     )
+                } else {
+                    updateAddressState { copy(country = countryData) }
+                }
+            } else {
+                setState {
+                    copy(country = country.copy(pickerData = countryData.pickerData))
                 }
             }
+        }
+    }
+
+    private fun applyProfilePrefill(
+        profile: UserProfile,
+        defaultCountry: Country,
+        countryData: CountrySelectionData? = null
+    ) {
+        if (!profile.isPersonalAndAddressCompleted) return
+        val savedAddress = profile.address ?: return
+
+        val pickerCountries = countryData?.pickerData?.groupedCountries?.values
+            ?.asSequence()
+            ?.flatten()
+            ?: emptySequence()
+
+        val matchedCountry = pickerCountries
+            .firstOrNull { it.code.equals(savedAddress.countryCode, ignoreCase = true) }
+            ?: getCountryUseCase.getCountryByCode(savedAddress.countryCode)
+            ?: defaultCountry
+
+        initialAddressSnapshot = UserAddress(
+            addressLine = savedAddress.addressLine.trim(),
+            city = savedAddress.city.trim(),
+            postcode = savedAddress.postcode.trim(),
+            countryCode = matchedCountry.code
+        )
+
+        updateAddressState {
+            val updatedCountry = (countryData ?: country).copy(defaultCountry = matchedCountry)
+            copy(
+                country = updatedCountry,
+                city = savedAddress.city,
+                isCityValid = savedAddress.city.trim().length >= MIN_CITY_LENGTH,
+                addressLine = savedAddress.addressLine,
+                isAddressLineValid = savedAddress.addressLine.trim().length >= MIN_ADDRESS_LENGTH,
+                postcode = savedAddress.postcode,
+                isPostcodeValid = POSTCODE_REGEX.matches(savedAddress.postcode.trim())
+            )
         }
     }
 

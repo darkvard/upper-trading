@@ -1,6 +1,7 @@
 package com.upper.trading.domain.usecase.country
 
 import com.upper.trading.di.qualifier.DefaultDispatcher
+import com.upper.trading.domain.model.Country
 import com.upper.trading.domain.model.CountryPickerData
 import com.upper.trading.domain.model.CountrySelectionData
 import com.upper.trading.domain.repository.CountryRepository
@@ -14,6 +15,12 @@ class GetCountryUseCase @Inject constructor(
     @param:DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
     private val repository: CountryRepository
 ) {
+    fun getDefaultCountrySync(): Country = repository.getDefaultCountrySync()
+
+    fun getCountriesSync(): List<Country> = repository.getCountriesSync()
+
+    fun getCountryByCode(code: String): Country? = repository.getCountryByCode(code)
+
     suspend operator fun invoke(): CountrySelectionData = withContext(defaultDispatcher) {
         val defaultCountry = repository.getDefaultCountry()
         val groupedMap = repository.getGroupedCountries().toImmutableMap()

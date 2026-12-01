@@ -12,6 +12,7 @@ import com.upper.trading.presentation.components.snackbar.rememberAppSnackbarHos
 @Stable
 class AppState(
     val snackbar: AppSnackbarHostState,
+    val topSnackbar: AppSnackbarHostState,
     val dialog: AppDialogHostState
 )
 
@@ -22,10 +23,12 @@ val LocalAppState = staticCompositionLocalOf<AppState> {
 @Composable
 fun rememberAppState(
     snackbar: AppSnackbarHostState = rememberAppSnackbarHostState(),
+    topSnackbar: AppSnackbarHostState = rememberAppSnackbarHostState(),
     dialog: AppDialogHostState = rememberAppDialogHostState()
-): AppState = remember(snackbar, dialog) {
+): AppState = remember(snackbar, topSnackbar, dialog) {
     AppState(
         snackbar = snackbar,
+        topSnackbar = topSnackbar,
         dialog = dialog
     )
 }
