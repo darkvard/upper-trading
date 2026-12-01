@@ -54,10 +54,9 @@ enum class VerifyPhoneFlowStep(val step: Float, val total: Float = 2f) {
     fun toProgressBarState() = ProgressBarState(current = step, total = total)
 }
 
-enum class StandaloneKycFlowStep(val step: Float, val total: Float = 3f) {
-    SELFIE(1f),
-    DOCUMENT(2f),
-    PROCESSING(3f);
+enum class StandaloneKycFlowStep(val step: Float, val total: Float = 2f) {
+    FACE_DETECTOR(1f),
+    DOCUMENT(2f);
 
     fun toProgressBarState() = ProgressBarState(current = step, total = total)
 }

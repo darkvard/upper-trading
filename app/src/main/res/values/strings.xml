@@ -193,5 +193,11 @@
     <string name="setup_hub_status_locked">Locked</string>
     <string name="setup_hub_locked_message">Please complete step %1$d first</string>
     <string name="account_setup_complete_title">Your account is all set up and ready to go!</string>
+    <string name="take_selfie_to_verify_your_identity">Take selfie to verify your identity</string>
+    <string name="take_selfie_to_verify_your_identity_desc">Quick and easy identification verification using\nyour phone’s camera. Confirm your identity with a\nself-captured photo.</string>
+    <string name="take_a_selfie">Take a selfie</string>
+    <string name="scan">Scan</string>
+    <string name="scan_id_document_to_verify_your_identity">Scan ID document\n to verify your identity</string>
+    <string name="scan_id_document_to_verify_your_identity_desc">Confirm your identity with just a few taps on your phone</string>
 
 </resources>

@@ -5,26 +5,30 @@ import com.upper.trading.presentation.features.auth.signin.AuthInputMode
 import kotlinx.serialization.Serializable
 
 @Serializable
-sealed interface AppNavKey: NavKey
+sealed interface AppNavKey : NavKey
 
 @Serializable
-data object SplashNavKey: AppNavKey
+data object SplashNavKey : AppNavKey
 
 @Serializable
-sealed interface OnboardingNavKey: AppNavKey {
-    @Serializable data object Intro: OnboardingNavKey
-    @Serializable data object Theme: OnboardingNavKey
-    @Serializable data object Registration: OnboardingNavKey
+sealed interface OnboardingNavKey : AppNavKey {
+    @Serializable
+    data object Intro : OnboardingNavKey
+    @Serializable
+    data object Theme : OnboardingNavKey
+    @Serializable
+    data object Registration : OnboardingNavKey
 }
 
 @Serializable
-sealed interface AuthNavKey: AppNavKey {
+sealed interface AuthNavKey : AppNavKey {
 
-    @Serializable data class SignIn(
+    @Serializable
+    data class SignIn(
         val isSignUp: Boolean = false,
         val showProgressBar: Boolean = true,
         val isSkipTransitionAnimation: Boolean = true,
-    ): AuthNavKey
+    ) : AuthNavKey
 
     @Serializable
     data class Otp(
@@ -35,57 +39,76 @@ sealed interface AuthNavKey: AppNavKey {
         val fromOnboarding: Boolean = true,
         val isForgotPassword: Boolean = false,
         val autoSendOtp: Boolean = false,
-        val isSkipTransitionAnimation: Boolean = true,
-        ): AuthNavKey
+        val isSkipTransitionAnimation: Boolean = true
+    ) : AuthNavKey
 
-    @Serializable data class ForgotPassword(
+    @Serializable
+    data class ForgotPassword(
         val isFromSignIn: Boolean = true,
         val showProgressBar: Boolean = true,
-        val isSkipTransitionAnimation: Boolean = true,
-        ): AuthNavKey
+        val isSkipTransitionAnimation: Boolean = true
+    ) : AuthNavKey
 
-    @Serializable data class CreatePassword(
+    @Serializable
+    data class CreatePassword(
         val actionToken: String = "",
         val showProgressBar: Boolean = true,
-        val isSkipTransitionAnimation: Boolean = true,
-        ): AuthNavKey
+        val isSkipTransitionAnimation: Boolean = true
+    ) : AuthNavKey
 }
 
 @Serializable
 sealed interface ProfileNavKey : AppNavKey {
-    @Serializable data object SetupHub : ProfileNavKey
-    @Serializable data class AccountSetup(val isStandalone: Boolean = false) : ProfileNavKey
-    @Serializable data class AccountAddress(val isStandalone: Boolean = false) : ProfileNavKey
-    @Serializable data object Welcome : ProfileNavKey
+    @Serializable
+    data object SetupHub : ProfileNavKey
+    @Serializable
+    data class AccountSetup(val isStandalone: Boolean = false) : ProfileNavKey
+    @Serializable
+    data class AccountAddress(val isStandalone: Boolean = false) : ProfileNavKey
+    @Serializable
+    data object Welcome : ProfileNavKey
 }
 
 @Serializable
 sealed interface KycNavKey : AppNavKey {
-    @Serializable data class Selfie(val isStandalone: Boolean = false) : KycNavKey
-    @Serializable data class DocumentScan(val isStandalone: Boolean = false) : KycNavKey
-    @Serializable data class Processing(val isStandalone: Boolean = false) : KycNavKey
+    @Serializable
+    data class FaceDetector(val isStandalone: Boolean = false) : KycNavKey
+    @Serializable
+    data class DocumentScan(val isStandalone: Boolean = false) : KycNavKey
+    @Serializable
+    data class Processing(val isStandalone: Boolean = false) : KycNavKey
 }
 
 @Serializable
 sealed interface SecurityNavKey : AppNavKey {
-    @Serializable data class CreatePasscode(val isStandalone: Boolean = false) : SecurityNavKey
-    @Serializable data class AddEmail(val isStandalone: Boolean = true) : SecurityNavKey
-    @Serializable data class VerifyEmailOtp(val email: String) : SecurityNavKey
-    @Serializable data class AddPhone(val isStandalone: Boolean = true) : SecurityNavKey
-    @Serializable data class VerifyPhoneOtp(val phone: String) : SecurityNavKey
+    @Serializable
+    data class CreatePasscode(val isStandalone: Boolean = false) : SecurityNavKey
+    @Serializable
+    data class AddEmail(val isStandalone: Boolean = true) : SecurityNavKey
+    @Serializable
+    data class VerifyEmailOtp(val email: String) : SecurityNavKey
+    @Serializable
+    data class AddPhone(val isStandalone: Boolean = true) : SecurityNavKey
+    @Serializable
+    data class VerifyPhoneOtp(val phone: String) : SecurityNavKey
 }
 
 @Serializable
 sealed interface CardNavKey : AppNavKey {
-    @Serializable data class AddCard(val isStandalone: Boolean = false) : CardNavKey
-    @Serializable data class Verify(val isStandalone: Boolean = false) : CardNavKey
+    @Serializable
+    data class AddCard(val isStandalone: Boolean = false) : CardNavKey
+    @Serializable
+    data class Verify(val isStandalone: Boolean = false) : CardNavKey
 }
 
 @Serializable
 sealed interface MainNavKey : AppNavKey {
-    @Serializable data object Analytics : MainNavKey
-    @Serializable data object Wallet : MainNavKey
-    @Serializable data object Trade : MainNavKey
+    @Serializable
+    data object Analytics : MainNavKey
+    @Serializable
+    data object Wallet : MainNavKey
+    @Serializable
+    data object Trade : MainNavKey
 
     @Serializable
     data class TradeDetail(val symbol: String, val initialPrice: Double) : MainNavKey

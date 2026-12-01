@@ -19,7 +19,7 @@ fun EntryProviderScope<AppNavKey>.securityGraph(navigator: Navigator<AppNavKey>)
                 if (entry.isStandalone) {
                     navigator.closeStepToHubOrHome(isStandalone = true)
                 } else {
-                    navigator.push(KycNavKey.Selfie(isStandalone = false))
+                    navigator.push(KycNavKey.FaceDetector(isStandalone = false))
                 }
             }
         )
