@@ -56,6 +56,26 @@ fun Activity.shouldShowNotificationPermissionRationale(): Boolean {
 }
 
 /**
+ * Checks whether the application has been granted the CAMERA permission.
+ */
+fun Context.hasCameraPermission(): Boolean {
+    return ContextCompat.checkSelfPermission(
+        this,
+        Manifest.permission.CAMERA
+    ) == PackageManager.PERMISSION_GRANTED
+}
+
+/**
+ * Checks whether the UI should show an educational rationale before requesting camera permission.
+ */
+fun Activity.shouldShowCameraPermissionRationale(): Boolean {
+    return ActivityCompat.shouldShowRequestPermissionRationale(
+        this,
+        Manifest.permission.CAMERA
+    )
+}
+
+/**
  * Navigates the user directly to the application's detailed system settings screen
  * so they can manually toggle permissions (such as Notifications) when permanently denied.
  */

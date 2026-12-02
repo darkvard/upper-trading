@@ -1,5 +1,6 @@
 package com.upper.trading.core.network.engine
 
+import com.upper.trading.core.network.mock.MockKycConstants
 import com.upper.trading.core.network.mock.MockKycData
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
@@ -22,8 +23,13 @@ class KycSimulationDispatcher @Inject constructor(
     private var selfieStatus: String = "NOT_UPLOADED"
 
     fun dispatch(request: Request): SimulationResult? {
+        val fullUrl = request.url.toString()
         val path = request.url.encodedPath
         val method = request.method
+
+        if (fullUrl.startsWith(MockKycConstants.MOCK_S3_UPLOAD_BASE_URL) && method == "PUT") {
+            return SimulationResult(200, "{}")
+        }
 
         if (!path.contains("/users/me/kyc")) {
             return null

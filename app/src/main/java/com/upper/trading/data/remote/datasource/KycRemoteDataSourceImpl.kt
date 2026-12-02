@@ -7,6 +7,7 @@ import com.upper.trading.data.remote.dto.kyc.KycPresignedUrlResponseDto
 import com.upper.trading.data.remote.dto.kyc.KycSubmissionRequestDto
 import com.upper.trading.data.remote.dto.kyc.KycVerificationStatusResponseDto
 import kotlinx.serialization.json.Json
+import okhttp3.RequestBody
 import retrofit2.HttpException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -23,6 +24,11 @@ class KycRemoteDataSourceImpl @Inject constructor(
 
     override suspend fun createKycPresignedUrl(request: KycPresignedUrlRequestDto): KycPresignedUrlResponseDto = safeApiCall(json) {
         kycApi.createKycPresignedUrl(request)
+    }
+
+    override suspend fun uploadToPresignedUrl(uploadUrl: String, body: RequestBody): Unit = safeApiCall(json) {
+        val res = kycApi.uploadToPresignedUrl(uploadUrl, body)
+        if (!res.isSuccessful) throw HttpException(res)
     }
 
     override suspend fun submitKycDocuments(request: KycSubmissionRequestDto): Unit = safeApiCall(json) {

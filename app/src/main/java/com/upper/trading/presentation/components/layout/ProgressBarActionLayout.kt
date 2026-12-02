@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,6 +25,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -64,12 +66,14 @@ fun ProgressBarActionLayout(
     onCloseClick: (() -> Unit)? = null,
     progressBarState: ProgressBarState? = null,
     style: ProgressBarStyle = ProgressBarActionDefaults.style,
+    containerColor: Color = MaterialTheme.colorScheme.background,
+    actionIconTint: Color = LocalContentColor.current,
     bodyContent: @Composable ColumnScope.() -> Unit
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(containerColor)
             .then(modifier)
             .statusBarsPadding()
     ) {
@@ -85,6 +89,7 @@ fun ProgressBarActionLayout(
                 Icon(
                     painter = painterResource(R.drawable.ic_arrow_long_left),
                     contentDescription = "Back",
+                    tint = actionIconTint,
                     modifier = Modifier
                         .size(style.touchSize)
                         .padding(style.iconPadding)
@@ -99,6 +104,7 @@ fun ProgressBarActionLayout(
                 Icon(
                     painter = painterResource(R.drawable.ic_close),
                     contentDescription = "Close",
+                    tint = actionIconTint,
                     modifier = Modifier
                         .size(style.touchSize)
                         .padding(style.iconPadding)

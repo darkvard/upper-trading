@@ -1,5 +1,6 @@
 package com.upper.trading.domain.repository
 
+import com.upper.trading.domain.model.CachedKycSelfie
 import com.upper.trading.domain.model.KycIdDocumentType
 import com.upper.trading.domain.model.KycPresignedDocumentType
 import com.upper.trading.domain.model.KycPresignedUrl
@@ -15,6 +16,14 @@ interface KycRepository {
         contentType: String = "image/jpeg"
     ): Result<KycPresignedUrl>
 
+    suspend fun uploadToPresignedUrl(
+        uploadUrl: String,
+        documentType: KycPresignedDocumentType,
+        fileKey: String,
+        imageBytes: ByteArray,
+        contentType: String = "image/jpeg"
+    ): Result<Unit>
+
     suspend fun submitDocuments(
         idDocumentType: KycIdDocumentType,
         idFrontKey: String,
@@ -23,4 +32,8 @@ interface KycRepository {
     ): Result<Unit>
 
     fun observeKycTier(): Flow<KycTier>
+
+    fun observeSavedSelfiePath(): Flow<String>
+
+    suspend fun getCachedSelfie(): CachedKycSelfie?
 }

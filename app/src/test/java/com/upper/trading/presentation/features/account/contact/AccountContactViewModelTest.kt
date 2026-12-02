@@ -148,6 +148,10 @@ class AccountContactViewModelTest {
         override suspend fun setHasPasscode(hasPasscode: Boolean) {}
         override val kycTier: Flow<String> = MutableStateFlow("TIER_0_UNVERIFIED")
         override suspend fun setKycTier(kycTier: String) {}
+        override val kycSelfieLocalPath: Flow<String> = MutableStateFlow("")
+        override suspend fun setKycSelfieLocalPath(path: String) {}
+        override val kycSelfieFileKey: Flow<String> = MutableStateFlow("")
+        override suspend fun setKycSelfieFileKey(fileKey: String) {}
         override val cachedProfileJson: Flow<String> = MutableStateFlow("")
         override suspend fun setCachedProfileJson(profileJson: String) {}
         override val hasLinkedCard: Flow<Boolean> = MutableStateFlow(false)

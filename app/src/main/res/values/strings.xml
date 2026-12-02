@@ -252,4 +252,42 @@
     <!-- Account Contact (Step 1) -->
     <string name="account_contact_desc">Add a contact method to receive security alerts and 3DS verification codes.</string>
 
+    <!-- KYC Face Detector & Selfie Camera -->
+    <string name="kyc_camera_permission_title">Camera access required</string>
+    <string name="kyc_camera_permission_desc">We need access to your camera to verify your face during identity verification.</string>
+    <string name="kyc_camera_permission_denied_desc">Camera permission is permanently denied. Please enable it in Settings to continue.</string>
+    <string name="kyc_camera_permission_error">Camera permission is required to take a selfie</string>
+    <string name="kyc_camera_unavailable_error">Camera is unavailable on this device. Please check your camera settings.</string>
+    <string name="kyc_camera_fallback_back">Front camera unavailable. Using back camera instead.</string>
+    <string name="kyc_camera_starting">Starting camera…</string>
+    <string name="kyc_allow_camera">Allow Camera</string>
+
+    <string name="kyc_selfie_camera_title">Face Verification</string>
+    <string name="kyc_liveness_check_label">LIVENESS CHECK</string>
+    <string name="kyc_photo_preview_label">PHOTO PREVIEW</string>
+    <string name="kyc_selfie_lighting_hint">Keep your face inside the circle with good lighting</string>
+    <string name="kyc_selfie_check_face_visible">Face visible</string>
+    <string name="kyc_selfie_check_good_lighting">Good lighting</string>
+    <string name="kyc_selfie_encrypted_note">Your selfie is encrypted and used only to verify your identity.</string>
+    <string name="kyc_selfie_step_no_face">No face detected</string>
+    <string name="kyc_selfie_step_multiple_faces">Only one face should be in frame</string>
+    <string name="kyc_selfie_step_move_closer">Move closer to the camera</string>
+    <string name="kyc_selfie_step_move_farther">Move slightly farther away</string>
+    <string name="kyc_selfie_step_center">Position your face inside the circle</string>
+    <string name="kyc_selfie_step_look_straight">Look straight at the camera</string>
+    <string name="kyc_selfie_step_turn_left">Slowly turn your head left</string>
+    <string name="kyc_selfie_step_turn_right">Slowly turn your head right</string>
+    <string name="kyc_selfie_step_look_up">Slowly tilt your head up</string>
+    <string name="kyc_selfie_step_look_down">Slowly tilt your head down</string>
+    <string name="kyc_selfie_step_hold_still">Look straight and hold still…</string>
+    <string name="kyc_selfie_step_capturing">Capturing photo…</string>
+
+    <string name="kyc_selfie_preview_title">Check your selfie</string>
+    <string name="kyc_selfie_preview_desc">Make sure your face is clear, well-lit, and fully visible.</string>
+    <string name="kyc_selfie_retake">Retake</string>
+    <string name="kyc_selfie_use_photo">Use this photo</string>
+    <string name="kyc_selfie_capture_failed">Could not capture selfie. Please try again.</string>
+    <string name="kyc_selfie_capture_face_invalid">No clear face detected in photo. Keep your face inside the circle.</string>
+    <string name="kyc_selfie_upload_failed">Failed to save selfie. Please try again.</string>
+
 </resources>

@@ -29,6 +29,14 @@ interface UserSessionDataStorage {
 
     suspend fun setKycTier(kycTier: String)
 
+    val kycSelfieLocalPath: Flow<String>
+
+    suspend fun setKycSelfieLocalPath(path: String)
+
+    val kycSelfieFileKey: Flow<String>
+
+    suspend fun setKycSelfieFileKey(fileKey: String)
+
     val cachedProfileJson: Flow<String>
 
     suspend fun setCachedProfileJson(profileJson: String)

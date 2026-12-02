@@ -22,13 +22,15 @@ class AccountSetupHubViewModel @Inject constructor(
 ) : BaseViewModel<AccountSetupHubState, AccountSetupHubIntent, AccountSetupHubEffect>(
     initialState = AccountSetupHubState()
 ) {
+    private var hasSavedSelfie: Boolean = false
+
     init {
         observeSetupProgress()
     }
 
     private fun observeSetupProgress() {
         viewModelScope.launch {
-            combine(
+            val baseProgressFlow = combine(
                 profileRepository.observeCachedProfile(),
                 securityRepository.observeHasPasscode(),
                 kycRepository.observeKycTier(),
@@ -44,6 +46,11 @@ class AccountSetupHubViewModel @Inject constructor(
                     isKycDone = isKycDone,
                     isCardDone = hasLinkedCard
                 )
+            }
+
+            combine(baseProgressFlow, kycRepository.observeSavedSelfiePath()) { items, selfiePath ->
+                hasSavedSelfie = selfiePath.isNotBlank()
+                items
             }.collect { items ->
                 setState {
                     copy(
@@ -64,7 +71,8 @@ class AccountSetupHubViewModel @Inject constructor(
                         sendEffect(
                             AccountSetupHubEffect.NavigateToStep(
                                 type = intent.type,
-                                isCompleted = clicked.status == SetupStepStatus.COMPLETED
+                                isCompleted = clicked.status == SetupStepStatus.COMPLETED,
+                                hasSavedSelfie = hasSavedSelfie
                             )
                         )
                     }

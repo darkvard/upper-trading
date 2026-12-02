@@ -73,6 +73,20 @@ class UserSessionDataStorageImpl @Inject constructor(
         dataStore.setPreference(PreferencesKeys.KYC_TIER, kycTier)
     }
 
+    override val kycSelfieLocalPath: Flow<String>
+        get() = dataStore.getPreference(PreferencesKeys.KYC_SELFIE_LOCAL_PATH, "").flowOn(ioDispatcher)
+
+    override suspend fun setKycSelfieLocalPath(path: String) = withContext(ioDispatcher) {
+        dataStore.setPreference(PreferencesKeys.KYC_SELFIE_LOCAL_PATH, path)
+    }
+
+    override val kycSelfieFileKey: Flow<String>
+        get() = dataStore.getPreference(PreferencesKeys.KYC_SELFIE_FILE_KEY, "").flowOn(ioDispatcher)
+
+    override suspend fun setKycSelfieFileKey(fileKey: String) = withContext(ioDispatcher) {
+        dataStore.setPreference(PreferencesKeys.KYC_SELFIE_FILE_KEY, fileKey)
+    }
+
     override val cachedProfileJson: Flow<String>
         get() = dataStore.getPreference(PreferencesKeys.CACHED_PROFILE_JSON, "").flowOn(ioDispatcher)
 
@@ -101,6 +115,8 @@ class UserSessionDataStorageImpl @Inject constructor(
                 preferences.remove(REFRESH_TOKEN)
                 preferences.remove(PreferencesKeys.HAS_PASSCODE)
                 preferences.remove(PreferencesKeys.KYC_TIER)
+                preferences.remove(PreferencesKeys.KYC_SELFIE_LOCAL_PATH)
+                preferences.remove(PreferencesKeys.KYC_SELFIE_FILE_KEY)
                 preferences.remove(PreferencesKeys.CACHED_PROFILE_JSON)
                 preferences.remove(PreferencesKeys.HAS_LINKED_CARD)
                 preferences.remove(PreferencesKeys.HAS_COMPLETED_CONTACT_STEP)
@@ -115,6 +131,8 @@ class UserSessionDataStorageImpl @Inject constructor(
         val BIOMETRIC_ENABLED = booleanPreferencesKey("is_biometric_enabled")
         val HAS_PASSCODE = booleanPreferencesKey("has_passcode")
         val KYC_TIER = stringPreferencesKey("kyc_tier")
+        val KYC_SELFIE_LOCAL_PATH = stringPreferencesKey("kyc_selfie_local_path")
+        val KYC_SELFIE_FILE_KEY = stringPreferencesKey("kyc_selfie_file_key")
         val CACHED_PROFILE_JSON = stringPreferencesKey("cached_profile_json")
         val HAS_LINKED_CARD = booleanPreferencesKey("has_linked_card")
         val HAS_COMPLETED_CONTACT_STEP = booleanPreferencesKey("has_completed_contact_step")

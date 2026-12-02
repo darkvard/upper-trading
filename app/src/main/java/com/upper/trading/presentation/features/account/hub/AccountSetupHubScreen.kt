@@ -43,7 +43,7 @@ fun AccountSetupHubRoute(
     onCloseClick: () -> Unit,
     onNavigateToProfile: () -> Unit,
     onNavigateToPasscode: () -> Unit,
-    onNavigateToKyc: () -> Unit,
+    onNavigateToKyc: (hasSavedSelfie: Boolean) -> Unit,
     onNavigateToCard: (hasLinkedCard: Boolean) -> Unit,
     onContinueToWelcome: () -> Unit,
     modifier: Modifier = Modifier,
@@ -57,7 +57,7 @@ fun AccountSetupHubRoute(
             is AccountSetupHubEffect.NavigateToStep -> when (effect.type) {
                 SetupStepType.PERSONAL_AND_ADDRESS -> onNavigateToProfile()
                 SetupStepType.PASSCODE -> onNavigateToPasscode()
-                SetupStepType.KYC_VERIFICATION -> onNavigateToKyc()
+                SetupStepType.KYC_VERIFICATION -> onNavigateToKyc(effect.hasSavedSelfie)
                 SetupStepType.PAYMENT_CARD -> onNavigateToCard(effect.isCompleted)
             }
 

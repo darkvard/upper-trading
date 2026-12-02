@@ -1,9 +1,11 @@
 package com.upper.trading.data.repository
 
+import com.upper.trading.core.network.config.NetworkConfig
 import com.upper.trading.data.local.datasource.KycLocalDataSource
 import com.upper.trading.data.remote.datasource.KycRemoteDataSource
 import com.upper.trading.data.remote.dto.kyc.KycPresignedUrlRequestDto
 import com.upper.trading.data.remote.dto.kyc.KycSubmissionRequestDto
+import com.upper.trading.domain.model.CachedKycSelfie
 import com.upper.trading.domain.model.KycDocumentStepStatus
 import com.upper.trading.domain.model.KycIdDocumentType
 import com.upper.trading.domain.model.KycOverallStatus
@@ -15,6 +17,8 @@ import com.upper.trading.domain.model.KycTier
 import com.upper.trading.domain.repository.KycRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -59,6 +63,28 @@ class KycRepositoryImpl @Inject constructor(
         )
     }
 
+    override suspend fun uploadToPresignedUrl(
+        uploadUrl: String,
+        documentType: KycPresignedDocumentType,
+        fileKey: String,
+        imageBytes: ByteArray,
+        contentType: String
+    ): Result<Unit> = runCatching {
+        if (!NetworkConfig.useLocalKycImageStorage) {
+            remoteDataSource.uploadToPresignedUrl(
+                uploadUrl = uploadUrl,
+                body = imageBytes.toRequestBody(contentType.toMediaType())
+            )
+        }
+        if (NetworkConfig.useLocalKycImageStorage || documentType == KycPresignedDocumentType.SELFIE) {
+            localDataSource.saveKycImage(
+                documentType = documentType,
+                fileKey = fileKey,
+                bytes = imageBytes
+            )
+        }
+    }
+
     override suspend fun submitDocuments(
         idDocumentType: KycIdDocumentType,
         idFrontKey: String,
@@ -78,5 +104,13 @@ class KycRepositoryImpl @Inject constructor(
 
     override fun observeKycTier(): Flow<KycTier> {
         return localDataSource.kycTier.map { KycTier.fromRaw(it) }
+    }
+
+    override fun observeSavedSelfiePath(): Flow<String> {
+        return localDataSource.savedSelfiePath
+    }
+
+    override suspend fun getCachedSelfie(): CachedKycSelfie? {
+        return localDataSource.getCachedSelfie()
     }
 }

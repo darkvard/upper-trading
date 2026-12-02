@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,8 +28,8 @@ import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.presentation.components.button.IconLabelButton
 import com.upper.trading.presentation.components.layout.ProgressBarActionLayout
 import com.upper.trading.presentation.components.state.LocalAppState
+import com.upper.trading.presentation.features.kyc.selfie.components.rememberSelfieCameraPermissionHandler
 import com.upper.trading.presentation.navigation.StandaloneKycFlowStep
-
 
 @Composable
 fun KycFaceDetectorRoute(
@@ -40,20 +39,31 @@ fun KycFaceDetectorRoute(
     viewModel: KycFaceDetectorViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val snackbar = LocalAppState.current.snackbar
+    val appState = LocalAppState.current
+    val requestCameraPermission = rememberSelfieCameraPermissionHandler(
+        appDialog = appState.dialog,
+        snackbar = appState.snackbar,
+        onPermissionGranted = {
+            viewModel.onIntent(KycFaceDetectorIntent.CameraPermissionGranted)
+        }
+    )
 
     ObserveAsEvents(viewModel.effect) { effect ->
         when (effect) {
             is KycFaceDetectorEffect.ShowToast -> {
                 if (effect.isSuccess) {
-                    snackbar.showSuccess(effect.message)
+                    appState.snackbar.showSuccess(effect.message)
                 } else {
-                    snackbar.showError(effect.message)
+                    appState.snackbar.showError(effect.message)
                 }
             }
 
-            else -> {
+            KycFaceDetectorEffect.RequestCameraPermission -> {
+                requestCameraPermission()
+            }
 
+            KycFaceDetectorEffect.NavigateToSelfieCamera -> {
+                onNextClick()
             }
         }
     }
@@ -62,7 +72,7 @@ fun KycFaceDetectorRoute(
         state = state,
         onBackClick = onBackClick,
         onCloseClick = onCloseClick,
-        onNextClick = onNextClick
+        onTakeSelfieClick = { viewModel.onIntent(KycFaceDetectorIntent.TakeSelfieClick) }
     )
 }
 
@@ -71,7 +81,7 @@ fun KycFaceDetectorScreen(
     state: KycFaceDetectorState,
     onBackClick: () -> Unit,
     onCloseClick: () -> Unit,
-    onNextClick: () -> Unit,
+    onTakeSelfieClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     ProgressBarActionLayout(
@@ -81,13 +91,17 @@ fun KycFaceDetectorScreen(
         modifier = modifier.navigationBarsPadding()
     ) {
         Column(
-            modifier = modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Image(
                 painter = painterResource(R.drawable.img_account_verification_take_avatar),
                 contentDescription = null,
-                modifier = Modifier.fillMaxWidth().aspectRatio(1f)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
                     .padding(16.dp)
             )
             Spacer(modifier = Modifier.height(10.dp))
@@ -103,7 +117,7 @@ fun KycFaceDetectorScreen(
             Text(
                 text = stringResource(R.string.take_selfie_to_verify_your_identity_desc),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onBackground,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.weight(1f))
@@ -111,14 +125,10 @@ fun KycFaceDetectorScreen(
             IconLabelButton(
                 painter = painterResource(R.drawable.ic_camera),
                 title = stringResource(R.string.take_a_selfie),
-                onClick = onNextClick
+                onClick = onTakeSelfieClick
             )
             Spacer(modifier = Modifier.height(48.dp))
         }
-    }
-
-    if (state.isOpenCamera) {
-
     }
 }
 
@@ -130,7 +140,7 @@ fun PreviewKycSelfieScreen() {
             state = KycFaceDetectorState(),
             onBackClick = {},
             onCloseClick = {},
-            onNextClick = {}
+            onTakeSelfieClick = {}
         )
     }
 }

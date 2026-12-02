@@ -60,3 +60,24 @@ data class KycPresignedUrl(
     val fileKey: String,
     val expiresInSeconds: Int
 )
+
+data class CachedKycSelfie(
+    val fileKey: String,
+    val localPath: String,
+    val bytes: ByteArray
+) {
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is CachedKycSelfie) return false
+        return fileKey == other.fileKey &&
+            localPath == other.localPath &&
+            bytes.contentEquals(other.bytes)
+    }
+
+    override fun hashCode(): Int {
+        var result = fileKey.hashCode()
+        result = 31 * result + localPath.hashCode()
+        result = 31 * result + bytes.contentHashCode()
+        return result
+    }
+}

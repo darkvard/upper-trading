@@ -2,6 +2,7 @@ package com.upper.trading.presentation.features.account.hub
 
 import app.cash.turbine.test
 import com.upper.trading.domain.model.ActiveDevice
+import com.upper.trading.domain.model.CachedKycSelfie
 import com.upper.trading.domain.model.KycIdDocumentType
 import com.upper.trading.domain.model.KycPresignedDocumentType
 import com.upper.trading.domain.model.KycPresignedUrl
@@ -159,8 +160,11 @@ class AccountSetupHubViewModelTest {
     private class FakeKycRepository(private val flow: Flow<KycTier>) : KycRepository {
         override suspend fun getKycStatus(): Result<KycStatus> = error("unused")
         override suspend fun createPresignedUrl(documentType: KycPresignedDocumentType, contentType: String): Result<KycPresignedUrl> = error("unused")
+        override suspend fun uploadToPresignedUrl(uploadUrl: String, documentType: KycPresignedDocumentType, fileKey: String, imageBytes: ByteArray, contentType: String): Result<Unit> = Result.success(Unit)
         override suspend fun submitDocuments(idDocumentType: KycIdDocumentType, idFrontKey: String, idBackKey: String?, selfieKey: String): Result<Unit> = Result.success(Unit)
         override fun observeKycTier(): Flow<KycTier> = flow
+        override fun observeSavedSelfiePath(): Flow<String> = MutableStateFlow("")
+        override suspend fun getCachedSelfie(): CachedKycSelfie? = null
     }
 
     private class FakeUserSessionDataStorage(
@@ -180,6 +184,10 @@ class AccountSetupHubViewModelTest {
         override suspend fun setHasPasscode(hasPasscode: Boolean) {}
         override val kycTier: Flow<String> = MutableStateFlow("TIER_0_UNVERIFIED")
         override suspend fun setKycTier(kycTier: String) {}
+        override val kycSelfieLocalPath: Flow<String> = MutableStateFlow("")
+        override suspend fun setKycSelfieLocalPath(path: String) {}
+        override val kycSelfieFileKey: Flow<String> = MutableStateFlow("")
+        override suspend fun setKycSelfieFileKey(fileKey: String) {}
         override val cachedProfileJson: Flow<String> = MutableStateFlow("")
         override suspend fun setCachedProfileJson(profileJson: String) {}
         override suspend fun setHasLinkedCard(hasCard: Boolean) {}

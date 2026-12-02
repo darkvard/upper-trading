@@ -28,8 +28,12 @@ fun EntryProviderScope<AppNavKey>.profileGraph(navigator: Navigator<AppNavKey>) 
             onNavigateToPasscode = {
                 navigator.push(SecurityNavKey.CreatePasscode(isStandalone = true))
             },
-            onNavigateToKyc = {
-                navigator.push(KycNavKey.FaceDetector(isStandalone = true))
+            onNavigateToKyc = { hasSavedSelfie ->
+                if (hasSavedSelfie) {
+                    navigator.push(KycNavKey.SelfieCamera(isStandalone = true))
+                } else {
+                    navigator.push(KycNavKey.FaceDetector(isStandalone = true))
+                }
             },
             onNavigateToCard = { hasLinkedCard ->
                 if (hasLinkedCard) {

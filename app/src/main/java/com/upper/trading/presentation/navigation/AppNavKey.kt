@@ -86,7 +86,12 @@ sealed interface KycNavKey : AppNavKey {
     @Serializable
     data class FaceDetector(val isStandalone: Boolean = false) : KycNavKey
     @Serializable
-    data class DocumentScan(val isStandalone: Boolean = false) : KycNavKey
+    data class SelfieCamera(val isStandalone: Boolean = false) : KycNavKey
+    @Serializable
+    data class DocumentScan(
+        val isStandalone: Boolean = false,
+        val selfieKey: String = ""
+    ) : KycNavKey
     @Serializable
     data class Processing(val isStandalone: Boolean = false) : KycNavKey
 }

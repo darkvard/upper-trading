@@ -68,4 +68,15 @@ class KycSimulationDispatcherTest {
         val dto = json.decodeFromString<KycVerificationStatusResponseDto>(statusResult!!.jsonBody)
         assertEquals("PROCESSING", dto.overallStatus)
     }
+
+    @Test
+    fun `dispatch PUT mock S3 presigned upload URL returns 200`() {
+        val uploadRequest = Request.Builder()
+            .url("https://s3.mock.uppertrading.dev/kyc-uploads/kyc/mock-user/selfie-1.jpg?signature=mock_sig")
+            .put(byteArrayOf(1, 2, 3).toRequestBody("image/jpeg".toMediaType()))
+            .build()
+
+        val result = dispatcher.dispatch(uploadRequest)
+        assertEquals(200, result!!.statusCode)
+    }
 }

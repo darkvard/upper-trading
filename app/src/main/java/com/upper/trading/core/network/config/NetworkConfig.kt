@@ -16,6 +16,12 @@ object NetworkConfig {
     var isMockEnabled: Boolean = true
 
     /**
+     * Keeps the presigned URL request flow intact, while branching binary image uploads
+     * to save KYC photos locally in app storage (reusable as user avatar) until BE storage is ready.
+     */
+    var useLocalKycImageStorage: Boolean = true
+
+    /**
      * Network simulation delay in milliseconds.
      * Useful to test loading indicators, shimmer, and animations.
      * Can be set to 0 in unit tests.
