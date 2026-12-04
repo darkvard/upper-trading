@@ -152,6 +152,18 @@ class AccountContactViewModelTest {
         override suspend fun setKycSelfieLocalPath(path: String) {}
         override val kycSelfieFileKey: Flow<String> = MutableStateFlow("")
         override suspend fun setKycSelfieFileKey(fileKey: String) {}
+        override val kycDocumentType: Flow<String> = MutableStateFlow("")
+        override suspend fun setKycDocumentType(documentType: String) {}
+        override val kycIdFrontLocalPath: Flow<String> = MutableStateFlow("")
+        override suspend fun setKycIdFrontLocalPath(path: String) {}
+        override val kycIdFrontFileKey: Flow<String> = MutableStateFlow("")
+        override suspend fun setKycIdFrontFileKey(fileKey: String) {}
+        override val kycIdBackLocalPath: Flow<String> = MutableStateFlow("")
+        override suspend fun setKycIdBackLocalPath(path: String) {}
+        override val kycIdBackFileKey: Flow<String> = MutableStateFlow("")
+        override suspend fun setKycIdBackFileKey(fileKey: String) {}
+        override val kycSubmittedSignature: Flow<String> = MutableStateFlow("")
+        override suspend fun setKycSubmittedSignature(signature: String) {}
         override val cachedProfileJson: Flow<String> = MutableStateFlow("")
         override suspend fun setCachedProfileJson(profileJson: String) {}
         override val hasLinkedCard: Flow<Boolean> = MutableStateFlow(false)

@@ -81,3 +81,33 @@ data class CachedKycSelfie(
         return result
     }
 }
+
+data class CachedKycDocuments(
+    val documentType: KycIdDocumentType,
+    val frontKey: String?,
+    val frontBytes: ByteArray?,
+    val backKey: String?,
+    val backBytes: ByteArray?,
+    val submittedSignature: String
+) {
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is CachedKycDocuments) return false
+        return documentType == other.documentType &&
+            frontKey == other.frontKey &&
+            frontBytes.contentEquals(other.frontBytes) &&
+            backKey == other.backKey &&
+            backBytes.contentEquals(other.backBytes) &&
+            submittedSignature == other.submittedSignature
+    }
+
+    override fun hashCode(): Int {
+        var result = documentType.hashCode()
+        result = 31 * result + (frontKey?.hashCode() ?: 0)
+        result = 31 * result + (frontBytes?.contentHashCode() ?: 0)
+        result = 31 * result + (backKey?.hashCode() ?: 0)
+        result = 31 * result + (backBytes?.contentHashCode() ?: 0)
+        result = 31 * result + submittedSignature.hashCode()
+        return result
+    }
+}

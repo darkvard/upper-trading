@@ -37,6 +37,30 @@ interface UserSessionDataStorage {
 
     suspend fun setKycSelfieFileKey(fileKey: String)
 
+    val kycDocumentType: Flow<String>
+
+    suspend fun setKycDocumentType(documentType: String)
+
+    val kycIdFrontLocalPath: Flow<String>
+
+    suspend fun setKycIdFrontLocalPath(path: String)
+
+    val kycIdFrontFileKey: Flow<String>
+
+    suspend fun setKycIdFrontFileKey(fileKey: String)
+
+    val kycIdBackLocalPath: Flow<String>
+
+    suspend fun setKycIdBackLocalPath(path: String)
+
+    val kycIdBackFileKey: Flow<String>
+
+    suspend fun setKycIdBackFileKey(fileKey: String)
+
+    val kycSubmittedSignature: Flow<String>
+
+    suspend fun setKycSubmittedSignature(signature: String)
+
     val cachedProfileJson: Flow<String>
 
     suspend fun setCachedProfileJson(profileJson: String)

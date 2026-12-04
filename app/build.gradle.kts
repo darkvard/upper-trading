@@ -130,12 +130,13 @@ dependencies {
     // Vico Charts
     implementation(libs.vico.compose.m3)
 
-    // CameraX & ML Kit Face Detection
+    // CameraX & ML Kit Face Detection & Text Recognition
     implementation(libs.androidx.camera.core)
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.compose)
     implementation(libs.mlkit.face.detection)
+    implementation(libs.mlkit.text.recognition)
 
     // Testing
     testImplementation(libs.junit)

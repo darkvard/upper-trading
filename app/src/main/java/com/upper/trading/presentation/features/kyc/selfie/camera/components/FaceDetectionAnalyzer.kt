@@ -12,6 +12,7 @@ import com.google.mlkit.vision.face.FaceDetectorOptions
 import com.upper.trading.domain.kyc.FaceLivenessEvaluator
 import com.upper.trading.domain.model.FaceLivenessEvaluation
 import com.upper.trading.domain.model.FaceMetrics
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Throttled CameraX ImageAnalysis.Analyzer backed by ML Kit Face Detection.
@@ -31,6 +32,8 @@ class FaceDetectionAnalyzer(
             .setMinFaceSize(MIN_FACE_SIZE)
             .build()
     )
+
+    private val isAnalyzing = AtomicBoolean(false)
 
     @Volatile
     private var lastAnalyzedElapsedMs: Long = 0L
@@ -88,13 +91,16 @@ class FaceDetectionAnalyzer(
     @OptIn(ExperimentalGetImage::class)
     override fun analyze(imageProxy: ImageProxy) {
         val nowMs = SystemClock.elapsedRealtime()
-        if (nowMs - lastAnalyzedElapsedMs < ANALYSIS_INTERVAL_MS) {
+        if (nowMs - lastAnalyzedElapsedMs < ANALYSIS_INTERVAL_MS ||
+            !isAnalyzing.compareAndSet(false, true)
+        ) {
             imageProxy.close()
             return
         }
 
         val mediaImage = imageProxy.image
         if (mediaImage == null) {
+            isAnalyzing.set(false)
             imageProxy.close()
             return
         }
@@ -110,35 +116,41 @@ class FaceDetectionAnalyzer(
             .toFloat()
         val frontCameraActive = isFrontCamera
 
-        val inputImage = InputImage.fromMediaImage(mediaImage, rotationDegrees)
-        detector.process(inputImage)
-            .addOnSuccessListener { faces ->
-                val metrics = if (faces.size == 1) {
-                    val face = faces[0]
-                    val box = face.boundingBox
-                    val rawCenterX = box.centerX() / uprightWidth
-                    FaceMetrics(
-                        faceCount = 1,
-                        centerXRatio = if (frontCameraActive) 1f - rawCenterX else rawCenterX,
-                        centerYRatio = box.centerY() / uprightHeight,
-                        widthRatio = box.width() / uprightWidth,
-                        // Turning to the user's own left yields positive Euler Y regardless of front/back lens.
-                        yawDegrees = face.headEulerAngleY,
-                        pitchDegrees = face.headEulerAngleX
-                    )
-                } else {
-                    FaceMetrics(faceCount = faces.size)
+        try {
+            val inputImage = InputImage.fromMediaImage(mediaImage, rotationDegrees)
+            detector.process(inputImage)
+                .addOnSuccessListener { faces ->
+                    val metrics = if (faces.size == 1) {
+                        val face = faces[0]
+                        val box = face.boundingBox
+                        val rawCenterX = box.centerX() / uprightWidth
+                        FaceMetrics(
+                            faceCount = 1,
+                            centerXRatio = if (frontCameraActive) 1f - rawCenterX else rawCenterX,
+                            centerYRatio = box.centerY() / uprightHeight,
+                            widthRatio = box.width() / uprightWidth,
+                            // Turning to the user's own left yields positive Euler Y regardless of front/back lens.
+                            yawDegrees = face.headEulerAngleY,
+                            pitchDegrees = face.headEulerAngleX
+                        )
+                    } else {
+                        FaceMetrics(faceCount = faces.size)
+                    }
+                    val evaluation = evaluator.evaluate(metrics, SystemClock.elapsedRealtime())
+                    onEvaluated(evaluation)
                 }
-                val evaluation = evaluator.evaluate(metrics, SystemClock.elapsedRealtime())
-                onEvaluated(evaluation)
-            }
-            .addOnCompleteListener {
-                imageProxy.close()
-            }
+                .addOnCompleteListener {
+                    isAnalyzing.set(false)
+                    imageProxy.close()
+                }
+        } catch (_: Exception) {
+            isAnalyzing.set(false)
+            imageProxy.close()
+        }
     }
 
     private companion object {
-        const val ANALYSIS_INTERVAL_MS = 120L
+        const val ANALYSIS_INTERVAL_MS = 150L
         const val MIN_FACE_SIZE = 0.22f
     }
 }

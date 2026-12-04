@@ -87,6 +87,48 @@ class UserSessionDataStorageImpl @Inject constructor(
         dataStore.setPreference(PreferencesKeys.KYC_SELFIE_FILE_KEY, fileKey)
     }
 
+    override val kycDocumentType: Flow<String>
+        get() = dataStore.getPreference(PreferencesKeys.KYC_DOCUMENT_TYPE, "").flowOn(ioDispatcher)
+
+    override suspend fun setKycDocumentType(documentType: String) = withContext(ioDispatcher) {
+        dataStore.setPreference(PreferencesKeys.KYC_DOCUMENT_TYPE, documentType)
+    }
+
+    override val kycIdFrontLocalPath: Flow<String>
+        get() = dataStore.getPreference(PreferencesKeys.KYC_ID_FRONT_LOCAL_PATH, "").flowOn(ioDispatcher)
+
+    override suspend fun setKycIdFrontLocalPath(path: String) = withContext(ioDispatcher) {
+        dataStore.setPreference(PreferencesKeys.KYC_ID_FRONT_LOCAL_PATH, path)
+    }
+
+    override val kycIdFrontFileKey: Flow<String>
+        get() = dataStore.getPreference(PreferencesKeys.KYC_ID_FRONT_FILE_KEY, "").flowOn(ioDispatcher)
+
+    override suspend fun setKycIdFrontFileKey(fileKey: String) = withContext(ioDispatcher) {
+        dataStore.setPreference(PreferencesKeys.KYC_ID_FRONT_FILE_KEY, fileKey)
+    }
+
+    override val kycIdBackLocalPath: Flow<String>
+        get() = dataStore.getPreference(PreferencesKeys.KYC_ID_BACK_LOCAL_PATH, "").flowOn(ioDispatcher)
+
+    override suspend fun setKycIdBackLocalPath(path: String) = withContext(ioDispatcher) {
+        dataStore.setPreference(PreferencesKeys.KYC_ID_BACK_LOCAL_PATH, path)
+    }
+
+    override val kycIdBackFileKey: Flow<String>
+        get() = dataStore.getPreference(PreferencesKeys.KYC_ID_BACK_FILE_KEY, "").flowOn(ioDispatcher)
+
+    override suspend fun setKycIdBackFileKey(fileKey: String) = withContext(ioDispatcher) {
+        dataStore.setPreference(PreferencesKeys.KYC_ID_BACK_FILE_KEY, fileKey)
+    }
+
+    override val kycSubmittedSignature: Flow<String>
+        get() = dataStore.getPreference(PreferencesKeys.KYC_SUBMITTED_SIGNATURE, "").flowOn(ioDispatcher)
+
+    override suspend fun setKycSubmittedSignature(signature: String) = withContext(ioDispatcher) {
+        dataStore.setPreference(PreferencesKeys.KYC_SUBMITTED_SIGNATURE, signature)
+    }
+
     override val cachedProfileJson: Flow<String>
         get() = dataStore.getPreference(PreferencesKeys.CACHED_PROFILE_JSON, "").flowOn(ioDispatcher)
 
@@ -117,6 +159,12 @@ class UserSessionDataStorageImpl @Inject constructor(
                 preferences.remove(PreferencesKeys.KYC_TIER)
                 preferences.remove(PreferencesKeys.KYC_SELFIE_LOCAL_PATH)
                 preferences.remove(PreferencesKeys.KYC_SELFIE_FILE_KEY)
+                preferences.remove(PreferencesKeys.KYC_DOCUMENT_TYPE)
+                preferences.remove(PreferencesKeys.KYC_ID_FRONT_LOCAL_PATH)
+                preferences.remove(PreferencesKeys.KYC_ID_FRONT_FILE_KEY)
+                preferences.remove(PreferencesKeys.KYC_ID_BACK_LOCAL_PATH)
+                preferences.remove(PreferencesKeys.KYC_ID_BACK_FILE_KEY)
+                preferences.remove(PreferencesKeys.KYC_SUBMITTED_SIGNATURE)
                 preferences.remove(PreferencesKeys.CACHED_PROFILE_JSON)
                 preferences.remove(PreferencesKeys.HAS_LINKED_CARD)
                 preferences.remove(PreferencesKeys.HAS_COMPLETED_CONTACT_STEP)
@@ -133,6 +181,12 @@ class UserSessionDataStorageImpl @Inject constructor(
         val KYC_TIER = stringPreferencesKey("kyc_tier")
         val KYC_SELFIE_LOCAL_PATH = stringPreferencesKey("kyc_selfie_local_path")
         val KYC_SELFIE_FILE_KEY = stringPreferencesKey("kyc_selfie_file_key")
+        val KYC_DOCUMENT_TYPE = stringPreferencesKey("kyc_document_type")
+        val KYC_ID_FRONT_LOCAL_PATH = stringPreferencesKey("kyc_id_front_local_path")
+        val KYC_ID_FRONT_FILE_KEY = stringPreferencesKey("kyc_id_front_file_key")
+        val KYC_ID_BACK_LOCAL_PATH = stringPreferencesKey("kyc_id_back_local_path")
+        val KYC_ID_BACK_FILE_KEY = stringPreferencesKey("kyc_id_back_file_key")
+        val KYC_SUBMITTED_SIGNATURE = stringPreferencesKey("kyc_submitted_signature")
         val CACHED_PROFILE_JSON = stringPreferencesKey("cached_profile_json")
         val HAS_LINKED_CARD = booleanPreferencesKey("has_linked_card")
         val HAS_COMPLETED_CONTACT_STEP = booleanPreferencesKey("has_completed_contact_step")

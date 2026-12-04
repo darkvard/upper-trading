@@ -1,6 +1,7 @@
 package com.upper.trading.presentation.features.kyc.selfie.camera
 
 import app.cash.turbine.test
+import com.upper.trading.domain.model.CachedKycDocuments
 import com.upper.trading.domain.model.CachedKycSelfie
 import com.upper.trading.domain.model.KycIdDocumentType
 import com.upper.trading.domain.model.KycPresignedDocumentType
@@ -301,5 +302,12 @@ class KycSelfieCameraViewModelTest {
         override fun observeSavedSelfiePath(): Flow<String> = MutableStateFlow("")
 
         override suspend fun getCachedSelfie(): CachedKycSelfie? = cachedSelfie
+
+        override suspend fun saveSubmittedDocumentMetadata(
+            documentType: KycIdDocumentType,
+            signature: String
+        ) {}
+
+        override suspend fun getCachedDocuments(): CachedKycDocuments? = null
     }
 }

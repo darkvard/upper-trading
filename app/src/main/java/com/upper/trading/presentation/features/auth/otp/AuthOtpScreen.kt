@@ -106,6 +106,7 @@ fun AuthOtpRoute(
     ObserveAsEvents(viewmodel.effect) { effect ->
         when (effect) {
             is AuthOtpEffect.NavigateSuccessScreen -> {
+                snackbar.dismiss()
                 onNextClick(effect.actionToken)
             }
 

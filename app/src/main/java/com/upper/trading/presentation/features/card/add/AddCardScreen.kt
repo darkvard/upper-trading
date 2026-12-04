@@ -12,8 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.allCaps
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
@@ -34,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -80,12 +82,6 @@ private fun rememberCardInfoInputState(
     LaunchedEffect(state.cardNumber) {
         if (textCardNumberState.text.toString() != state.cardNumber) {
             textCardNumberState.setTextAndPlaceCursorAtEnd(state.cardNumber)
-        }
-    }
-
-    LaunchedEffect(state.name) {
-        if (textNameState.text.toString() != state.name) {
-            textNameState.setTextAndPlaceCursorAtEnd(state.name)
         }
     }
 
@@ -315,10 +311,7 @@ private fun AddCardContent(
                 placeholder = stringResource(R.string.name_on_card).uppercase(),
                 isError = uiState.errorName != null,
                 errorMessage = uiState.errorName?.asString(),
-                outputTransformation = OutputTransformation {
-                    val upper = asCharSequence().toString().uppercase()
-                    replace(0, length, upper)
-                },
+                inputTransformation = InputTransformation.allCaps(Locale.current),
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.Characters,
                     imeAction = ImeAction.Next

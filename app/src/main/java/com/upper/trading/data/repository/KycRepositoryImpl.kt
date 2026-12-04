@@ -5,6 +5,7 @@ import com.upper.trading.data.local.datasource.KycLocalDataSource
 import com.upper.trading.data.remote.datasource.KycRemoteDataSource
 import com.upper.trading.data.remote.dto.kyc.KycPresignedUrlRequestDto
 import com.upper.trading.data.remote.dto.kyc.KycSubmissionRequestDto
+import com.upper.trading.domain.model.CachedKycDocuments
 import com.upper.trading.domain.model.CachedKycSelfie
 import com.upper.trading.domain.model.KycDocumentStepStatus
 import com.upper.trading.domain.model.KycIdDocumentType
@@ -76,13 +77,11 @@ class KycRepositoryImpl @Inject constructor(
                 body = imageBytes.toRequestBody(contentType.toMediaType())
             )
         }
-        if (NetworkConfig.useLocalKycImageStorage || documentType == KycPresignedDocumentType.SELFIE) {
-            localDataSource.saveKycImage(
-                documentType = documentType,
-                fileKey = fileKey,
-                bytes = imageBytes
-            )
-        }
+        localDataSource.saveKycImage(
+            documentType = documentType,
+            fileKey = fileKey,
+            bytes = imageBytes
+        )
     }
 
     override suspend fun submitDocuments(
@@ -112,5 +111,19 @@ class KycRepositoryImpl @Inject constructor(
 
     override suspend fun getCachedSelfie(): CachedKycSelfie? {
         return localDataSource.getCachedSelfie()
+    }
+
+    override suspend fun saveSubmittedDocumentMetadata(
+        documentType: KycIdDocumentType,
+        signature: String
+    ) {
+        localDataSource.saveSubmittedDocumentMetadata(
+            documentType = documentType,
+            signature = signature
+        )
+    }
+
+    override suspend fun getCachedDocuments(): CachedKycDocuments? {
+        return localDataSource.getCachedDocuments()
     }
 }

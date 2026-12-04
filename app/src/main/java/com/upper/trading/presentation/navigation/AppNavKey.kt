@@ -90,7 +90,15 @@ sealed interface KycNavKey : AppNavKey {
     @Serializable
     data class DocumentScan(
         val isStandalone: Boolean = false,
-        val selfieKey: String = ""
+        val selfieKey: String = "",
+        val bypassCacheRedirect: Boolean = false
+    ) : KycNavKey
+    @Serializable
+    data class DocumentCamera(
+        val isStandalone: Boolean = false,
+        val documentType: String = "NATIONAL_ID",
+        val selfieKey: String = "",
+        val forceNewScan: Boolean = false
     ) : KycNavKey
     @Serializable
     data class Processing(val isStandalone: Boolean = false) : KycNavKey

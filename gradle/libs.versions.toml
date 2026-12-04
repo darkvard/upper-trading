@@ -49,6 +49,7 @@ vico = "1.15.0"
 # CameraX & ML Kit
 camerax = "1.7.0"
 mlkitFaceDetection = "16.1.7"
+mlkitTextRecognition = "16.0.1"
 
 # Testing
 junit = "4.13.2"
@@ -140,6 +141,7 @@ androidx-camera-camera2 = { group = "androidx.camera", name = "camera-camera2", 
 androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }
 androidx-camera-compose = { group = "androidx.camera", name = "camera-compose", version.ref = "camerax" }
 mlkit-face-detection = { group = "com.google.mlkit", name = "face-detection", version.ref = "mlkitFaceDetection" }
+mlkit-text-recognition = { group = "com.google.mlkit", name = "text-recognition", version.ref = "mlkitTextRecognition" }
 
 # Testing
 junit = { group = "junit", name = "junit", version.ref = "junit" }

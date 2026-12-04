@@ -125,13 +125,15 @@ class AuthOtpViewModel @AssistedInject constructor(
                         userSessionDataStorage.setHasCompletedContactStep(true)
                     }
                     setState { copy(isValid = true, isLoading = false) }
-                    sendEffect(
-                        AuthOtpEffect.ShowToast(
-                            isSuccess = true,
-                            message = UiText.StringResource(R.string.otp_verified_success)
+                    if (currentState.flowType != OtpFlowType.ADD_CARD) {
+                        sendEffect(
+                            AuthOtpEffect.ShowToast(
+                                isSuccess = true,
+                                message = UiText.StringResource(R.string.otp_verified_success)
+                            )
                         )
-                    )
-                    delay(300L)
+                        delay(300L)
+                    }
                     sendEffect(AuthOtpEffect.NavigateSuccessScreen(actionToken = actionToken))
                 },
                 onFailure = { error ->

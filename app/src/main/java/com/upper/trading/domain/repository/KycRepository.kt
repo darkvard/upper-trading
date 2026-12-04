@@ -1,5 +1,6 @@
 package com.upper.trading.domain.repository
 
+import com.upper.trading.domain.model.CachedKycDocuments
 import com.upper.trading.domain.model.CachedKycSelfie
 import com.upper.trading.domain.model.KycIdDocumentType
 import com.upper.trading.domain.model.KycPresignedDocumentType
@@ -36,4 +37,11 @@ interface KycRepository {
     fun observeSavedSelfiePath(): Flow<String>
 
     suspend fun getCachedSelfie(): CachedKycSelfie?
+
+    suspend fun saveSubmittedDocumentMetadata(
+        documentType: KycIdDocumentType,
+        signature: String
+    )
+
+    suspend fun getCachedDocuments(): CachedKycDocuments?
 }

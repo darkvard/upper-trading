@@ -290,4 +290,91 @@
     <string name="kyc_selfie_capture_face_invalid">No clear face detected in photo. Keep your face inside the circle.</string>
     <string name="kyc_selfie_upload_failed">Failed to save selfie. Please try again.</string>
 
+    <!-- KYC Document Scan Intro -->
+    <string name="kyc_document_label">IDENTITY VERIFICATION</string>
+    <string name="kyc_document_title">Scan ID document</string>
+    <string name="kyc_document_desc">Choose a government-issued document. Make sure it\'s valid and clearly visible.</string>
+    <string name="kyc_document_type_national_id">National ID</string>
+    <string name="kyc_document_type_driver_license">Driver License</string>
+    <string name="kyc_document_type_passport">Passport</string>
+    <string name="kyc_document_sides_front_back">Front &amp; Back</string>
+    <string name="kyc_document_sides_photo_page">Photo Page</string>
+    <string name="kyc_document_start_scan">Start Scan</string>
+    <string name="kyc_document_encrypted_note">Your information is encrypted and secure</string>
+
+    <!-- KYC Document Camera Overlay -->
+    <string name="kyc_document_side_front">FRONT SIDE</string>
+    <string name="kyc_document_side_back">BACK SIDE</string>
+    <string name="kyc_document_side_photo_page">PHOTO PAGE</string>
+    <string name="kyc_document_step_of">%1$d of %2$d</string>
+    <string name="kyc_document_status_align">Align document within frame</string>
+    <string name="kyc_document_status_align_front">Align front side within frame</string>
+    <string name="kyc_document_status_align_back">Align back side within frame</string>
+    <string name="kyc_document_status_align_passport">Align passport photo page within frame</string>
+    <string name="kyc_document_status_front_saved">Front side saved — align back side</string>
+    <string name="kyc_document_gallery">Gallery</string>
+    <string name="kyc_document_flash_off">Flash off</string>
+    <string name="kyc_document_flash_on">Flash on</string>
+    <string name="kyc_document_camera_initializing">Initializing camera…</string>
+
+    <!-- KYC Document Preview -->
+    <string name="kyc_document_preview_label">DOCUMENT PREVIEW</string>
+    <string name="kyc_document_preview_title">Check your document</string>
+    <string name="kyc_document_preview_desc">Make sure all details are sharp and easy to read.</string>
+    <string name="kyc_document_preview_tab_front">Front</string>
+    <string name="kyc_document_preview_tab_back">Back</string>
+    <string name="kyc_document_quality_edges_title">Edges clear</string>
+    <string name="kyc_document_quality_edges_desc">All corners visible</string>
+    <string name="kyc_document_quality_text_title">Text readable</string>
+    <string name="kyc_document_quality_text_desc">No blur or glare</string>
+    <string name="kyc_document_quality_secure_title">Secure review</string>
+    <string name="kyc_document_quality_secure_desc">Your image is encrypted before upload.</string>
+    <string name="kyc_document_retake">Retake</string>
+    <string name="kyc_document_submit">Submit KYC</string>
+    <string name="kyc_document_encryption_footer">Protected with bank-grade encryption</string>
+    <string name="kyc_document_capture_failed">Could not capture document photo. Please try again.</string>
+    <string name="kyc_document_capture_invalid">Document text is not clear. Hold steady or choose a sharper photo.</string>
+    <string name="kyc_document_gallery_load_failed">Could not load selected image from gallery.</string>
+    <string name="kyc_document_camera_fallback_front">Back camera unavailable. Switched to front camera.</string>
+    <string name="kyc_document_submit_failed">Failed to submit KYC documents. Please try again.</string>
+    <string name="kyc_document_selfie_missing">Selfie session missing. Please retake selfie first.</string>
+
+    <!-- KYC Document Processing -->
+    <string name="kyc_document_processing_label">VERIFYING DOCUMENT</string>
+    <string name="kyc_document_processing_title">Scanning your document</string>
+    <string name="kyc_document_processing_desc">Analyzing image clarity and extracting card details…</string>
+    <string name="kyc_document_processing_status_scanning">Scanning…</string>
+    <string name="kyc_document_processing_status_queued">Queued</string>
+    <string name="kyc_document_processing_status_verified">Verified</string>
+    <string name="kyc_document_processing_status_failed">Retake needed</string>
+    <string name="kyc_document_processing_overall">Overall progress</string>
+    <string name="kyc_document_processing_step_front">Scanning front side text…</string>
+    <string name="kyc_document_processing_step_back">Scanning back side text…</string>
+    <string name="kyc_document_processing_step_passport">Scanning passport text…</string>
+    <string name="kyc_document_processing_step_done">Verification complete</string>
+    <string name="kyc_document_processing_step_failed">One or more sides need a clearer photo</string>
+    <string name="kyc_document_processing_check_edges">Checking edges &amp; sharpness</string>
+    <string name="kyc_document_processing_check_text">Scanning card text…</string>
+    <string name="kyc_document_processing_check_prepare">Preparing review</string>
+    <string name="kyc_document_processing_retake">Retake Photo</string>
+    <string name="kyc_document_processing_continue_countdown">Continue (%1$ds)</string>
+    <string name="kyc_document_processing_continue">Continue</string>
+    <string name="kyc_document_processing_encrypted">Encrypted on-device verification</string>
+    <string name="kyc_document_front_captured_info">Front side captured. Now align the back side.</string>
+    <string name="kyc_document_check_front_portrait">Checking front portrait &amp; ID details</string>
+    <string name="kyc_document_check_back_details">Checking back side details &amp; anti-duplicate</string>
+    <string name="kyc_document_check_type_match">Verifying document type match</string>
+    <string name="kyc_document_check_passport_portrait">Checking passport portrait &amp; clarity</string>
+    <string name="kyc_document_check_passport_mrz">Reading Passport MRZ &amp; details</string>
+    <string name="kyc_document_error_unreadable">Photo is blurry or missing text. Please retake in better lighting.</string>
+    <string name="kyc_document_error_no_portrait_front">No portrait photo detected on front side. Capture the side with your face.</string>
+    <string name="kyc_document_error_wrong_type">Scanned card does not match the selected document type.</string>
+    <string name="kyc_document_error_wrong_side_back">Detected front side instead of back side. Please capture the back side.</string>
+    <string name="kyc_document_error_passport_invalid">Passport MRZ or details not detected. Keep the photo page clear.</string>
+    <string name="kyc_document_error_national_id_front">Front side of National ID not recognized. Ensure ID number and text are visible.</string>
+    <string name="kyc_document_error_national_id_back">Back side details not readable. Please capture a clearer photo.</string>
+    <string name="kyc_document_error_driver_license_front">Driver License details not recognized on front side.</string>
+    <string name="kyc_document_error_driver_license_back">Driver License back side details not readable.</string>
+    <string name="kyc_document_error_duplicate_sides">Back side appears identical to front side. Please capture the other side.</string>
+
 </resources>
