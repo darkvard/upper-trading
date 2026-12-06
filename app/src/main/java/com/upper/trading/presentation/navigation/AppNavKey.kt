@@ -1,6 +1,7 @@
 package com.upper.trading.presentation.navigation
 
 import androidx.navigation3.runtime.NavKey
+import com.upper.trading.domain.model.KycIdDocumentType
 import com.upper.trading.presentation.features.auth.signin.AuthInputMode
 import kotlinx.serialization.Serializable
 
@@ -90,13 +91,12 @@ sealed interface KycNavKey : AppNavKey {
     @Serializable
     data class DocumentScan(
         val isStandalone: Boolean = false,
-        val selfieKey: String = "",
-        val bypassCacheRedirect: Boolean = false
+        val selfieKey: String = ""
     ) : KycNavKey
     @Serializable
     data class DocumentCamera(
         val isStandalone: Boolean = false,
-        val documentType: String = "NATIONAL_ID",
+        val documentType: KycIdDocumentType = KycIdDocumentType.NATIONAL_ID,
         val selfieKey: String = "",
         val forceNewScan: Boolean = false
     ) : KycNavKey

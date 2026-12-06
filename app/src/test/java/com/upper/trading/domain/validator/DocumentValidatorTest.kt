@@ -1,5 +1,6 @@
-package com.upper.trading.domain.kyc
+package com.upper.trading.domain.validator
 
+import com.upper.trading.domain.kyc.DocumentOcrSnapshot
 import com.upper.trading.domain.model.KycIdDocumentType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

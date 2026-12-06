@@ -43,6 +43,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.upper.trading.presentation.theme.AppColor
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
@@ -150,7 +151,10 @@ class DocumentCameraController(
             Box(
                 modifier = modifier.background(
                     Brush.verticalGradient(
-                        colors = listOf(Color(0xFF262A34), Color(0xFF14171F))
+                        colors = listOf(
+                            AppColor.cameraPreviewFallbackTop,
+                            AppColor.cameraPreviewFallbackBottom
+                        )
                     )
                 )
             )
@@ -168,7 +172,7 @@ class DocumentCameraController(
             )
         } else {
             Box(
-                modifier = modifier.background(Color(0xFF121620))
+                modifier = modifier.background(AppColor.cameraPreviewBackground)
             )
         }
     }

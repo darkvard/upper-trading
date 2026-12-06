@@ -8,6 +8,8 @@ import com.upper.trading.domain.repository.KycRepository
 import com.upper.trading.domain.usecase.kyc.UploadKycImageUseCase
 import com.upper.trading.presentation.base.BaseViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -109,43 +111,70 @@ class KycSelfieCameraViewModel @Inject constructor(
                 }
             }
 
-            KycSelfieCameraIntent.ConfirmUsePhoto -> {
-                val bytes = currentState.capturedBytes ?: return
-                if (currentState.isUploading) return
+            KycSelfieCameraIntent.ConfirmUsePhoto -> confirmUsePhoto()
+        }
+    }
 
-                // Skip re-uploading when reusing the previously uploaded selfie, matching Profile prefill behavior.
-                val cachedKey = currentState.cachedSelfieKey
-                if (cachedKey != null && cachedKey == initialUploadedKey) {
-                    sendEffect(KycSelfieCameraEffect.SelfieSaved(selfieKey = cachedKey))
-                    return
-                }
+    private fun confirmUsePhoto() {
+        val bytes = currentState.capturedBytes ?: return
+        if (currentState.isUploading) return
 
-                setState { copy(isUploading = true) }
-                viewModelScope.launch {
+        // Skip re-uploading when reusing the previously uploaded selfie while resolving any cached document type.
+        val cachedKey = currentState.cachedSelfieKey
+        if (cachedKey != null && cachedKey == initialUploadedKey) {
+            setState { copy(isUploading = true) }
+            viewModelScope.launch {
+                val cachedDocuments = kycRepository.getCachedDocuments()
+                setState { copy(isUploading = false) }
+                sendEffect(
+                    KycSelfieCameraEffect.SelfieSaved(
+                        selfieKey = cachedKey,
+                        cachedDocumentType = cachedDocuments?.documentType
+                    )
+                )
+            }
+            return
+        }
+
+        setState { copy(isUploading = true) }
+        viewModelScope.launch {
+            coroutineScope {
+                val uploadDeferred = async {
                     uploadKycImageUseCase(
                         documentType = KycPresignedDocumentType.SELFIE,
                         imageBytes = bytes
-                    ).fold(
-                        onSuccess = { fileKey ->
-                            initialUploadedKey = fileKey
-                            setState {
-                                copy(
-                                    isUploading = false,
-                                    cachedSelfieKey = fileKey
-                                )
-                            }
-                            sendEffect(KycSelfieCameraEffect.SelfieSaved(selfieKey = fileKey))
-                        },
-                        onFailure = {
-                            setState { copy(isUploading = false) }
-                            sendEffect(
-                                KycSelfieCameraEffect.ShowError(
-                                    UiText.StringResource(R.string.kyc_selfie_upload_failed)
-                                )
-                            )
-                        }
                     )
                 }
+                val cachedDocsDeferred = async { kycRepository.getCachedDocuments() }
+
+                val uploadResult = uploadDeferred.await()
+                val cachedDocuments = cachedDocsDeferred.await()
+
+                uploadResult.fold(
+                    onSuccess = { fileKey ->
+                        initialUploadedKey = fileKey
+                        setState {
+                            copy(
+                                isUploading = false,
+                                cachedSelfieKey = fileKey
+                            )
+                        }
+                        sendEffect(
+                            KycSelfieCameraEffect.SelfieSaved(
+                                selfieKey = fileKey,
+                                cachedDocumentType = cachedDocuments?.documentType
+                            )
+                        )
+                    },
+                    onFailure = {
+                        setState { copy(isUploading = false) }
+                        sendEffect(
+                            KycSelfieCameraEffect.ShowError(
+                                UiText.StringResource(R.string.kyc_selfie_upload_failed)
+                            )
+                        )
+                    }
+                )
             }
         }
     }

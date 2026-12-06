@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import com.upper.trading.R
 import com.upper.trading.core.utils.UiText
 import com.upper.trading.domain.model.FaceLivenessStatus
+import com.upper.trading.domain.model.KycIdDocumentType
 import com.upper.trading.presentation.base.UiEffect
 import com.upper.trading.presentation.base.UiIntent
 import com.upper.trading.presentation.base.UiState
@@ -114,5 +115,8 @@ sealed interface KycSelfieCameraEffect : UiEffect {
     data object TriggerCapture : KycSelfieCameraEffect
     data class ShowInfo(val message: UiText) : KycSelfieCameraEffect
     data class ShowError(val message: UiText) : KycSelfieCameraEffect
-    data class SelfieSaved(val selfieKey: String) : KycSelfieCameraEffect
+    data class SelfieSaved(
+        val selfieKey: String,
+        val cachedDocumentType: KycIdDocumentType? = null
+    ) : KycSelfieCameraEffect
 }

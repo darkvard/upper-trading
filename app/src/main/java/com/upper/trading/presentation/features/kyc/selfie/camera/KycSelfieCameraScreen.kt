@@ -13,6 +13,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.upper.trading.core.utils.ObserveAsEvents
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
+import com.upper.trading.domain.model.KycIdDocumentType
 import com.upper.trading.presentation.components.layout.ProgressBarActionLayout
 import com.upper.trading.presentation.components.state.LocalAppState
 import com.upper.trading.presentation.features.kyc.selfie.camera.components.LiveCameraOverlaySection
@@ -24,7 +25,7 @@ import com.upper.trading.presentation.navigation.StandaloneKycFlowStep
 fun KycSelfieCameraRoute(
     onBackClick: () -> Unit,
     onCloseClick: () -> Unit,
-    onSelfieSaved: (String) -> Unit,
+    onSelfieSaved: (selfieKey: String, cachedDocumentType: KycIdDocumentType?) -> Unit,
     viewModel: KycSelfieCameraViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -73,7 +74,7 @@ fun KycSelfieCameraRoute(
             }
 
             is KycSelfieCameraEffect.SelfieSaved -> {
-                onSelfieSaved(effect.selfieKey)
+                onSelfieSaved(effect.selfieKey, effect.cachedDocumentType)
             }
         }
     }

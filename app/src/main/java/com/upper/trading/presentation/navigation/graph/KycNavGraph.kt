@@ -1,7 +1,6 @@
 package com.upper.trading.presentation.navigation.graph
 
 import androidx.navigation3.runtime.EntryProviderScope
-import com.upper.trading.domain.model.KycIdDocumentType
 import com.upper.trading.presentation.features.kyc.document.KycDocumentScanRoute
 import com.upper.trading.presentation.features.kyc.document.camera.KycDocumentCameraRoute
 import com.upper.trading.presentation.features.kyc.selfie.KycFaceDetectorRoute
@@ -26,36 +25,36 @@ fun EntryProviderScope<AppNavKey>.kycGraph(navigator: Navigator<AppNavKey>) {
         KycSelfieCameraRoute(
             onBackClick = { navigator.pop() },
             onCloseClick = { navigator.closeStepToHubOrHome(entry.isStandalone) },
-            onSelfieSaved = { selfieKey ->
-                navigator.push(
-                    KycNavKey.DocumentScan(
-                        isStandalone = entry.isStandalone,
-                        selfieKey = selfieKey
+            onSelfieSaved = { selfieKey, cachedDocumentType ->
+                if (cachedDocumentType != null) {
+                    navigator.push(
+                        KycNavKey.DocumentCamera(
+                            isStandalone = entry.isStandalone,
+                            documentType = cachedDocumentType,
+                            selfieKey = selfieKey,
+                            forceNewScan = false
+                        )
                     )
-                )
+                } else {
+                    navigator.push(
+                        KycNavKey.DocumentScan(
+                            isStandalone = entry.isStandalone,
+                            selfieKey = selfieKey
+                        )
+                    )
+                }
             }
         )
     }
     stepEntry<KycNavKey.DocumentScan> { entry ->
         KycDocumentScanRoute(
-            bypassCacheRedirect = entry.bypassCacheRedirect,
             onBackClick = { navigator.pop() },
             onCloseClick = { navigator.closeStepToHubOrHome(entry.isStandalone) },
-            onRedirectToCachedPreview = { cachedDocumentType ->
-                navigator.replace(
-                    KycNavKey.DocumentCamera(
-                        isStandalone = entry.isStandalone,
-                        documentType = cachedDocumentType.name,
-                        selfieKey = entry.selfieKey,
-                        forceNewScan = false
-                    )
-                )
-            },
             onNextClick = { documentType ->
                 navigator.push(
                     KycNavKey.DocumentCamera(
                         isStandalone = entry.isStandalone,
-                        documentType = documentType.name,
+                        documentType = documentType,
                         selfieKey = entry.selfieKey,
                         forceNewScan = true
                     )
@@ -64,10 +63,8 @@ fun EntryProviderScope<AppNavKey>.kycGraph(navigator: Navigator<AppNavKey>) {
         )
     }
     stepEntry<KycNavKey.DocumentCamera> { entry ->
-        val documentType = KycIdDocumentType.entries.find { it.name == entry.documentType }
-            ?: KycIdDocumentType.NATIONAL_ID
         KycDocumentCameraRoute(
-            documentType = documentType,
+            documentType = entry.documentType,
             selfieKey = entry.selfieKey,
             forceNewScan = entry.forceNewScan,
             onBackClick = { navigator.pop() },
@@ -79,8 +76,7 @@ fun EntryProviderScope<AppNavKey>.kycGraph(navigator: Navigator<AppNavKey>) {
                     navigator.replace(
                         KycNavKey.DocumentScan(
                             isStandalone = entry.isStandalone,
-                            selfieKey = entry.selfieKey,
-                            bypassCacheRedirect = true
+                            selfieKey = entry.selfieKey
                         )
                     )
                 }

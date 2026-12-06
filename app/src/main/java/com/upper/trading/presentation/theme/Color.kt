@@ -141,4 +141,13 @@ object AppColor {
     val primarySurface = purple5                  // #613DE4
     val textWhite = Color(0xFFF2F4F7)
     val borderBlueGray = Color(0xFF475467)
+
+    // Camera overlay & fallback surfaces
+    val cameraScrim = Color(0x7A000000)
+    val cameraChipSurface = Color(0xCC121620)
+    val cameraBannerSurface = Color(0xCC1A1E28)
+    val cameraSuccessBannerSurface = Color(0xD9103421)
+    val cameraPreviewBackground = Color(0xFF121620)
+    val cameraPreviewFallbackTop = Color(0xFF262A34)
+    val cameraPreviewFallbackBottom = Color(0xFF14171F)
 }

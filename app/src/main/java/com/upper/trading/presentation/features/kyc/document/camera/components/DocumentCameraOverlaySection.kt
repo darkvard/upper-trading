@@ -134,7 +134,7 @@ fun DocumentCameraOverlaySection(
                 .fillMaxSize()
                 .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
         ) {
-            drawRect(color = Color.Black.copy(alpha = 0.48f))
+            drawRect(color = AppColor.cameraScrim)
 
             val rawBounds = frameBoundsInRoot ?: return@Canvas
             val localBounds = rawBounds.translate(-rootOrigin)
@@ -205,7 +205,7 @@ fun DocumentCameraOverlaySection(
                 ) {
                     if (!isCameraReady) {
                         Surface(
-                            color = Color(0xCC121620),
+                            color = AppColor.cameraChipSurface,
                             shape = RoundedCornerShape(16.dp)
                         ) {
                             Column(
@@ -231,7 +231,11 @@ fun DocumentCameraOverlaySection(
 
                 // Confirmation / Guidance pill placed cleanly 24.dp below the card frame.
                 Surface(
-                    color = if (showFrontSavedBanner) Color(0xD9103421) else Color(0xCC1A1E28),
+                    color = if (showFrontSavedBanner) {
+                        AppColor.cameraSuccessBannerSurface
+                    } else {
+                        AppColor.cameraBannerSurface
+                    },
                     shape = RoundedCornerShape(50),
                     border = BorderStroke(
                         width = if (showFrontSavedBanner) 1.5.dp else 1.dp,
@@ -623,7 +627,10 @@ private fun PreviewDocumentCameraOverlaySection_Front() {
                 Box(
                     modifier = it.background(
                         Brush.verticalGradient(
-                            colors = listOf(Color(0xFF262A34), Color(0xFF14171F))
+                            colors = listOf(
+                                AppColor.cameraPreviewFallbackTop,
+                                AppColor.cameraPreviewFallbackBottom
+                            )
                         )
                     )
                 )
@@ -652,7 +659,10 @@ private fun PreviewDocumentCameraOverlaySection_Back() {
                 Box(
                     modifier = it.background(
                         Brush.verticalGradient(
-                            colors = listOf(Color(0xFF262A34), Color(0xFF14171F))
+                            colors = listOf(
+                                AppColor.cameraPreviewFallbackTop,
+                                AppColor.cameraPreviewFallbackBottom
+                            )
                         )
                     )
                 )

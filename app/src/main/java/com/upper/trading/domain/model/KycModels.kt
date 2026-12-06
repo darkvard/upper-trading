@@ -1,5 +1,7 @@
 package com.upper.trading.domain.model
 
+import kotlinx.serialization.Serializable
+
 enum class KycOverallStatus {
     UNVERIFIED,
     PROCESSING,
@@ -41,6 +43,7 @@ enum class KycPresignedDocumentType {
     SELFIE
 }
 
+@Serializable
 enum class KycIdDocumentType {
     NATIONAL_ID,
     PASSPORT,

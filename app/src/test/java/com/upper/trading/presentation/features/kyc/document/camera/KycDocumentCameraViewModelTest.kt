@@ -5,7 +5,7 @@ import com.upper.trading.R
 import com.upper.trading.core.utils.UiText
 import com.upper.trading.domain.kyc.DocumentOcrExtractor
 import com.upper.trading.domain.kyc.DocumentOcrSnapshot
-import com.upper.trading.domain.kyc.DocumentValidator
+import com.upper.trading.domain.validator.DocumentValidator
 import com.upper.trading.domain.model.CachedKycDocuments
 import com.upper.trading.domain.model.CachedKycSelfie
 import com.upper.trading.domain.model.KycIdDocumentType

@@ -1,19 +1,26 @@
 package com.upper.trading.presentation.features.kyc.document.camera
 
+import android.os.SystemClock
+import android.util.Log
+import android.view.ViewTreeObserver
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.upper.trading.BuildConfig
 import com.upper.trading.core.utils.ObserveAsEvents
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
@@ -25,6 +32,7 @@ import com.upper.trading.presentation.features.kyc.document.camera.components.Do
 import com.upper.trading.presentation.features.kyc.document.camera.components.DocumentProcessingSection
 import com.upper.trading.presentation.features.kyc.document.camera.components.rememberDocumentCameraController
 import com.upper.trading.presentation.navigation.StandaloneKycFlowStep
+import com.upper.trading.presentation.theme.AppColor
 
 @Composable
 fun KycDocumentCameraRoute(
@@ -39,6 +47,7 @@ fun KycDocumentCameraRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val topSnackbar = LocalAppState.current.topSnackbar
+    val galleryPickerTiming = rememberGalleryPickerTiming()
     val cameraController = rememberDocumentCameraController(
         isCameraActive = state.uiStage == DocumentCameraUiStage.CAMERA && !state.isCheckingCache,
         frameAspectRatio = state.frameAspectRatio,
@@ -63,6 +72,7 @@ fun KycDocumentCameraRoute(
     val galleryPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
+        galleryPickerTiming?.onResult(hasSelection = uri != null)
         if (uri != null) {
             viewModel.onIntent(KycDocumentCameraIntent.GalleryImportStarted)
             cameraController.processGalleryImage(uri)
@@ -86,9 +96,11 @@ fun KycDocumentCameraRoute(
             }
 
             KycDocumentCameraEffect.OpenGalleryPicker -> {
+                galleryPickerTiming?.log("launch_started")
                 galleryPickerLauncher.launch(
                     PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                 )
+                galleryPickerTiming?.log("launch_returned")
             }
 
             is KycDocumentCameraEffect.ShowInfo -> {
@@ -113,7 +125,10 @@ fun KycDocumentCameraRoute(
         state = state,
         onBackClick = onBackClick,
         onCloseClick = onCloseClick,
-        onGalleryClick = { viewModel.onIntent(KycDocumentCameraIntent.OpenGalleryClick) },
+        onGalleryClick = {
+            galleryPickerTiming?.onTap(isCapturing = state.isCapturing)
+            viewModel.onIntent(KycDocumentCameraIntent.OpenGalleryClick)
+        },
         onShutterClick = { viewModel.onIntent(KycDocumentCameraIntent.ManualCaptureClick) },
         onToggleFlashClick = { viewModel.onIntent(KycDocumentCameraIntent.ToggleFlash) },
         onAdvanceToPreviewClick = { viewModel.onIntent(KycDocumentCameraIntent.AdvanceToPreviewClick) },
@@ -132,6 +147,53 @@ fun KycDocumentCameraRoute(
         }
     )
 }
+
+/** Records debug timing for the picker handoff without inspecting the selected image. */
+@Composable
+private fun rememberGalleryPickerTiming(): GalleryPickerTiming? {
+    if (!BuildConfig.DEBUG) return null
+
+    val view = LocalView.current
+    val timing = remember(view) { GalleryPickerTiming() }
+    DisposableEffect(view, timing) {
+        val observer = view.viewTreeObserver
+        val listener = ViewTreeObserver.OnWindowFocusChangeListener { hasFocus ->
+            if (!hasFocus) timing.log("app_window_focus_lost")
+        }
+        observer.addOnWindowFocusChangeListener(listener)
+        onDispose {
+            val activeObserver = if (observer.isAlive) observer else view.viewTreeObserver
+            if (activeObserver.isAlive) activeObserver.removeOnWindowFocusChangeListener(listener)
+        }
+    }
+    return timing
+}
+
+private class GalleryPickerTiming {
+    private var tapAtMs: Long? = null
+
+    fun onTap(isCapturing: Boolean) {
+        if (isCapturing) {
+            Log.d(GALLERY_PICKER_TIMING_TAG, "tap_while_busy")
+            return
+        }
+        tapAtMs = SystemClock.elapsedRealtime()
+        log("tap")
+    }
+
+    fun onResult(hasSelection: Boolean) {
+        log(if (hasSelection) "result_selected" else "result_cancelled")
+        tapAtMs = null
+    }
+
+    fun log(event: String) {
+        val startedAt = tapAtMs ?: return
+        val elapsedMs = SystemClock.elapsedRealtime() - startedAt
+        Log.d(GALLERY_PICKER_TIMING_TAG, "$event elapsedMs=$elapsedMs")
+    }
+}
+
+private const val GALLERY_PICKER_TIMING_TAG = "KycGalleryTiming"
 
 @Composable
 fun KycDocumentCameraScreen(
@@ -153,7 +215,10 @@ fun KycDocumentCameraScreen(
         Box(
             modifier = it.background(
                 Brush.verticalGradient(
-                    colors = listOf(Color(0xFF262A34), Color(0xFF14171F))
+                    colors = listOf(
+                        AppColor.cameraPreviewFallbackTop,
+                        AppColor.cameraPreviewFallbackBottom
+                    )
                 )
             )
         )

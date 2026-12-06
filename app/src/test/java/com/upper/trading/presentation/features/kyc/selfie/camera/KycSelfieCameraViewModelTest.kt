@@ -255,11 +255,43 @@ class KycSelfieCameraViewModelTest {
         }
     }
 
+    @Test
+    fun `ConfirmUsePhoto runs upload and cached document check together and forwards cachedDocumentType`() =
+        runTest {
+            advanceUntilIdle()
+            fakeRepository.cachedDocuments = CachedKycDocuments(
+                documentType = KycIdDocumentType.PASSPORT,
+                frontKey = "cached-front",
+                frontBytes = byteArrayOf(1),
+                backKey = null,
+                backBytes = null,
+                submittedSignature = "sig"
+            )
+            viewModel.onIntent(KycSelfieCameraIntent.PhotoCaptured(byteArrayOf(4, 5, 6)))
+
+            viewModel.effect.test {
+                viewModel.onIntent(KycSelfieCameraIntent.ConfirmUsePhoto)
+                advanceUntilIdle()
+
+                assertFalse(viewModel.state.value.isUploading)
+                assertEquals(1, fakeRepository.uploadCount)
+                assertEquals(
+                    KycSelfieCameraEffect.SelfieSaved(
+                        selfieKey = "kyc/user/selfie-123.jpg",
+                        cachedDocumentType = KycIdDocumentType.PASSPORT
+                    ),
+                    awaitItem()
+                )
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
     private class FakeKycRepository : KycRepository {
         var shouldFailUpload: Boolean = false
         var lastUploadedDocType: KycPresignedDocumentType? = null
         var uploadCount: Int = 0
         var cachedSelfie: CachedKycSelfie? = null
+        var cachedDocuments: CachedKycDocuments? = null
 
         override suspend fun getKycStatus(): Result<KycStatus> = error("unused")
 
@@ -308,6 +340,6 @@ class KycSelfieCameraViewModelTest {
             signature: String
         ) {}
 
-        override suspend fun getCachedDocuments(): CachedKycDocuments? = null
+        override suspend fun getCachedDocuments(): CachedKycDocuments? = cachedDocuments
     }
 }

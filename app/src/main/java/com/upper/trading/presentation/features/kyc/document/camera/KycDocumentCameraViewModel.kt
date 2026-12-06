@@ -6,11 +6,11 @@ import com.upper.trading.R
 import com.upper.trading.core.utils.UiText
 import com.upper.trading.domain.kyc.DocumentOcrExtractor
 import com.upper.trading.domain.kyc.DocumentOcrSnapshot
-import com.upper.trading.domain.kyc.DocumentValidationFailure
-import com.upper.trading.domain.kyc.DocumentValidationSide
-import com.upper.trading.domain.kyc.DocumentValidator
 import com.upper.trading.domain.repository.KycRepository
 import com.upper.trading.domain.usecase.kyc.SubmitKycDocumentsUseCase
+import com.upper.trading.domain.validator.DocumentValidationFailure
+import com.upper.trading.domain.validator.DocumentValidationSide
+import com.upper.trading.domain.validator.DocumentValidator
 import com.upper.trading.presentation.base.BaseViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job

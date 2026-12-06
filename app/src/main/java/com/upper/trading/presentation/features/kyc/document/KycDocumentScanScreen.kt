@@ -1,9 +1,7 @@
 package com.upper.trading.presentation.features.kyc.document
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -23,7 +21,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -49,10 +46,8 @@ import com.upper.trading.presentation.navigation.StandaloneKycFlowStep
 
 @Composable
 fun KycDocumentScanRoute(
-    bypassCacheRedirect: Boolean,
     onBackClick: () -> Unit,
     onCloseClick: () -> Unit,
-    onRedirectToCachedPreview: (KycIdDocumentType) -> Unit,
     onNextClick: (KycIdDocumentType) -> Unit,
     viewModel: KycDocumentScanViewModel = hiltViewModel()
 ) {
@@ -66,10 +61,6 @@ fun KycDocumentScanRoute(
         }
     )
 
-    LaunchedEffect(bypassCacheRedirect) {
-        viewModel.onIntent(KycDocumentScanIntent.Initialize(bypassCacheRedirect))
-    }
-
     ObserveAsEvents(viewModel.effect) { effect ->
         when (effect) {
             KycDocumentScanEffect.RequestCameraPermission -> {
@@ -78,10 +69,6 @@ fun KycDocumentScanRoute(
 
             is KycDocumentScanEffect.NavigateToDocumentCamera -> {
                 onNextClick(effect.documentType)
-            }
-
-            is KycDocumentScanEffect.RedirectToCachedPreview -> {
-                onRedirectToCachedPreview(effect.documentType)
             }
         }
     }
@@ -108,15 +95,6 @@ fun KycDocumentScanScreen(
     onStartScanClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    if (state.isCheckingCache) {
-        Box(
-            modifier = modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-        )
-        return
-    }
-
     val documentOptions = remember {
         listOf(
             KycIdDocumentType.NATIONAL_ID,
@@ -240,10 +218,7 @@ fun KycDocumentScanScreen(
 private fun PreviewKycDocumentScanScreen() {
     TradingPreview {
         KycDocumentScanScreen(
-            state = KycDocumentScanState(
-                selectedDocumentType = KycIdDocumentType.NATIONAL_ID,
-                isCheckingCache = false
-            ),
+            state = KycDocumentScanState(selectedDocumentType = KycIdDocumentType.NATIONAL_ID),
             onBackClick = {},
             onCloseClick = {},
             onSelectDocumentType = {},
