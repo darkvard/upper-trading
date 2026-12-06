@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.upper.trading.data.local.db.AppDatabase
 import com.upper.trading.data.local.db.dao.CardDao
+import com.upper.trading.data.local.db.dao.TradingSnapshotDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -30,4 +31,7 @@ object DatabaseModule {
 
     @Provides
     fun provideCardDao(database: AppDatabase): CardDao = database.cardDao()
+
+    @Provides
+    fun provideTradingSnapshotDao(database: AppDatabase): TradingSnapshotDao = database.tradingSnapshotDao()
 }

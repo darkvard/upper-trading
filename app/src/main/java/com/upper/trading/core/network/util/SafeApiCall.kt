@@ -2,6 +2,7 @@ package com.upper.trading.core.network.util
 
 import com.upper.trading.core.network.model.ApiException
 import com.upper.trading.core.network.model.ErrorResponseDto
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 import retrofit2.HttpException
 import java.io.IOException
@@ -19,6 +20,8 @@ suspend inline fun <T> safeApiCall(
 ): T {
     return try {
         block()
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: HttpException) {
         val errorBody = e.response()?.errorBody()?.string()
         val parsedError = if (!errorBody.isNullOrEmpty()) {

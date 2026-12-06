@@ -10,6 +10,13 @@ import com.upper.trading.data.remote.api.CardApi
 import com.upper.trading.data.remote.api.KycApi
 import com.upper.trading.data.remote.api.ProfileApi
 import com.upper.trading.data.remote.api.SecurityApi
+import com.upper.trading.data.remote.api.WalletApi
+import com.upper.trading.data.remote.api.MarketApi
+import com.upper.trading.data.remote.api.SpotApi
+import com.upper.trading.data.remote.api.P2PApi
+import com.upper.trading.data.remote.api.StrategyApi
+import com.upper.trading.data.remote.api.AnalyticsApi
+import com.upper.trading.data.remote.api.NotificationApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -107,4 +114,39 @@ object NetworkModule {
     fun provideCardApi(retrofit: Retrofit): CardApi {
         return retrofit.create(CardApi::class.java)
     }
+
+    @Provides
+    @Singleton
+    fun provideWalletApi(retrofit: Retrofit): WalletApi =
+        retrofit.create(WalletApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideMarketApi(retrofit: Retrofit): MarketApi =
+        retrofit.create(MarketApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideSpotApi(retrofit: Retrofit): SpotApi =
+        retrofit.create(SpotApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideP2PApi(retrofit: Retrofit): P2PApi =
+        retrofit.create(P2PApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideStrategyApi(retrofit: Retrofit): StrategyApi =
+        retrofit.create(StrategyApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideAnalyticsApi(retrofit: Retrofit): AnalyticsApi =
+        retrofit.create(AnalyticsApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideNotificationApi(retrofit: Retrofit): NotificationApi =
+        retrofit.create(NotificationApi::class.java)
 }

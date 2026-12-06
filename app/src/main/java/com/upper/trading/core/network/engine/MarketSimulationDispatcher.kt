@@ -1,0 +1,36 @@
+package com.upper.trading.core.network.engine
+
+import com.upper.trading.core.network.mock.MockMarketData
+import okhttp3.Request
+import javax.inject.Inject
+
+class MarketSimulationDispatcher @Inject constructor() {
+
+    fun dispatch(request: Request): SimulationResult? = when {
+        request.matchesSimulationRoute("GET", "markets", "symbols") ->
+            SimulationResult(200, MockMarketData.LIST_TRADING_SYMBOL_RULES)
+
+        request.matchesSimulationRoute("GET", "markets", "tickers") ->
+            SimulationResult(200, when (request.url.queryParameter("category")) {
+                "FAVORITES" -> MockMarketData.LIST_FAVORITE_TICKERS
+                else -> MockMarketData.LIST_MARKET_TICKERS
+            })
+
+        request.matchesSimulationRoute("POST", "markets", "watchlist") ->
+            SimulationResult(201, "")
+
+        request.matchesSimulationRoute("DELETE", "markets", "watchlist", "*") ->
+            SimulationResult(204, "")
+
+        request.matchesSimulationRoute("GET", "markets", "symbols", "*", "candles") ->
+            SimulationResult(200, MockMarketData.GET_SYMBOL_CANDLES)
+
+        request.matchesSimulationRoute("GET", "markets", "symbols", "*", "orderbook") ->
+            SimulationResult(200, MockMarketData.GET_SYMBOL_ORDER_BOOK)
+
+        request.matchesSimulationRoute("GET", "markets", "symbols", "*", "trades") ->
+            SimulationResult(200, MockMarketData.GET_SYMBOL_RECENT_TRADES)
+
+        else -> null
+    }
+}

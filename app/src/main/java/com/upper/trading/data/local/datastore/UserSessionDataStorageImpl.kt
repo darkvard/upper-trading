@@ -8,6 +8,9 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.upper.trading.core.network.util.tradingResult
+import com.upper.trading.data.local.datasource.TradingCache
+import com.upper.trading.data.local.datastore.TradingCacheSession.Companion.tradingSessionId
 import com.upper.trading.data.local.datastore.UserSessionDataStorageImpl.PreferencesKeys.ACCESS_TOKEN
 import com.upper.trading.data.local.datastore.UserSessionDataStorageImpl.PreferencesKeys.REFRESH_TOKEN
 import com.upper.trading.di.qualifier.IoDispatcher
@@ -18,12 +21,15 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
+import java.util.UUID
 import javax.inject.Inject
+import javax.inject.Provider
 
 class UserSessionDataStorageImpl @Inject constructor(
     @param:UserSessionDataStore private val dataStore: DataStore<Preferences>,
     @param:ApplicationContext private val context: Context,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    private val tradingCache: Provider<TradingCache>,
 ) : UserSessionDataStorage {
 
     override val accessToken: Flow<String>
@@ -31,6 +37,19 @@ class UserSessionDataStorageImpl @Inject constructor(
 
     override suspend fun setAccessToken(token: String) = withContext(ioDispatcher) {
         dataStore.setPreference(ACCESS_TOKEN, token)
+    }
+
+    override suspend fun startSession(accessToken: String, refreshToken: String) {
+        withContext(ioDispatcher) {
+            var previousSession: String? = null
+            dataStore.edit { preferences ->
+                previousSession = preferences.tradingSessionId()
+                preferences[ACCESS_TOKEN] = accessToken
+                preferences[REFRESH_TOKEN] = refreshToken
+                preferences[TradingCacheSession.KEY] = UUID.randomUUID().toString()
+            }
+            previousSession?.let { session -> tradingResult { tradingCache.get().deleteSession(session) } }
+        }
     }
 
     override val refreshToken: Flow<String>
@@ -152,7 +171,10 @@ class UserSessionDataStorageImpl @Inject constructor(
 
     override suspend fun clearSession() {
         withContext(ioDispatcher) {
+            var previousSession: String? = null
             dataStore.edit { preferences ->
+                previousSession = preferences.tradingSessionId()
+                preferences.remove(TradingCacheSession.KEY)
                 preferences.remove(ACCESS_TOKEN)
                 preferences.remove(REFRESH_TOKEN)
                 preferences.remove(PreferencesKeys.HAS_PASSCODE)
@@ -169,11 +191,12 @@ class UserSessionDataStorageImpl @Inject constructor(
                 preferences.remove(PreferencesKeys.HAS_LINKED_CARD)
                 preferences.remove(PreferencesKeys.HAS_COMPLETED_CONTACT_STEP)
             }
+            previousSession?.let { session -> tradingResult { tradingCache.get().deleteSession(session) } }
         }
     }
 
     private object PreferencesKeys {
-        val ACCESS_TOKEN = stringPreferencesKey("access_token")
+        val ACCESS_TOKEN = TradingCacheSession.ACCESS_TOKEN
         val REFRESH_TOKEN = stringPreferencesKey("refresh_token")
         val BALANCE_HIDDEN = booleanPreferencesKey("is_balance_hidden")
         val BIOMETRIC_ENABLED = booleanPreferencesKey("is_biometric_enabled")

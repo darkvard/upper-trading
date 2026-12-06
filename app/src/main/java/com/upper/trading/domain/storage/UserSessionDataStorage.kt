@@ -7,6 +7,11 @@ interface UserSessionDataStorage {
 
     suspend fun setAccessToken(token: String)
 
+    suspend fun startSession(accessToken: String, refreshToken: String) {
+        setAccessToken(accessToken)
+        setRefreshToken(refreshToken)
+    }
+
     val refreshToken: Flow<String>
 
     suspend fun setRefreshToken(token: String)
