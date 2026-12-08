@@ -1,4 +1,4 @@
-package com.upper.trading.presentation.features.home
+package com.upper.trading.presentation.features.main
 
 import android.content.Intent
 import android.os.Bundle
@@ -33,7 +33,7 @@ import com.upper.trading.presentation.theme.TradingTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
- * [HomeActivity] extends [FragmentActivity] instead of [androidx.activity.ComponentActivity].
+ * [MainActivity] extends [FragmentActivity] instead of [androidx.activity.ComponentActivity].
  *
  * WHY FragmentActivity?
  * AndroidX Biometric (`androidx.biometric:biometric`) explicitly requires a [FragmentActivity]
@@ -44,9 +44,9 @@ import dagger.hilt.android.AndroidEntryPoint
  * but for the native system biometric dialogs [BiometricPrompt], FragmentActivity is mandatory).
  */
 @AndroidEntryPoint
-class HomeActivity : FragmentActivity() {
+class MainActivity : FragmentActivity() {
 
-    private val viewModel: HomeViewModel by viewModels()
+    private val viewModel: MainActivityViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()

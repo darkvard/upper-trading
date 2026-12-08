@@ -29,7 +29,7 @@ class SplashViewModel @Inject constructor(
             delay(1000)
 
             if (isCompleted) {
-                sendEffect(SplashEffect.NavigateHomeTrade)
+                sendEffect(SplashEffect.NavigateMainShell)
             } else {
                 sendEffect(SplashEffect.NavigateOnboardingTheme)
             }

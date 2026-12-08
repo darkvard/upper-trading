@@ -29,7 +29,9 @@ import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.data.local.datasource.CountryLocalDataSource
 import com.upper.trading.domain.model.Country
-import com.upper.trading.presentation.components.shimmer.AppShimmerBox
+import com.upper.trading.presentation.components.shimmer.LoadingContent
+import com.upper.trading.presentation.components.shimmer.SharedShimmer
+import com.upper.trading.presentation.components.shimmer.ShimmerShapeSlot
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.toImmutableMap
@@ -112,28 +114,31 @@ private fun CountryShimmerContent(
         )
     }
 
-    LazyColumn(
-        modifier = modifier,
-        userScrollEnabled = false,
-        verticalArrangement = Arrangement.spacedBy(style.countryListSpacing)
-    ) {
-        item(key = "SHIMMER_POPULAR") {
-            CountryPopularSectionShimmer(style = style)
-        }
-
-        shimmerSections.forEachIndexed { sectionIndex, nameWidths ->
-            item(key = "SHIMMER_HEADER_$sectionIndex") {
-                CountryGroupHeaderShimmer(style = style)
+    LoadingContent(modifier) { shimmer, loadingModifier ->
+        LazyColumn(
+            modifier = loadingModifier,
+            userScrollEnabled = false,
+            verticalArrangement = Arrangement.spacedBy(style.countryListSpacing)
+        ) {
+            item(key = "SHIMMER_POPULAR") {
+                CountryPopularSectionShimmer(shimmer = shimmer, style = style)
             }
 
-            items(
-                count = nameWidths.size,
-                key = { rowIndex -> "SHIMMER_ROW_${sectionIndex}_$rowIndex" }
-            ) { rowIndex ->
-                CountryRowItemShimmer(
-                    nameWidth = nameWidths[rowIndex],
-                    style = style
-                )
+            shimmerSections.forEachIndexed { sectionIndex, nameWidths ->
+                item(key = "SHIMMER_HEADER_$sectionIndex") {
+                    CountryGroupHeaderShimmer(shimmer = shimmer, style = style)
+                }
+
+                items(
+                    count = nameWidths.size,
+                    key = { rowIndex -> "SHIMMER_ROW_${sectionIndex}_$rowIndex" }
+                ) { rowIndex ->
+                    CountryRowItemShimmer(
+                        shimmer = shimmer,
+                        nameWidth = nameWidths[rowIndex],
+                        style = style
+                    )
+                }
             }
         }
     }
@@ -142,6 +147,7 @@ private fun CountryShimmerContent(
 /** Shimmer skeleton matching the Popular Countries header, chips, and divider. */
 @Composable
 private fun CountryPopularSectionShimmer(
+    shimmer: SharedShimmer,
     style: CountryBottomSheetStyle,
     modifier: Modifier = Modifier
 ) {
@@ -160,6 +166,7 @@ private fun CountryPopularSectionShimmer(
         ) {
             listOf(52.dp, 44.dp, 36.dp, 40.dp, 86.dp).forEach { chipWidth ->
                 PopularCountryChipShimmer(
+                    shimmer = shimmer,
                     labelWidth = chipWidth,
                     style = style
                 )
@@ -176,6 +183,7 @@ private fun CountryPopularSectionShimmer(
 /** Shimmer skeleton matching the alphabetical group sticky header. */
 @Composable
 private fun CountryGroupHeaderShimmer(
+    shimmer: SharedShimmer,
     style: CountryBottomSheetStyle,
     modifier: Modifier = Modifier
 ) {
@@ -188,7 +196,8 @@ private fun CountryGroupHeaderShimmer(
                 horizontal = style.itemRowPaddingHorizontal
             )
     ) {
-        AppShimmerBox(
+        ShimmerShapeSlot(
+            shimmer = shimmer,
             modifier = Modifier.size(width = 14.dp, height = 16.dp),
             shape = RoundedCornerShape(4.dp)
         )

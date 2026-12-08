@@ -31,7 +31,7 @@ object OnboardingThemeDefault {
 @Composable
 fun OnboardingThemeRoute(
     onNavigateToIntro: () -> Unit,
-    onNavigateToHomeTrade: () -> Unit = {},
+    onNavigateToMainShell: () -> Unit = {},
     isSystemDark: Boolean = isSystemInDarkTheme(),
     viewModel: OnboardingViewModel = hiltViewModel(
         creationCallback = { factory: OnboardingViewModel.Factory ->
@@ -50,8 +50,8 @@ fun OnboardingThemeRoute(
             OnboardingEffect.NavigateOnboardingIntro -> {
                 onNavigateToIntro()
             }
-            OnboardingEffect.NavigateHomeTrade -> {
-                onNavigateToHomeTrade()
+            OnboardingEffect.NavigateMainShell -> {
+                onNavigateToMainShell()
             }
             else -> Unit
         }

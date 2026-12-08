@@ -49,6 +49,7 @@ import com.upper.trading.presentation.components.bottomsheet.card.CardBrandBotto
 import com.upper.trading.presentation.components.bottomsheet.card.CardBrandIcon
 import com.upper.trading.presentation.components.button.AppPrimaryButton
 import com.upper.trading.presentation.components.layout.ProgressBarActionLayout
+import com.upper.trading.presentation.components.shimmer.LoadingContent
 import com.upper.trading.presentation.components.state.LocalAppState
 import com.upper.trading.presentation.components.textfield.AppTextField
 import com.upper.trading.presentation.components.textfield.DropdownChevronIcon
@@ -248,119 +249,121 @@ private fun AddCardContent(
         onCloseClick = onCloseClick,
         modifier = modifier
     ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(top = 24.dp, start = 16.dp, end = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
-        ) {
-            Column {
-                Text(
-                    text = stringResource(R.string.add_card),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.add_card_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            AppTextField(
-                state = inputState.cardNumber,
-                enabled = !uiState.isInitialLoading,
-                isLoading = uiState.isInitialLoading,
-                label = stringResource(R.string.card_number),
-                placeholder = uiState.selectedBrand.type.placeholderHint,
-                isError = uiState.errorCardNumber != null,
-                errorMessage = uiState.errorCardNumber?.asString(),
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Number,
-                    imeAction = ImeAction.Next
-                ),
-                leadingContent = {
-                    CardBrandIcon(
-                        iconRes = uiState.selectedBrand.iconRes,
-                        contentDescription = uiState.selectedBrand.displayName,
-                        modifier = Modifier
-                            .size(width = 28.dp, height = 20.dp)
-                            .bounceClick(enabled = !uiState.isInitialLoading) {
-                                onIntent(AddCardIntent.ToggleCardBrandBottomSheet)
-                            }
+        LoadingContent(enabled = uiState.isInitialLoading) { _, _ ->
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = 24.dp, start = 16.dp, end = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(24.dp)
+            ) {
+                Column {
+                    Text(
+                        text = stringResource(R.string.add_card),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onBackground
                     )
-                },
-                trailingContent = {
-                    DropdownChevronIcon(
-                        isExpanded = uiState.isShowCardBrandBottomSheet,
-                        onClick = { onIntent(AddCardIntent.ToggleCardBrandBottomSheet) },
-                        enabled = !uiState.isInitialLoading,
-                        expandDescription = stringResource(R.string.select_card_type),
-                        collapseDescription = stringResource(R.string.select_card_type)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(R.string.add_card_desc),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-            )
 
-            AppTextField(
-                state = inputState.name,
-                enabled = !uiState.isInitialLoading,
-                isLoading = uiState.isInitialLoading,
-                label = stringResource(R.string.name_on_card),
-                placeholder = stringResource(R.string.name_on_card).uppercase(),
-                isError = uiState.errorName != null,
-                errorMessage = uiState.errorName?.asString(),
-                inputTransformation = InputTransformation.allCaps(Locale.current),
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.Characters,
-                    imeAction = ImeAction.Next
-                )
-            )
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
                 AppTextField(
-                    state = inputState.exp,
+                    state = inputState.cardNumber,
                     enabled = !uiState.isInitialLoading,
                     isLoading = uiState.isInitialLoading,
-                    label = stringResource(R.string.expiry_date),
-                    placeholder = stringResource(R.string.expiry_date_hint),
-                    isError = uiState.errorExp != null,
-                    errorMessage = uiState.errorExp?.asString(),
+                    label = stringResource(R.string.card_number),
+                    placeholder = uiState.selectedBrand.type.placeholderHint,
+                    isError = uiState.errorCardNumber != null,
+                    errorMessage = uiState.errorCardNumber?.asString(),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Number,
                         imeAction = ImeAction.Next
                     ),
-                    modifier = Modifier.weight(1f)
+                    leadingContent = {
+                        CardBrandIcon(
+                            iconRes = uiState.selectedBrand.iconRes,
+                            contentDescription = uiState.selectedBrand.displayName,
+                            modifier = Modifier
+                                .size(width = 28.dp, height = 20.dp)
+                                .bounceClick(enabled = !uiState.isInitialLoading) {
+                                    onIntent(AddCardIntent.ToggleCardBrandBottomSheet)
+                                }
+                        )
+                    },
+                    trailingContent = {
+                        DropdownChevronIcon(
+                            isExpanded = uiState.isShowCardBrandBottomSheet,
+                            onClick = { onIntent(AddCardIntent.ToggleCardBrandBottomSheet) },
+                            enabled = !uiState.isInitialLoading,
+                            expandDescription = stringResource(R.string.select_card_type),
+                            collapseDescription = stringResource(R.string.select_card_type)
+                        )
+                    }
                 )
 
                 AppTextField(
-                    state = inputState.cvv,
+                    state = inputState.name,
                     enabled = !uiState.isInitialLoading,
                     isLoading = uiState.isInitialLoading,
-                    label = stringResource(R.string.security_code),
-                    placeholder = stringResource(R.string.security_code_hint),
-                    isError = uiState.errorCvv != null,
-                    errorMessage = uiState.errorCvv?.asString(),
+                    label = stringResource(R.string.name_on_card),
+                    placeholder = stringResource(R.string.name_on_card).uppercase(),
+                    isError = uiState.errorName != null,
+                    errorMessage = uiState.errorName?.asString(),
+                    inputTransformation = InputTransformation.allCaps(Locale.current),
                     keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number,
-                        imeAction = ImeAction.Done
-                    ),
-                    modifier = Modifier.weight(1f)
+                        capitalization = KeyboardCapitalization.Characters,
+                        imeAction = ImeAction.Next
+                    )
                 )
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    AppTextField(
+                        state = inputState.exp,
+                        enabled = !uiState.isInitialLoading,
+                        isLoading = uiState.isInitialLoading,
+                        label = stringResource(R.string.expiry_date),
+                        placeholder = stringResource(R.string.expiry_date_hint),
+                        isError = uiState.errorExp != null,
+                        errorMessage = uiState.errorExp?.asString(),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number,
+                            imeAction = ImeAction.Next
+                        ),
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    AppTextField(
+                        state = inputState.cvv,
+                        enabled = !uiState.isInitialLoading,
+                        isLoading = uiState.isInitialLoading,
+                        label = stringResource(R.string.security_code),
+                        placeholder = stringResource(R.string.security_code_hint),
+                        isError = uiState.errorCvv != null,
+                        errorMessage = uiState.errorCvv?.asString(),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number,
+                            imeAction = ImeAction.Done
+                        ),
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                Spacer(modifier = Modifier.weight(1f))
+
+                AppPrimaryButton(
+                    text = stringResource(R.string.continue_action),
+                    enabled = uiState.isContinueEnabled,
+                    isLoading = uiState.isLoading,
+                    onClick = { onIntent(AddCardIntent.Submit) }
+                )
+                Spacer(modifier = Modifier.height(16.dp))
             }
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            AppPrimaryButton(
-                text = stringResource(R.string.continue_action),
-                enabled = uiState.isContinueEnabled,
-                isLoading = uiState.isLoading,
-                onClick = { onIntent(AddCardIntent.Submit) }
-            )
-            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
@@ -368,9 +371,20 @@ private fun AddCardContent(
 @ThemePreviews
 @Composable
 fun PreviewAddCardScreen() {
+    AddCardScreenPreview(isLoading = false)
+}
+
+@ThemePreviews
+@Composable
+private fun PreviewAddCardScreenLoading() {
+    AddCardScreenPreview(isLoading = true)
+}
+
+@Composable
+private fun AddCardScreenPreview(isLoading: Boolean) {
     TradingPreview {
         AddCardScreen(
-            uiState = AddCardState(),
+            uiState = AddCardState(isInitialLoading = isLoading),
             inputState = CardInfoInputState(
                 cardNumber = rememberTextFieldState(),
                 name = rememberTextFieldState(),

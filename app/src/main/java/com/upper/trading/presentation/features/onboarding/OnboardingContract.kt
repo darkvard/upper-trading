@@ -28,7 +28,7 @@ sealed interface OnboardingIntent : UiIntent {
 sealed interface OnboardingEffect: UiEffect {
     data object NavigateOnboardingIntro: OnboardingEffect
     data object NavigateOnboardingRegistration: OnboardingEffect
-    data object NavigateHomeTrade: OnboardingEffect
+    data object NavigateMainShell: OnboardingEffect
     data object NavigateAuthSignIn: OnboardingEffect
     data object NavigateAuthSignUp: OnboardingEffect
 }

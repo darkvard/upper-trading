@@ -48,6 +48,7 @@ import com.upper.trading.presentation.components.button.AppPrimaryButton
 import com.upper.trading.presentation.components.layout.ProgressBarActionLayout
 import com.upper.trading.presentation.components.layout.ProgressBarState
 import com.upper.trading.presentation.components.state.LocalAppState
+import com.upper.trading.presentation.components.shimmer.LoadingContent
 import com.upper.trading.presentation.components.textfield.AppTextField
 import com.upper.trading.presentation.features.account.components.showAccountSetupCancelDialog
 import com.upper.trading.presentation.navigation.StandaloneAccountSetupFlowStep
@@ -271,70 +272,72 @@ fun AccountPersonalContent(
                 modifier = Modifier.padding(top = 8.dp, end = 32.dp)
             )
 
-            AppTextField(
-                state = fullNameState,
-                enabled = !state.isInitialLoading,
-                isLoading = state.isInitialLoading,
-                label = stringResource(R.string.full_name_label),
-                placeholder = stringResource(R.string.full_name_placeholder),
-                isError = state.fullNameError != null,
-                errorMessage = state.fullNameError?.asString(),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                modifier = Modifier.padding(top = 24.dp)
-            )
-
-            AppTextField(
-                state = usernameState,
-                enabled = !state.isInitialLoading,
-                isLoading = state.isInitialLoading,
-                label = stringResource(R.string.username_label),
-                placeholder = stringResource(R.string.username_placeholder),
-                isError = state.usernameError != null,
-                errorMessage = state.usernameError?.asString(),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                leadingContent = {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_at_sign),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                },
-                modifier = Modifier.padding(top = 16.dp)
-            )
-
-            Box(modifier = Modifier.padding(top = 16.dp)) {
+            LoadingContent(enabled = state.isInitialLoading) { _, _ ->
                 AppTextField(
-                    state = dobState,
-                    enabled = false,
+                    state = fullNameState,
+                    enabled = !state.isInitialLoading,
                     isLoading = state.isInitialLoading,
-                    label = stringResource(R.string.date_of_birth_label),
-                    placeholder = stringResource(R.string.date_of_birth_placeholder),
-                    isError = state.dobError != null,
-                    errorMessage = state.dobError?.asString(),
+                    label = stringResource(R.string.full_name_label),
+                    placeholder = stringResource(R.string.full_name_placeholder),
+                    isError = state.fullNameError != null,
+                    errorMessage = state.fullNameError?.asString(),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    modifier = Modifier.padding(top = 24.dp)
+                )
+
+                AppTextField(
+                    state = usernameState,
+                    enabled = !state.isInitialLoading,
+                    isLoading = state.isInitialLoading,
+                    label = stringResource(R.string.username_label),
+                    placeholder = stringResource(R.string.username_placeholder),
+                    isError = state.usernameError != null,
+                    errorMessage = state.usernameError?.asString(),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                     leadingContent = {
                         Icon(
-                            painter = painterResource(R.drawable.ic_input_calendar),
+                            painter = painterResource(R.drawable.ic_at_sign),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                    }
+                    },
+                    modifier = Modifier.padding(top = 16.dp)
                 )
-                // Overlay intercepts taps so BasicTextField(enabled = false) does not swallow pointer events.
-                val focusManager = LocalFocusManager.current
-                val keyboardController = LocalSoftwareKeyboardController.current
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .bounceClick(
-                            onCLick = {
-                                if (!state.isInitialLoading) {
-                                    focusManager.clearFocus(force = true)
-                                    keyboardController?.hide()
-                                    onIntent(AccountPersonalIntent.ToggleDatePicker)
+
+                Box(modifier = Modifier.padding(top = 16.dp)) {
+                    AppTextField(
+                        state = dobState,
+                        enabled = false,
+                        isLoading = state.isInitialLoading,
+                        label = stringResource(R.string.date_of_birth_label),
+                        placeholder = stringResource(R.string.date_of_birth_placeholder),
+                        isError = state.dobError != null,
+                        errorMessage = state.dobError?.asString(),
+                        leadingContent = {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_input_calendar),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    )
+                    // Overlay intercepts taps so BasicTextField(enabled = false) does not swallow pointer events.
+                    val focusManager = LocalFocusManager.current
+                    val keyboardController = LocalSoftwareKeyboardController.current
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .bounceClick(
+                                onCLick = {
+                                    if (!state.isInitialLoading) {
+                                        focusManager.clearFocus(force = true)
+                                        keyboardController?.hide()
+                                        onIntent(AccountPersonalIntent.ToggleDatePicker)
+                                    }
                                 }
-                            }
-                        )
-                )
+                            )
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.weight(1f))
@@ -353,9 +356,20 @@ fun AccountPersonalContent(
 @ThemePreviews
 @Composable
 private fun PreviewAccountPersonalScreen() {
+    AccountPersonalScreenPreview(isLoading = false)
+}
+
+@ThemePreviews
+@Composable
+private fun PreviewAccountPersonalScreenLoading() {
+    AccountPersonalScreenPreview(isLoading = true)
+}
+
+@Composable
+private fun AccountPersonalScreenPreview(isLoading: Boolean) {
     TradingPreview {
         AccountPersonalScreen(
-            state = AccountPersonalState(),
+            state = AccountPersonalState(isInitialLoading = isLoading),
             fullNameState = rememberTextFieldState(),
             usernameState = rememberTextFieldState(),
             dobState = rememberTextFieldState(),

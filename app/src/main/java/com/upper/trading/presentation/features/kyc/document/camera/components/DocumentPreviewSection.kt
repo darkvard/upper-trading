@@ -48,7 +48,8 @@ import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.core.utils.bounceClick
 import com.upper.trading.domain.model.KycIdDocumentType
 import com.upper.trading.presentation.components.button.AppPrimaryButton
-import com.upper.trading.presentation.components.shimmer.AppShimmerBox
+import com.upper.trading.presentation.components.shimmer.LoadingContent
+import com.upper.trading.presentation.components.shimmer.ShimmerShapeSlot
 import com.upper.trading.presentation.components.tab.AppSegmentedControl
 import com.upper.trading.presentation.features.kyc.document.camera.DocumentScanSide
 import com.upper.trading.presentation.features.kyc.document.camera.KycDocumentCameraState
@@ -163,10 +164,13 @@ fun DocumentPreviewSection(
                     )
             ) {
                 if (state.isCheckingCache) {
-                    AppShimmerBox(
-                        modifier = Modifier.fillMaxSize(),
-                        shape = RoundedCornerShape(16.dp)
-                    )
+                    LoadingContent { shimmer, _ ->
+                        ShimmerShapeSlot(
+                            shimmer = shimmer,
+                            modifier = Modifier.fillMaxSize(),
+                            shape = RoundedCornerShape(16.dp)
+                        )
+                    }
                 } else if (decodedBitmap != null) {
                     Image(
                         bitmap = decodedBitmap,

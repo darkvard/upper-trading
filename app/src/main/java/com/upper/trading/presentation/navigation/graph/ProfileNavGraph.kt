@@ -21,7 +21,7 @@ fun EntryProviderScope<AppNavKey>.profileGraph(navigator: Navigator<AppNavKey>) 
     setupHubEntry<ProfileNavKey.SetupHub> {
         AccountSetupHubRoute(
             onBackClick = { navigator.pop() },
-            onCloseClick = { navigator.replaceAll(MainNavKey.Trade) },
+            onCloseClick = { navigator.replaceAll(MainNavKey.Shell) },
             onNavigateToProfile = {
                 navigator.push(ProfileNavKey.AccountSetup(isStandalone = true))
             },
@@ -50,8 +50,8 @@ fun EntryProviderScope<AppNavKey>.profileGraph(navigator: Navigator<AppNavKey>) 
 
     entry<ProfileNavKey.Welcome> {
         AccountWelcomeRoute(
-            onSkipClick = { navigator.replaceAll(MainNavKey.Trade) },
-            onGetStartedClick = { navigator.replaceAll(MainNavKey.Trade) }
+            onSkipClick = { navigator.replaceAll(MainNavKey.Shell) },
+            onGetStartedClick = { navigator.replaceAll(MainNavKey.Shell) }
         )
     }
 

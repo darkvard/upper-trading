@@ -33,7 +33,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.upper.trading.R
 import com.upper.trading.domain.model.CardBrand
-import com.upper.trading.presentation.components.shimmer.AppShimmerBox
+import com.upper.trading.presentation.components.shimmer.SharedShimmer
+import com.upper.trading.presentation.components.shimmer.ShimmerShapeSlot
 
 @Composable
 fun PopularCardChip(
@@ -175,7 +176,8 @@ fun CardBrandIcon(
 
 /** Shimmer skeleton matching [PopularCardChip] dimensions, border, and padding. */
 @Composable
-fun PopularCardChipShimmer(
+internal fun PopularCardChipShimmer(
+    shimmer: SharedShimmer,
     labelWidth: Dp,
     modifier: Modifier = Modifier,
     style: CardBrandBottomSheetStyle = CardBrandBottomSheetDefaults.style
@@ -197,11 +199,13 @@ fun PopularCardChipShimmer(
         horizontalArrangement = Arrangement.spacedBy(style.itemChipSpacing),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AppShimmerBox(
+        ShimmerShapeSlot(
+            shimmer = shimmer,
             modifier = Modifier.size(width = style.itemChipIconWidth, height = style.itemChipIconHeight),
             shape = RoundedCornerShape(3.dp)
         )
-        AppShimmerBox(
+        ShimmerShapeSlot(
+            shimmer = shimmer,
             modifier = Modifier
                 .width(labelWidth)
                 .height(14.dp),
@@ -212,7 +216,8 @@ fun PopularCardChipShimmer(
 
 /** Shimmer skeleton matching [CardBrandRowItem] dimensions, spacing, and padding. */
 @Composable
-fun CardBrandRowItemShimmer(
+internal fun CardBrandRowItemShimmer(
+    shimmer: SharedShimmer,
     nameWidth: Dp,
     modifier: Modifier = Modifier,
     style: CardBrandBottomSheetStyle = CardBrandBottomSheetDefaults.style
@@ -227,14 +232,16 @@ fun CardBrandRowItemShimmer(
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AppShimmerBox(
+        ShimmerShapeSlot(
+            shimmer = shimmer,
             modifier = Modifier.size(width = style.itemRowIconWidth, height = style.itemRowIconHeight),
             shape = RoundedCornerShape(3.dp)
         )
 
         Spacer(modifier = Modifier.width(style.itemRowSpacing))
 
-        AppShimmerBox(
+        ShimmerShapeSlot(
+            shimmer = shimmer,
             modifier = Modifier
                 .width(nameWidth)
                 .height(16.dp),
@@ -243,7 +250,8 @@ fun CardBrandRowItemShimmer(
 
         Spacer(modifier = Modifier.weight(1f))
 
-        AppShimmerBox(
+        ShimmerShapeSlot(
+            shimmer = shimmer,
             modifier = Modifier.size(width = 36.dp, height = 14.dp),
             shape = RoundedCornerShape(4.dp)
         )

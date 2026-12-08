@@ -25,7 +25,9 @@ import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.core.utils.bounceClick
 import com.upper.trading.domain.model.Country
-import com.upper.trading.presentation.components.shimmer.AppShimmerBox
+import com.upper.trading.presentation.components.shimmer.LoadingContent
+import com.upper.trading.presentation.components.shimmer.SharedShimmer
+import com.upper.trading.presentation.components.shimmer.ShimmerShapeSlot
 import com.upper.trading.presentation.components.textfield.CountryDropdownIcon
 
 /** Displays the labeled country picker field with inner shimmer content while loading. */
@@ -63,7 +65,9 @@ fun CountrySelectorField(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             if (isLoading) {
-                CountrySelectorFieldShimmerContent()
+                LoadingContent { shimmer, _ ->
+                    CountrySelectorFieldShimmerContent(shimmer)
+                }
             } else {
                 Image(
                     painter = painterResource(selectedCountry.flagRes),
@@ -88,18 +92,21 @@ fun CountrySelectorField(
 
 /** Shimmer skeleton for the inner content of [CountrySelectorField]. */
 @Composable
-private fun RowScope.CountrySelectorFieldShimmerContent() {
-    AppShimmerBox(
+private fun RowScope.CountrySelectorFieldShimmerContent(shimmer: SharedShimmer) {
+    ShimmerShapeSlot(
+        shimmer = shimmer,
         modifier = Modifier.size(width = 24.dp, height = 18.dp),
         shape = RoundedCornerShape(4.dp)
     )
-    AppShimmerBox(
+    ShimmerShapeSlot(
+        shimmer = shimmer,
         modifier = Modifier
             .weight(1f)
             .height(14.dp),
         shape = RoundedCornerShape(4.dp)
     )
-    AppShimmerBox(
+    ShimmerShapeSlot(
+        shimmer = shimmer,
         modifier = Modifier.size(18.dp),
         shape = RoundedCornerShape(4.dp)
     )

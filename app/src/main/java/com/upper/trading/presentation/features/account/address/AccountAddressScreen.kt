@@ -54,6 +54,7 @@ import com.upper.trading.presentation.components.bottomsheet.country.CountryBott
 import com.upper.trading.presentation.components.button.AppPrimaryButton
 import com.upper.trading.presentation.components.layout.ProgressBarActionLayout
 import com.upper.trading.presentation.components.layout.ProgressBarState
+import com.upper.trading.presentation.components.shimmer.LoadingContent
 import com.upper.trading.presentation.components.state.LocalAppState
 import com.upper.trading.presentation.components.textfield.AppTextField
 import com.upper.trading.presentation.features.account.address.component.CountrySelectorField
@@ -258,82 +259,84 @@ fun AccountAddressContent(
         onCloseClick = onCloseClick,
         modifier = modifier
     ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.home_address_title),
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.padding(top = 24.dp)
-            )
+        LoadingContent(enabled = state.isInitialLoading) { _, _ ->
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.home_address_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.padding(top = 24.dp)
+                )
 
-            Text(
-                text = stringResource(R.string.account_setup_id_accuracy_desc),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp, end = 32.dp)
-            )
+                Text(
+                    text = stringResource(R.string.account_setup_id_accuracy_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp, end = 32.dp)
+                )
 
-            CountrySelectorField(
-                selectedCountry = state.country.defaultCountry,
-                isExpanded = state.isShowCountryBottomSheet,
-                isLoading = state.isInitialLoading,
-                onToggleBottomSheet = { onIntent(AccountAddressIntent.ToggleCountryBottomSheetVisibility) },
-                modifier = Modifier.padding(top = 24.dp)
-            )
+                CountrySelectorField(
+                    selectedCountry = state.country.defaultCountry,
+                    isExpanded = state.isShowCountryBottomSheet,
+                    isLoading = state.isInitialLoading,
+                    onToggleBottomSheet = { onIntent(AccountAddressIntent.ToggleCountryBottomSheetVisibility) },
+                    modifier = Modifier.padding(top = 24.dp)
+                )
 
-            AppTextField(
-                state = cityState,
-                enabled = !state.isInitialLoading,
-                isLoading = state.isInitialLoading,
-                label = stringResource(R.string.city_label),
-                placeholder = stringResource(R.string.city_placeholder),
-                isError = state.cityError != null,
-                errorMessage = state.cityError?.asString(),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                modifier = Modifier.padding(top = 16.dp)
-            )
+                AppTextField(
+                    state = cityState,
+                    enabled = !state.isInitialLoading,
+                    isLoading = state.isInitialLoading,
+                    label = stringResource(R.string.city_label),
+                    placeholder = stringResource(R.string.city_placeholder),
+                    isError = state.cityError != null,
+                    errorMessage = state.cityError?.asString(),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    modifier = Modifier.padding(top = 16.dp)
+                )
 
-            AppTextField(
-                state = addressLineState,
-                enabled = !state.isInitialLoading,
-                isLoading = state.isInitialLoading,
-                label = stringResource(R.string.address_line_label),
-                placeholder = stringResource(R.string.address_line_placeholder),
-                isError = state.addressLineError != null,
-                errorMessage = state.addressLineError?.asString(),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                modifier = Modifier.padding(top = 16.dp)
-            )
+                AppTextField(
+                    state = addressLineState,
+                    enabled = !state.isInitialLoading,
+                    isLoading = state.isInitialLoading,
+                    label = stringResource(R.string.address_line_label),
+                    placeholder = stringResource(R.string.address_line_placeholder),
+                    isError = state.addressLineError != null,
+                    errorMessage = state.addressLineError?.asString(),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    modifier = Modifier.padding(top = 16.dp)
+                )
 
-            AppTextField(
-                state = postcodeState,
-                enabled = !state.isInitialLoading,
-                isLoading = state.isInitialLoading,
-                label = stringResource(R.string.postcode_label),
-                placeholder = stringResource(R.string.postcode_placeholder),
-                isError = state.postcodeError != null,
-                errorMessage = state.postcodeError?.asString(),
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Number,
-                    imeAction = ImeAction.Done
-                ),
-                modifier = Modifier.padding(top = 16.dp)
-            )
+                AppTextField(
+                    state = postcodeState,
+                    enabled = !state.isInitialLoading,
+                    isLoading = state.isInitialLoading,
+                    label = stringResource(R.string.postcode_label),
+                    placeholder = stringResource(R.string.postcode_placeholder),
+                    isError = state.postcodeError != null,
+                    errorMessage = state.postcodeError?.asString(),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Done
+                    ),
+                    modifier = Modifier.padding(top = 16.dp)
+                )
 
-            Spacer(modifier = Modifier.weight(1f))
+                Spacer(modifier = Modifier.weight(1f))
 
-            AppPrimaryButton(
-                text = stringResource(R.string.continue_action),
-                enabled = state.isContinueEnabled,
-                isLoading = state.isLoading,
-                onClick = { onIntent(AccountAddressIntent.Submit) },
-                modifier = Modifier.padding(top = 24.dp, bottom = 24.dp)
-            )
+                AppPrimaryButton(
+                    text = stringResource(R.string.continue_action),
+                    enabled = state.isContinueEnabled,
+                    isLoading = state.isLoading,
+                    onClick = { onIntent(AccountAddressIntent.Submit) },
+                    modifier = Modifier.padding(top = 24.dp, bottom = 24.dp)
+                )
+            }
         }
     }
 }
@@ -341,9 +344,20 @@ fun AccountAddressContent(
 @ThemePreviews
 @Composable
 private fun PreviewAccountAddressScreen() {
+    AccountAddressScreenPreview(isLoading = false)
+}
+
+@ThemePreviews
+@Composable
+private fun PreviewAccountAddressScreenLoading() {
+    AccountAddressScreenPreview(isLoading = true)
+}
+
+@Composable
+private fun AccountAddressScreenPreview(isLoading: Boolean) {
     TradingPreview {
         AccountAddressScreen(
-            state = AccountAddressState(),
+            state = AccountAddressState(isInitialLoading = isLoading),
             cityState = rememberTextFieldState(),
             addressLineState = rememberTextFieldState(),
             postcodeState = rememberTextFieldState(),

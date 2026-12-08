@@ -29,7 +29,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.upper.trading.presentation.components.shimmer.AppShimmerBox
+import com.upper.trading.presentation.components.shimmer.LoadingContent
+import com.upper.trading.presentation.components.shimmer.SharedShimmer
+import com.upper.trading.presentation.components.shimmer.ShimmerShapeSlot
 
 @Stable
 internal interface AppTextFieldScope {
@@ -123,10 +125,13 @@ internal fun InputTextFieldFrame(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (isLoading) {
-            InputTextFieldFrameShimmer(
-                hasLeading = leadingContent != null,
-                hasTrailing = trailingContent != null
-            )
+            LoadingContent { shimmer, _ ->
+                InputTextFieldFrameShimmer(
+                    shimmer = shimmer,
+                    hasLeading = leadingContent != null,
+                    hasTrailing = trailingContent != null
+                )
+            }
         } else {
             if (leadingContent != null) leadingContent()
 
@@ -146,11 +151,13 @@ internal fun InputTextFieldFrame(
 /** Shimmer skeleton inside [InputTextFieldFrame] preserving leading/trailing slots. */
 @Composable
 private fun RowScope.InputTextFieldFrameShimmer(
+    shimmer: SharedShimmer,
     hasLeading: Boolean,
     hasTrailing: Boolean
 ) {
     if (hasLeading) {
-        AppShimmerBox(
+        ShimmerShapeSlot(
+            shimmer = shimmer,
             modifier = Modifier.size(20.dp),
             shape = CircleShape
         )
@@ -162,7 +169,8 @@ private fun RowScope.InputTextFieldFrameShimmer(
             .fillMaxHeight(),
         contentAlignment = Alignment.CenterStart
     ) {
-        AppShimmerBox(
+        ShimmerShapeSlot(
+            shimmer = shimmer,
             modifier = Modifier
                 .fillMaxWidth(0.55f)
                 .height(14.dp),
@@ -171,7 +179,8 @@ private fun RowScope.InputTextFieldFrameShimmer(
     }
 
     if (hasTrailing) {
-        AppShimmerBox(
+        ShimmerShapeSlot(
+            shimmer = shimmer,
             modifier = Modifier.size(20.dp),
             shape = CircleShape
         )

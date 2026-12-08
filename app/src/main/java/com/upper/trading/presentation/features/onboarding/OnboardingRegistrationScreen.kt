@@ -41,7 +41,7 @@ object RegistrationDefault {
 fun OnboardingRegistrationRoute(
     onNavigateToSignIn: () -> Unit,
     onNavigateToSignUp: () -> Unit,
-    onNavigateToHomeTrade: () -> Unit = {},
+    onNavigateToMainShell: () -> Unit = {},
     viewModel: OnboardingViewModel = hiltViewModel(
         creationCallback = { factory: OnboardingViewModel.Factory ->
             factory.create(isSystemDarkTheme = false)
@@ -52,7 +52,7 @@ fun OnboardingRegistrationRoute(
         when (effect) {
             OnboardingEffect.NavigateAuthSignUp -> onNavigateToSignUp()
             OnboardingEffect.NavigateAuthSignIn -> onNavigateToSignIn()
-            OnboardingEffect.NavigateHomeTrade -> onNavigateToHomeTrade()
+            OnboardingEffect.NavigateMainShell -> onNavigateToMainShell()
             else -> Unit
         }
     }

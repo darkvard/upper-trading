@@ -13,7 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
-import com.upper.trading.presentation.components.shimmer.AppShimmerBox
+import com.upper.trading.presentation.components.shimmer.LoadingContent
+import com.upper.trading.presentation.components.shimmer.ShimmerShapeSlot
 
 /** Shimmer skeleton matching the header and card list rows while linked cards load. */
 @Composable
@@ -21,17 +22,20 @@ fun ListCardShimmerContent(
     modifier: Modifier = Modifier,
     rowCount: Int = 3
 ) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        AppShimmerBox(
-            modifier = Modifier.size(width = 112.dp, height = 28.dp),
-            shape = RoundedCornerShape(6.dp)
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        repeat(rowCount) {
-            CardRowShimmer()
+    LoadingContent(modifier) { shimmer, loadingModifier ->
+        Column(
+            modifier = loadingModifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            ShimmerShapeSlot(
+                shimmer = shimmer,
+                modifier = Modifier.size(width = 112.dp, height = 28.dp),
+                shape = RoundedCornerShape(6.dp)
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            repeat(rowCount) {
+                CardRowShimmer(shimmer)
+            }
         }
     }
 }

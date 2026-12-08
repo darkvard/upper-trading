@@ -132,18 +132,5 @@ sealed interface CardNavKey : AppNavKey {
 @Serializable
 sealed interface MainNavKey : AppNavKey {
     @Serializable
-    data object Analytics : MainNavKey
-    @Serializable
-    data object Wallet : MainNavKey
-    @Serializable
-    data object Trade : MainNavKey
-
-    @Serializable
-    data class TradeDetail(val symbol: String, val initialPrice: Double) : MainNavKey
-
-    @Serializable
-    data class ConfirmOrder(val symbol: String, val amount: Double, val price: Double) : MainNavKey
-
-    @Serializable
-    data object OrderSuccess : MainNavKey
+    data object Shell : MainNavKey
 }

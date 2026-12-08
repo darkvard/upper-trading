@@ -27,7 +27,9 @@ import androidx.compose.ui.unit.dp
 import com.upper.trading.R
 import com.upper.trading.domain.model.CardBrand
 import com.upper.trading.domain.model.CardGroup
-import com.upper.trading.presentation.components.shimmer.AppShimmerBox
+import com.upper.trading.presentation.components.shimmer.LoadingContent
+import com.upper.trading.presentation.components.shimmer.SharedShimmer
+import com.upper.trading.presentation.components.shimmer.ShimmerShapeSlot
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 
@@ -107,28 +109,31 @@ private fun CardBrandShimmerContent(
         )
     }
 
-    LazyColumn(
-        modifier = modifier,
-        userScrollEnabled = false,
-        verticalArrangement = Arrangement.spacedBy(style.cardListSpacing)
-    ) {
-        item(key = "SHIMMER_POPULAR_CARDS") {
-            CardPopularSectionShimmer(style = style)
-        }
-
-        shimmerSections.forEachIndexed { sectionIndex, nameWidths ->
-            item(key = "SHIMMER_CARD_HEADER_$sectionIndex") {
-                CardGroupHeaderShimmer(style = style)
+    LoadingContent(modifier) { shimmer, loadingModifier ->
+        LazyColumn(
+            modifier = loadingModifier,
+            userScrollEnabled = false,
+            verticalArrangement = Arrangement.spacedBy(style.cardListSpacing)
+        ) {
+            item(key = "SHIMMER_POPULAR_CARDS") {
+                CardPopularSectionShimmer(shimmer = shimmer, style = style)
             }
 
-            items(
-                count = nameWidths.size,
-                key = { rowIndex -> "SHIMMER_CARD_ROW_${sectionIndex}_$rowIndex" }
-            ) { rowIndex ->
-                CardBrandRowItemShimmer(
-                    nameWidth = nameWidths[rowIndex],
-                    style = style
-                )
+            shimmerSections.forEachIndexed { sectionIndex, nameWidths ->
+                item(key = "SHIMMER_CARD_HEADER_$sectionIndex") {
+                    CardGroupHeaderShimmer(shimmer = shimmer, style = style)
+                }
+
+                items(
+                    count = nameWidths.size,
+                    key = { rowIndex -> "SHIMMER_CARD_ROW_${sectionIndex}_$rowIndex" }
+                ) { rowIndex ->
+                    CardBrandRowItemShimmer(
+                        shimmer = shimmer,
+                        nameWidth = nameWidths[rowIndex],
+                        style = style
+                    )
+                }
             }
         }
     }
@@ -136,6 +141,7 @@ private fun CardBrandShimmerContent(
 
 @Composable
 private fun CardPopularSectionShimmer(
+    shimmer: SharedShimmer,
     style: CardBrandBottomSheetStyle,
     modifier: Modifier = Modifier
 ) {
@@ -154,6 +160,7 @@ private fun CardPopularSectionShimmer(
         ) {
             listOf(44.dp, 76.dp, 96.dp, 40.dp, 68.dp).forEach { chipWidth ->
                 PopularCardChipShimmer(
+                    shimmer = shimmer,
                     labelWidth = chipWidth,
                     style = style
                 )
@@ -169,6 +176,7 @@ private fun CardPopularSectionShimmer(
 
 @Composable
 private fun CardGroupHeaderShimmer(
+    shimmer: SharedShimmer,
     style: CardBrandBottomSheetStyle,
     modifier: Modifier = Modifier
 ) {
@@ -181,7 +189,8 @@ private fun CardGroupHeaderShimmer(
                 horizontal = style.itemRowPaddingHorizontal
             )
     ) {
-        AppShimmerBox(
+        ShimmerShapeSlot(
+            shimmer = shimmer,
             modifier = Modifier.size(width = 64.dp, height = 16.dp),
             shape = RoundedCornerShape(4.dp)
         )

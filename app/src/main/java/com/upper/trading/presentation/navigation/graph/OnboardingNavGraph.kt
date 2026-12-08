@@ -16,8 +16,8 @@ fun EntryProviderScope<AppNavKey>.onboardingGraph(navigator: Navigator<AppNavKey
             onNavigateToIntro = {
                 navigator.push(OnboardingNavKey.Intro)
             },
-            onNavigateToHomeTrade = {
-                navigator.replaceAll(MainNavKey.Trade)
+            onNavigateToMainShell = {
+                navigator.replaceAll(MainNavKey.Shell)
             }
         )
     }
@@ -26,8 +26,8 @@ fun EntryProviderScope<AppNavKey>.onboardingGraph(navigator: Navigator<AppNavKey
             onNavigateToRegistration = {
                 navigator.replaceAll(OnboardingNavKey.Registration)
             },
-            onNavigateToHomeTrade = {
-                navigator.replaceAll(MainNavKey.Trade)
+            onNavigateToMainShell = {
+                navigator.replaceAll(MainNavKey.Shell)
             }
         )
     }
@@ -39,8 +39,8 @@ fun EntryProviderScope<AppNavKey>.onboardingGraph(navigator: Navigator<AppNavKey
             onNavigateToSignUp = {
                 navigator.push(AuthNavKey.SignIn(isSignUp = true, showProgressBar = true))
             },
-            onNavigateToHomeTrade = {
-                navigator.replaceAll(MainNavKey.Trade)
+            onNavigateToMainShell = {
+                navigator.replaceAll(MainNavKey.Shell)
             }
         )
     }

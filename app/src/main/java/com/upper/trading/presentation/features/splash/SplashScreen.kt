@@ -25,7 +25,7 @@ object SplashDefault {
 @Composable
 fun SplashRoute(
     onNavigateOnboardingTheme: () -> Unit,
-    onNavigateMainTrade: () -> Unit,
+    onNavigateMainShell: () -> Unit,
     viewModel: SplashViewModel = hiltViewModel()
 ) {
     ObserveAsEvents(viewModel.effect) {
@@ -33,8 +33,8 @@ fun SplashRoute(
             is SplashEffect.NavigateOnboardingTheme -> {
                 onNavigateOnboardingTheme()
             }
-            is SplashEffect.NavigateHomeTrade -> {
-                onNavigateMainTrade()
+            is SplashEffect.NavigateMainShell -> {
+                onNavigateMainShell()
             }
         }
     }

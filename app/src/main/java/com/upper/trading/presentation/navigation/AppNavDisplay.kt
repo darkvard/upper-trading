@@ -31,7 +31,7 @@ import com.upper.trading.presentation.components.layout.LocalFlowProgress
 import com.upper.trading.presentation.components.state.LocalAppState
 import com.upper.trading.presentation.navigation.graph.authGraph
 import com.upper.trading.presentation.navigation.graph.cardGraph
-import com.upper.trading.presentation.navigation.graph.homeGraph
+import com.upper.trading.presentation.navigation.graph.mainGraph
 import com.upper.trading.presentation.navigation.graph.kycGraph
 import com.upper.trading.presentation.navigation.graph.onboardingGraph
 import com.upper.trading.presentation.navigation.graph.profileGraph
@@ -167,7 +167,7 @@ fun AppNavDisplay(
                 splashGraph(navigator)
                 onboardingGraph(navigator)
                 authGraph(navigator)
-                homeGraph(navigator)
+                mainGraph()
                 profileGraph(navigator)
                 securityGraph(navigator)
                 kycGraph(navigator)

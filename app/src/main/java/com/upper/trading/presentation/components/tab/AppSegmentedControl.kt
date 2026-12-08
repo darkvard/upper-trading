@@ -7,7 +7,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -31,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -45,7 +47,8 @@ data class AppSegmentedControlStyle(
     val height: Dp = 44.dp,
     val padding: Dp = 4.dp,
     val containerCornerRadius: Dp = 4.dp,
-    val borderStroke: Dp = 1.dp
+    val borderStroke: Dp = 1.dp,
+    val indicatorCornerRadius: Dp = 0.dp
 )
 
 object AppSegmentedDefault {
@@ -119,12 +122,12 @@ fun <T> AppSegmentedControl(
                 .offset(x = indicatorOffset)
                 .width(segmentWidth)
                 .fillMaxHeight()
-                .background(selectedColor)
+                .background(selectedColor, RoundedCornerShape(style.indicatorCornerRadius))
         )
 
         // Layer 3: Interactive labels with smooth animated text color transition
         Row(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().selectableGroup(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             items.forEach { item ->
@@ -139,10 +142,13 @@ fun <T> AppSegmentedControl(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .clickable(
+                        .selectable(
+                            selected = isSelected,
                             interactionSource = remember { MutableInteractionSource() },
-                            indication = null
-                        ) { onItemSelected(item) },
+                            indication = null,
+                            role = Role.Tab,
+                            onClick = { onItemSelected(item) }
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(

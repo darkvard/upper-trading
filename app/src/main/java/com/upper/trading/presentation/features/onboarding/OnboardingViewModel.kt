@@ -47,7 +47,7 @@ class OnboardingViewModel @AssistedInject constructor(
             OnboardingIntent.SkipOnboardingIntro -> {
                 viewModelScope.launch {
                     completeOnboardingUseCase()
-                    sendEffect(OnboardingEffect.NavigateHomeTrade)
+                    sendEffect(OnboardingEffect.NavigateMainShell)
                 }
             }
 

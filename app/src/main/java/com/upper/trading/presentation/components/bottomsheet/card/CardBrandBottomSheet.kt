@@ -173,10 +173,21 @@ fun CardBrandBottomSheet(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @ThemePreviews
 @Composable
 private fun PreviewCardBrandBottomSheet() {
+    CardBrandBottomSheetPreview(isLoading = false)
+}
+
+@ThemePreviews
+@Composable
+private fun PreviewCardBrandBottomSheetLoading() {
+    CardBrandBottomSheetPreview(isLoading = true)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CardBrandBottomSheetPreview(isLoading: Boolean) {
     TradingPreview(modifier = Modifier.fillMaxSize()) {
         val data = remember {
             CardPickerData(
@@ -191,6 +202,7 @@ private fun PreviewCardBrandBottomSheet() {
         CardBrandBottomSheet(
             cards = data,
             selectedCard = data.popularCards.firstOrNull(),
+            isLoading = isLoading,
             searchQueryState = rememberTextFieldState(),
             onSelectCard = {},
             sheetState = sheetState

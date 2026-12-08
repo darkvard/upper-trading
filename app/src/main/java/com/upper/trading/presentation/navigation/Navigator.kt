@@ -74,10 +74,10 @@ fun rememberAppNavigator(
 
 /**
  * Closes a setup step: pops back to [ProfileNavKey.SetupHub] when launched standalone
- * from the hub, otherwise falls back to [MainNavKey.Trade].
+ * from the hub, otherwise falls back to [MainNavKey.Shell].
  */
 fun Navigator<AppNavKey>.closeStepToHubOrHome(isStandalone: Boolean) {
     if (!isStandalone || !popTo(ProfileNavKey.SetupHub)) {
-        replaceAll(MainNavKey.Trade)
+        replaceAll(MainNavKey.Shell)
     }
 }

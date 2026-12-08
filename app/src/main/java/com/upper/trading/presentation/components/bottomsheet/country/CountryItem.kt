@@ -35,7 +35,8 @@ import com.upper.trading.R
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.domain.model.Country
-import com.upper.trading.presentation.components.shimmer.AppShimmerBox
+import com.upper.trading.presentation.components.shimmer.SharedShimmer
+import com.upper.trading.presentation.components.shimmer.ShimmerShapeSlot
 
 @Composable
 fun PopularCountryChip(
@@ -155,7 +156,8 @@ fun CountryRowItem(
 
 /** Shimmer skeleton matching [PopularCountryChip] dimensions, border, and padding. */
 @Composable
-fun PopularCountryChipShimmer(
+internal fun PopularCountryChipShimmer(
+    shimmer: SharedShimmer,
     labelWidth: Dp,
     modifier: Modifier = Modifier,
     style: CountryBottomSheetStyle = CountryBottomSheetDefaults.style
@@ -177,11 +179,13 @@ fun PopularCountryChipShimmer(
         horizontalArrangement = Arrangement.spacedBy(style.itemChipSpacing),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AppShimmerBox(
+        ShimmerShapeSlot(
+            shimmer = shimmer,
             modifier = Modifier.size(width = style.itemChipFlagWidth, height = style.itemChipFlagHeight),
             shape = RoundedCornerShape(3.dp)
         )
-        AppShimmerBox(
+        ShimmerShapeSlot(
+            shimmer = shimmer,
             modifier = Modifier
                 .width(labelWidth)
                 .height(14.dp),
@@ -192,7 +196,8 @@ fun PopularCountryChipShimmer(
 
 /** Shimmer skeleton matching [CountryRowItem] dimensions, spacing, and padding. */
 @Composable
-fun CountryRowItemShimmer(
+internal fun CountryRowItemShimmer(
+    shimmer: SharedShimmer,
     nameWidth: Dp,
     modifier: Modifier = Modifier,
     style: CountryBottomSheetStyle = CountryBottomSheetDefaults.style
@@ -207,14 +212,16 @@ fun CountryRowItemShimmer(
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AppShimmerBox(
+        ShimmerShapeSlot(
+            shimmer = shimmer,
             modifier = Modifier.size(width = style.itemRowFlagWidth, height = style.itemRowFlagHeight),
             shape = RoundedCornerShape(3.dp)
         )
 
         Spacer(modifier = Modifier.width(style.itemRowSpacing))
 
-        AppShimmerBox(
+        ShimmerShapeSlot(
+            shimmer = shimmer,
             modifier = Modifier
                 .width(nameWidth)
                 .height(16.dp),
@@ -223,7 +230,8 @@ fun CountryRowItemShimmer(
 
         Spacer(modifier = Modifier.weight(1f))
 
-        AppShimmerBox(
+        ShimmerShapeSlot(
+            shimmer = shimmer,
             modifier = Modifier.size(width = 32.dp, height = 14.dp),
             shape = RoundedCornerShape(4.dp)
         )

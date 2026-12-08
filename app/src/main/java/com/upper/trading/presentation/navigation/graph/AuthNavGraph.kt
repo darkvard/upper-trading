@@ -30,7 +30,7 @@ fun EntryProviderScope<AppNavKey>.authGraph(navigator: Navigator<AppNavKey>) {
                 navigator.push(otpKey)
             },
             onNavigateHome = {
-                navigator.replaceAll(MainNavKey.Trade)
+                navigator.replaceAll(MainNavKey.Shell)
             },
             onNavigateForgotPassword = {
                 navigator.push(AuthNavKey.ForgotPassword())
@@ -70,7 +70,7 @@ fun EntryProviderScope<AppNavKey>.authGraph(navigator: Navigator<AppNavKey>) {
                 if (entry.flowType == OtpFlowType.ADD_CARD || entry.flowType == OtpFlowType.ACCOUNT_CONTACT) {
                     navigator.closeStepToHubOrHome(entry.isStandalone)
                 } else {
-                    navigator.replaceAll(MainNavKey.Trade)
+                    navigator.replaceAll(MainNavKey.Shell)
                 }
             },
             onNextClick = { actionToken ->
@@ -89,7 +89,7 @@ fun EntryProviderScope<AppNavKey>.authGraph(navigator: Navigator<AppNavKey>) {
                         }
                     }
                     OtpFlowType.SIGN_IN -> {
-                        navigator.replaceAll(MainNavKey.Trade)
+                        navigator.replaceAll(MainNavKey.Shell)
                     }
                     OtpFlowType.ADD_CARD -> {
                         // Pop OTP, AddCard, and any existing ListCard so backstack stays clean with a single ListCard

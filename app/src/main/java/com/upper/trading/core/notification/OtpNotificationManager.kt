@@ -15,7 +15,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.upper.trading.R
-import com.upper.trading.presentation.features.home.HomeActivity
+import com.upper.trading.presentation.features.main.MainActivity
 
 object OtpNotificationManager {
     const val CHANNEL_ID = "channel_upper_otp"
@@ -61,7 +61,7 @@ object OtpNotificationManager {
         val contentIntent = PendingIntent.getActivity(
             context,
             0,
-            Intent(context, HomeActivity::class.java).apply {
+            Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 putExtra(OtpNotificationReceiver.EXTRA_OTP_CODE, otpCode)
             },

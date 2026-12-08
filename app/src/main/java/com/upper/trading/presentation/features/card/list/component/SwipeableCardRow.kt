@@ -42,7 +42,9 @@ import com.upper.trading.core.utils.bounceClick
 import com.upper.trading.domain.model.CardType
 import com.upper.trading.domain.model.LinkedCard
 import com.upper.trading.presentation.components.bottomsheet.card.CardBrandIcon
-import com.upper.trading.presentation.components.shimmer.AppShimmerBox
+import com.upper.trading.presentation.components.shimmer.LoadingContent
+import com.upper.trading.presentation.components.shimmer.SharedShimmer
+import com.upper.trading.presentation.components.shimmer.ShimmerShapeSlot
 import com.upper.trading.presentation.theme.AppColor
 import com.upper.trading.presentation.theme.LocalIsDarkTheme
 import com.upper.trading.presentation.theme.blueShades4
@@ -172,7 +174,7 @@ fun SwipeableCardRow(
 
 /** Shimmer skeleton matching [SwipeableCardRow] dimensions while loading linked cards. */
 @Composable
-fun CardRowShimmer(modifier: Modifier = Modifier) {
+internal fun CardRowShimmer(shimmer: SharedShimmer, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -183,11 +185,13 @@ fun CardRowShimmer(modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        AppShimmerBox(
+        ShimmerShapeSlot(
+            shimmer = shimmer,
             modifier = Modifier.size(width = 28.dp, height = 20.dp),
             shape = RoundedCornerShape(4.dp)
         )
-        AppShimmerBox(
+        ShimmerShapeSlot(
+            shimmer = shimmer,
             modifier = Modifier
                 .fillMaxWidth(0.58f)
                 .height(18.dp),
@@ -258,7 +262,9 @@ private fun PreviewSwipeableCardRowVsShimmer() {
                 onRevealChange = {},
                 onDeleteClick = {}
             )
-            CardRowShimmer()
+            LoadingContent { shimmer, loadingModifier ->
+                CardRowShimmer(shimmer, loadingModifier)
+            }
         }
     }
 }
