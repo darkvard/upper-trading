@@ -1,4 +1,7 @@
-package com.upper.trading.presentation.components.bottomsheet.country
+package com.upper.trading.presentation.features.country.components
+
+import com.upper.trading.presentation.features.country.CountryBottomSheetDefaults
+import com.upper.trading.presentation.features.country.CountryBottomSheetStyle
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -323,11 +326,11 @@ private fun PreviewCountryShimmerContent() {
 }
 
 
-internal fun mockPopularCountries(): ImmutableList<Country> {
+fun mockPopularCountries(): ImmutableList<Country> {
     return CountryLocalDataSource.POPULAR_COUNTRY.toPersistentList()
 }
 
-internal fun mockGroupedCountries(): ImmutableMap<Char, List<Country>> {
+fun mockGroupedCountries(): ImmutableMap<Char, List<Country>> {
     return CountryLocalDataSource.COUNTRIES
         .sortedBy { it.name.lowercase() }
         .groupBy {

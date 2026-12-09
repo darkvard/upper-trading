@@ -41,7 +41,7 @@ import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.core.utils.bounceClick
 import com.upper.trading.domain.model.CardType
 import com.upper.trading.domain.model.LinkedCard
-import com.upper.trading.presentation.components.bottomsheet.card.CardBrandIcon
+import com.upper.trading.presentation.features.card.bottomsheet.CardBrandIcon
 import com.upper.trading.presentation.components.shimmer.LoadingContent
 import com.upper.trading.presentation.components.shimmer.SharedShimmer
 import com.upper.trading.presentation.components.shimmer.ShimmerShapeSlot

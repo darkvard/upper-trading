@@ -6,7 +6,7 @@ import com.upper.trading.presentation.base.UiIntent
 import com.upper.trading.presentation.base.UiState
 
 internal data class WalletHomeState(
-    val contentStatus: ContentStatus = ContentStatus.Loading,
+    val contentStatus: ContentStatus = ContentStatus.InitialLoading,
     val selectedSection: Section = Section.Review,
     val balanceDisplay: String? = null,
     val dateDisplay: String? = null,

@@ -25,8 +25,8 @@ internal fun WalletHomeRoute(
 @Composable
 internal fun WalletHomeScreen(state: WalletHomeState, modifier: Modifier = Modifier) {
     when (state.contentStatus) {
-        ContentStatus.Unavailable -> UnavailableContent(R.string.main_home, modifier)
-        ContentStatus.Loading -> LoadingContent(modifier) { shimmer, loadingModifier ->
+        ContentStatus.Failed -> UnavailableContent(R.string.main_home, modifier)
+        ContentStatus.InitialLoading, ContentStatus.Updating -> LoadingContent(modifier) { shimmer, loadingModifier ->
             WalletHomeContent(shimmer = shimmer, modifier = loadingModifier)
         }
         ContentStatus.Ready -> WalletHomeContent(shimmer = null, modifier = modifier)
@@ -37,7 +37,7 @@ internal fun WalletHomeScreen(state: WalletHomeState, modifier: Modifier = Modif
 @Composable
 private fun PreviewWalletHomeLoading() {
     TradingPreview {
-        WalletHomeScreen(state = WalletHomeState(contentStatus = ContentStatus.Loading))
+        WalletHomeScreen(state = WalletHomeState(contentStatus = ContentStatus.InitialLoading))
     }
 }
 

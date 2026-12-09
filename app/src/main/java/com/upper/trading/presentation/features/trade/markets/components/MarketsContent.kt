@@ -1,91 +1,251 @@
 package com.upper.trading.presentation.features.trade.markets.components
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.upper.trading.presentation.base.ContentStatus
 import com.upper.trading.R
 import com.upper.trading.presentation.components.layout.SkeletonSearchFilter
-import com.upper.trading.presentation.components.layout.StaticSearchFilter
-import com.upper.trading.presentation.components.layout.StaticSectionTabs
+import com.upper.trading.presentation.components.shimmer.LoadingContent
 import com.upper.trading.presentation.components.shimmer.SharedShimmer
-import com.upper.trading.presentation.components.shimmer.ShimmerShapeSlot
-import com.upper.trading.presentation.components.shimmer.ShimmerTextSlot
 import com.upper.trading.presentation.components.shimmer.SkeletonTextLine
+import com.upper.trading.presentation.features.trade.markets.MarketsIntent
+import com.upper.trading.presentation.features.trade.markets.MarketsState
+
+private val marketSearchControlSize = 48.dp
+private val marketRowSpacing = 10.dp
 
 @Composable
-internal fun MarketsContent(shimmer: SharedShimmer?, modifier: Modifier) {
+internal fun MarketsContent(
+    state: MarketsState,
+    onIntent: (MarketsIntent) -> Unit,
+    modifier: Modifier,
+) {
+    val listState = rememberLazyListState()
+    var resetScrollAfterClear by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(resetScrollAfterClear, state.searchQuery, state.listStatus) {
+        if (resetScrollAfterClear && state.searchQuery.isEmpty() && state.listStatus == ContentStatus.Ready) {
+            listState.requestScrollToItem(0)
+            resetScrollAfterClear = false
+        }
+    }
+
     Column(
         modifier = modifier.fillMaxSize().padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (shimmer != null) {
-            SkeletonTextLine(R.string.main_market, shimmer, MaterialTheme.typography.titleLarge, Modifier.width(92.dp))
-        } else {
-            Text(stringResource(R.string.main_market), style = MaterialTheme.typography.titleLarge)
-        }
-        StaticSectionTabs(
-            R.string.main_all,
-            R.string.main_cryptocurrency,
-            R.string.main_favorites,
-            selected = 1,
-            shimmer = shimmer
+        Text(stringResource(R.string.main_market), style = MaterialTheme.typography.titleLarge)
+        MarketCategoryTabs(
+            selected = state.selectedCategory,
+            onSelect = { onIntent(MarketsIntent.CategoryTabClick(it)) },
         )
-        if (shimmer != null) {
-            SkeletonSearchFilter(shimmer)
-        } else {
-            StaticSearchFilter()
-        }
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(8) {
-                MarketPreviewRow(shimmer)
+        MarketSearchFilter(
+            query = state.searchQuery,
+            onQueryChanged = {
+                resetScrollAfterClear = false
+                onIntent(MarketsIntent.SearchQueryChanged(it))
+            },
+            onClearQuery = {
+                resetScrollAfterClear = true
+                onIntent(MarketsIntent.SearchQueryChanged(""))
+            },
+            onFilterClick = { onIntent(MarketsIntent.FilterClick) },
+        )
+        when (state.listStatus) {
+            ContentStatus.InitialLoading -> Unit
+            ContentStatus.Updating -> LoadingContent { shimmer, loadingModifier ->
+                MarketLoadingRows(shimmer, loadingModifier)
+            }
+            ContentStatus.Failed -> Column(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(stringResource(R.string.market_list_load_failed), style = MaterialTheme.typography.bodyMedium)
+                TextButton(onClick = { onIntent(MarketsIntent.RetryClick) }) {
+                    Text(stringResource(R.string.retry))
+                }
+            }
+            ContentStatus.Ready -> {
+                val assets = state.visibleAssets
+                if (assets.isEmpty()) {
+                    Box(
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = stringResource(
+                                when {
+                                    state.searchQuery.isNotBlank() || state.filter != MarketsState.Filter.All ->
+                                        R.string.market_no_matches
+                                    state.selectedCategory == MarketsState.Category.Favorites ->
+                                        R.string.market_no_favorites
+                                    else -> R.string.market_no_tickers
+                                }
+                            ),
+                            modifier = Modifier.padding(16.dp),
+                            textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                } else {
+                    val imeInsets = WindowInsets.ime
+                    val hasImeInset = imeInsets.getBottom(LocalDensity.current) > 0
+                    LazyColumn(
+                        state = listState,
+                        contentPadding = PaddingValues(bottom = if (hasImeInset) 0.dp else 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(marketRowSpacing),
+                    ) {
+                        items(assets, key = { it.symbol }) { asset ->
+                            MarketTickerRow(asset, onClick = { onIntent(MarketsIntent.AssetClick(asset.symbol)) })
+                        }
+                        if (hasImeInset) {
+                            item(key = "markets-ime-spacing") {
+                                // Extend the scroll range by the part of the IME that overlaps the list.
+                                Spacer(Modifier.windowInsetsBottomHeight(imeInsets))
+                            }
+                        }
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun MarketPreviewRow(shimmer: SharedShimmer?) {
-    val shape = RoundedCornerShape(4.dp)
-    val typography = MaterialTheme.typography
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface, shape)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        ShimmerShapeSlot(shimmer, Modifier.size(40.dp), shape)
+internal fun MarketsLoadingContent(modifier: Modifier) {
+    LoadingContent(modifier) { shimmer, loadingModifier ->
         Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(3.dp)
+            modifier = loadingModifier.fillMaxSize().padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            ShimmerTextSlot(R.string.main_preview_asset_symbol, shimmer, typography.titleSmall, 42.dp)
-            ShimmerTextSlot(R.string.main_preview_asset_name, shimmer, typography.bodySmall, 60.dp)
+            SkeletonTextLine(
+                R.string.main_market,
+                shimmer,
+                MaterialTheme.typography.titleLarge,
+                Modifier.width(92.dp),
+            )
+            MarketCategoryTabs(MarketsState.Category.Cryptocurrency, onSelect = {}, shimmer = shimmer)
+            SkeletonSearchFilter(shimmer, controlHeight = marketSearchControlSize)
+            MarketLoadingRows(shimmer)
         }
-        Column(
-            modifier = Modifier.widthIn(min = 84.dp),
-            horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(3.dp)
+    }
+}
+
+@Composable
+private fun MarketLoadingRows(shimmer: SharedShimmer, modifier: Modifier = Modifier) {
+    LazyColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(marketRowSpacing)) {
+        items(8) { MarketTickerRowSkeleton(shimmer) }
+    }
+}
+
+@Composable
+private fun MarketSearchFilter(
+    query: String,
+    onQueryChanged: (String) -> Unit,
+    onClearQuery: () -> Unit,
+    onFilterClick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(4.dp)
+    val colors = MaterialTheme.colorScheme
+    val searchLabel = stringResource(R.string.main_search)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BasicTextField(
+            value = query,
+            onValueChange = onQueryChanged,
+            modifier = Modifier.weight(1f).height(marketSearchControlSize)
+                .border(1.dp, colors.outline, shape)
+                .semantics { contentDescription = searchLabel },
+            textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            cursorBrush = SolidColor(colors.primary),
+            decorationBox = { innerTextField ->
+                Row(
+                    modifier = Modifier.padding(start = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        painterResource(R.drawable.ic_search),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = colors.onSurfaceVariant,
+                    )
+                    Box(modifier = Modifier.weight(1f).padding(start = 8.dp, end = 8.dp), contentAlignment = Alignment.CenterStart) {
+                        if (query.isEmpty()) {
+                            Text(searchLabel, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                        }
+                        innerTextField()
+                    }
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = onClearQuery) {
+                            Icon(
+                                painterResource(R.drawable.ic_close),
+                                contentDescription = stringResource(R.string.market_clear_search),
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
+                }
+            },
+        )
+        Box(
+            modifier = Modifier.size(marketSearchControlSize).clip(shape).border(1.dp, colors.outline, shape)
+                .clickable(role = Role.Button, onClick = onFilterClick),
+            contentAlignment = Alignment.Center,
         ) {
-            ShimmerTextSlot(R.string.main_preview_change, shimmer, typography.bodySmall, 40.dp)
-            ShimmerTextSlot(R.string.main_preview_price, shimmer, typography.titleSmall, 72.dp)
+            Icon(
+                painterResource(R.drawable.ic_filter_outline),
+                contentDescription = stringResource(R.string.main_filter),
+                modifier = Modifier.size(20.dp),
+            )
         }
     }
 }

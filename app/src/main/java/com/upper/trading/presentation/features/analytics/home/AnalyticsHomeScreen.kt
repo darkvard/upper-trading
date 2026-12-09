@@ -25,8 +25,8 @@ internal fun AnalyticsHomeRoute(
 @Composable
 internal fun AnalyticsHomeScreen(state: AnalyticsHomeState, modifier: Modifier = Modifier) {
     when (state.contentStatus) {
-        ContentStatus.Unavailable -> UnavailableContent(R.string.main_home, modifier)
-        ContentStatus.Loading -> LoadingContent(modifier) { shimmer, loadingModifier ->
+        ContentStatus.Failed -> UnavailableContent(R.string.main_home, modifier)
+        ContentStatus.InitialLoading, ContentStatus.Updating -> LoadingContent(modifier) { shimmer, loadingModifier ->
             AnalyticsHomeContent(shimmer = shimmer, modifier = loadingModifier)
         }
         ContentStatus.Ready -> AnalyticsHomeContent(shimmer = null, modifier = modifier)
@@ -37,7 +37,7 @@ internal fun AnalyticsHomeScreen(state: AnalyticsHomeState, modifier: Modifier =
 @Composable
 private fun PreviewAnalyticsHomeLoading() {
     TradingPreview {
-        AnalyticsHomeScreen(state = AnalyticsHomeState(contentStatus = ContentStatus.Loading))
+        AnalyticsHomeScreen(state = AnalyticsHomeState(contentStatus = ContentStatus.InitialLoading))
     }
 }
 

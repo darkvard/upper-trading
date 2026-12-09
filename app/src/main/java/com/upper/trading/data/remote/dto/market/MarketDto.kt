@@ -6,7 +6,7 @@ import com.upper.trading.domain.model.MarketTrade
 import com.upper.trading.domain.model.OrderBookLevel
 import com.upper.trading.domain.model.OrderBookSnapshot
 import com.upper.trading.domain.model.PriceDirection
-import com.upper.trading.domain.model.TickerCategory
+import com.upper.trading.domain.model.TickerAssetClass
 import com.upper.trading.domain.model.TickerItem
 import com.upper.trading.domain.model.TradingSide
 import com.upper.trading.domain.model.TradingSymbolRule
@@ -64,6 +64,8 @@ data class TickerItemDto(
     val isHot: Boolean = false,
     @SerialName("is_favorite")
     val isFavorite: Boolean = false,
+    @SerialName("asset_class")
+    val assetClass: String? = null,
 )
 
 @Serializable
@@ -128,6 +130,10 @@ enum class TradingSymbolStatusDto {
 enum class TickerCategoryDto {
     ALL,
     CRYPTO,
+    STOCKS,
+    FOREX,
+    INDICES,
+    COMMODITIES,
     FAVORITES,
 }
 
@@ -188,7 +194,12 @@ internal fun TickerItemDto.toDomain(): TickerItem = TickerItem(
     low24H = low24H,
     volume24HQuote = volume24HQuote,
     isHot = isHot,
-    isFavorite = isFavorite
+    isFavorite = isFavorite,
+    assetClass = if (assetClass == null) {
+        TickerAssetClass.CRYPTO
+    } else {
+        TickerAssetClass.entries.firstOrNull { it.name == assetClass } ?: TickerAssetClass.UNKNOWN
+    },
 )
 
 internal fun WatchlistSymbolParams.toDto(): WatchlistSymbolParamsDto = WatchlistSymbolParamsDto(

@@ -11,10 +11,13 @@ class MarketSimulationDispatcher @Inject constructor() {
             SimulationResult(200, MockMarketData.LIST_TRADING_SYMBOL_RULES)
 
         request.matchesSimulationRoute("GET", "markets", "tickers") ->
-            SimulationResult(200, when (request.url.queryParameter("category")) {
-                "FAVORITES" -> MockMarketData.LIST_FAVORITE_TICKERS
-                else -> MockMarketData.LIST_MARKET_TICKERS
-            })
+            SimulationResult(
+                200,
+                MockMarketData.listMarketTickers(
+                    category = request.url.queryParameter("category"),
+                    search = request.url.queryParameter("search"),
+                ),
+            )
 
         request.matchesSimulationRoute("POST", "markets", "watchlist") ->
             SimulationResult(201, "")

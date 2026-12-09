@@ -16,7 +16,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -74,6 +76,8 @@ private val analyticsItems = listOf(
     MainBottomItem(AnalyticsTab.Learning, R.drawable.ic_learning_outline, R.drawable.ic_learning_fill)
 )
 
+internal val TradeActionOverhang = 24.dp
+
 private val itemShape = RoundedCornerShape(4.dp)
 
 @Composable
@@ -114,11 +118,12 @@ private fun <T> BottomTabs(
     Box(Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
-                .padding(top = if (hasTradeAction) 24.dp else 0.dp)
+                .padding(top = if (hasTradeAction) TradeActionOverhang else 0.dp)
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.surface)
                 .windowInsetsPadding(
-                    WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
+                    WindowInsets.systemBars.union(WindowInsets.displayCutout)
+                        .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
                 )
                 .selectableGroup()
                 .padding(horizontal = 8.dp, vertical = 4.dp),

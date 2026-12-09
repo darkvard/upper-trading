@@ -38,7 +38,7 @@ import com.upper.trading.core.utils.ObserveAsEvents
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.core.utils.rememberKeyboardSafeAction
-import com.upper.trading.presentation.components.bottomsheet.country.CountryBottomSheet
+import com.upper.trading.presentation.features.country.CountryBottomSheet
 import com.upper.trading.presentation.components.button.AppPrimaryButton
 import com.upper.trading.presentation.components.layout.ProgressBarActionLayout
 import com.upper.trading.presentation.components.layout.ProgressBarState

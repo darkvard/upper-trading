@@ -1,4 +1,7 @@
-package com.upper.trading.presentation.components.bottomsheet.country
+package com.upper.trading.presentation.features.country.components
+
+import com.upper.trading.presentation.features.country.CountryBottomSheetDefaults
+import com.upper.trading.presentation.features.country.CountryBottomSheetStyle
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size

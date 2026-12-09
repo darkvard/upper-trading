@@ -6,7 +6,7 @@ import com.upper.trading.presentation.base.UiIntent
 import com.upper.trading.presentation.base.UiState
 
 internal data class AnalyticsHomeState(
-    val contentStatus: ContentStatus = ContentStatus.Loading,
+    val contentStatus: ContentStatus = ContentStatus.InitialLoading,
     val selectedSection: Section = Section.Articles,
     val chartTitle: String? = null,
     val chartPoints: List<ChartPoint> = emptyList(),

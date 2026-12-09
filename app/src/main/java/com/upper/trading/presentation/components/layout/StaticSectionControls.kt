@@ -1,6 +1,8 @@
 package com.upper.trading.presentation.components.layout
 
 import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,7 +22,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.upper.trading.R
 import com.upper.trading.core.utils.ThemePreviews
@@ -36,9 +40,14 @@ private val tabIndicatorHeight = 2.dp
 private val searchControlHeight = 40.dp
 private val controlShape = RoundedCornerShape(4.dp)
 
-/** Displays static tabs shared by the layout and loading previews. */
+/** Displays section tabs with optional selection and their matching loading skeleton. */
 @Composable
-internal fun StaticSectionTabs(vararg labels: Int, selected: Int = 0, shimmer: SharedShimmer? = null) {
+internal fun StaticSectionTabs(
+    vararg labels: Int,
+    selected: Int = 0,
+    shimmer: SharedShimmer? = null,
+    onTabSelected: ((Int) -> Unit)? = null,
+) {
     if (shimmer != null) {
         SkeletonSectionTabs(shimmer, labels)
         return
@@ -46,12 +55,23 @@ internal fun StaticSectionTabs(vararg labels: Int, selected: Int = 0, shimmer: S
 
     Column {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth()
+                .then(if (onTabSelected != null) Modifier.selectableGroup() else Modifier),
             horizontalArrangement = Arrangement.spacedBy(controlSpacing)
         ) {
             labels.forEachIndexed { index, label ->
                 Column(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).then(
+                        if (onTabSelected != null) {
+                            Modifier.selectable(
+                                selected = index == selected,
+                                role = Role.Tab,
+                                onClick = { onTabSelected(index) },
+                            )
+                        } else {
+                            Modifier
+                        }
+                    ),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
@@ -135,13 +155,13 @@ internal fun StaticSearchFilter() {
 
 /** Reserves the search and filter bounds while the screen has no content. */
 @Composable
-internal fun SkeletonSearchFilter(shimmer: SharedShimmer) {
+internal fun SkeletonSearchFilter(shimmer: SharedShimmer, controlHeight: Dp = searchControlHeight) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(controlSpacing)
     ) {
-        ShimmerShapeSlot(shimmer, Modifier.weight(1f).height(searchControlHeight), controlShape)
-        ShimmerShapeSlot(shimmer, Modifier.size(searchControlHeight), controlShape)
+        ShimmerShapeSlot(shimmer, Modifier.weight(1f).height(controlHeight), controlShape)
+        ShimmerShapeSlot(shimmer, Modifier.size(controlHeight), controlShape)
     }
 }
 

@@ -1,4 +1,4 @@
-package com.upper.trading.presentation.components.bottomsheet.card
+package com.upper.trading.presentation.features.card.bottomsheet
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

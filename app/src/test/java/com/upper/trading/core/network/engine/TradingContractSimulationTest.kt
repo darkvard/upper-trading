@@ -10,6 +10,10 @@ import com.upper.trading.data.remote.api.SpotApi
 import com.upper.trading.data.remote.api.StrategyApi
 import com.upper.trading.data.remote.api.WalletApi
 import com.upper.trading.data.remote.dto.market.TradingSideDto
+import com.upper.trading.data.remote.dto.market.TickerItemDto
+import com.upper.trading.data.remote.dto.market.toDomain
+import com.upper.trading.domain.model.TickerAssetClass
+import kotlinx.serialization.json.Json
 import com.upper.trading.data.remote.dto.market.WatchlistSymbolParamsDto
 import com.upper.trading.data.remote.dto.p2p.CreateP2PAdParamsDto
 import com.upper.trading.data.remote.dto.p2p.CreateP2POrderParamsDto
@@ -168,6 +172,46 @@ class TradingContractSimulationTest {
             statuses
         )
         assertEquals(0, fallbackCalls)
+    }
+
+    @Test
+    fun `market ticker mock supports categories and search through Retrofit`() = runBlocking {
+        val market = retrofit.create(MarketApi::class.java)
+        val crypto = market.listMarketTickers("CRYPTO", null)
+        assertEquals(listOf("BTC", "ETH", "MATIC", "XMY", "XRP", "BCH", "DOGE", "LTC"), crypto.take(8).map { it.baseAsset })
+        assertEquals(24, crypto.size)
+        assertEquals(crypto.size, crypto.map { it.symbol }.distinct().size)
+        val all = market.listMarketTickers("ALL", " ")
+        assertEquals(48, all.size)
+        assertEquals(all.size, all.map { it.symbol }.distinct().size)
+        val assetClasses = listOf("CRYPTO", "STOCKS", "FOREX", "INDICES", "COMMODITIES")
+        assertEquals(assetClasses, all.take(5).map { it.assetClass })
+        assetClasses.drop(1).forEach { category ->
+            val tickers = market.listMarketTickers(category, null)
+            assertEquals(6, tickers.size)
+            assertTrue(tickers.all { it.assetClass == category })
+        }
+        val favorites = market.listMarketTickers("FAVORITES", null)
+        assertEquals(16, favorites.size)
+        assertEquals(all.filter { it.isFavorite }, favorites)
+        assertEquals(assetClasses.toSet(), favorites.map { it.assetClass }.toSet())
+        assertEquals(listOf("AAPL"), market.listMarketTickers("ALL", "apple").map { it.symbol })
+        assertEquals(listOf("EUR_USD"), market.listMarketTickers("FOREX", "EUR/USD").map { it.symbol })
+        assertEquals(listOf("ETH"), market.listMarketTickers("CRYPTO", "  eth_USDT ").map { it.baseAsset })
+        assertEquals(listOf("BTC", "BCH"), market.listMarketTickers("ALL", "BITCOIN").map { it.baseAsset })
+        assertEquals(listOf("BTC"), market.listMarketTickers("FAVORITES", "bitcoin").map { it.baseAsset })
+        assertTrue(market.listMarketTickers("FAVORITES", "Dogecoin").isEmpty())
+        assertTrue(market.listMarketTickers("ALL", "no matching coin").isEmpty())
+        assertTrue(statuses.all { it == 200 })
+        assertEquals(0, fallbackCalls)
+    }
+
+    @Test
+    fun `ticker mapping accepts legacy and future asset classes`() {
+        val legacy = Json.decodeFromString<TickerItemDto>("""{"symbol":"BTC_USDT"}""")
+        val future = Json.decodeFromString<TickerItemDto>("""{"symbol":"BOND","asset_class":"BONDS"}""")
+        assertEquals(TickerAssetClass.CRYPTO, legacy.toDomain().assetClass)
+        assertEquals(TickerAssetClass.UNKNOWN, future.toDomain().assetClass)
     }
 
     @Test

@@ -55,7 +55,7 @@ import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.core.utils.UiText
 import com.upper.trading.core.utils.findFragmentActivity
-import com.upper.trading.presentation.components.bottomsheet.country.CountryBottomSheet
+import com.upper.trading.presentation.features.country.CountryBottomSheet
 import com.upper.trading.presentation.components.dialog.AppDialogData
 import com.upper.trading.presentation.components.dialog.DialogType
 import com.upper.trading.presentation.components.layout.ProgressBarActionLayout

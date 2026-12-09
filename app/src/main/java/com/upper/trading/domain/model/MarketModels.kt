@@ -27,6 +27,7 @@ data class TickerItem(
     val volume24HQuote: String = "",
     val isHot: Boolean = false,
     val isFavorite: Boolean = false,
+    val assetClass: TickerAssetClass = TickerAssetClass.CRYPTO,
 )
 
 data class WatchlistSymbolParams(
@@ -76,7 +77,20 @@ enum class TradingSymbolStatus {
 enum class TickerCategory {
     ALL,
     CRYPTO,
+    STOCKS,
+    FOREX,
+    INDICES,
+    COMMODITIES,
     FAVORITES,
+}
+
+enum class TickerAssetClass {
+    CRYPTO,
+    STOCKS,
+    FOREX,
+    INDICES,
+    COMMODITIES,
+    UNKNOWN,
 }
 
 enum class CandleInterval {

@@ -2,8 +2,11 @@ package com.upper.trading.presentation.features.main.screen
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.only
@@ -20,7 +23,9 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -33,6 +38,7 @@ import com.upper.trading.presentation.features.main.screen.components.drawer.Mai
 import com.upper.trading.presentation.features.main.screen.components.drawer.RevealNavigationDrawer
 import com.upper.trading.presentation.features.main.screen.components.drawer.rememberDrawerMotion
 import com.upper.trading.presentation.features.main.screen.components.bottombar.MainBottomBar
+import com.upper.trading.presentation.features.main.screen.components.bottombar.TradeActionOverhang
 import com.upper.trading.presentation.features.main.screen.components.MainHeader
 import com.upper.trading.presentation.features.trade.markets.MarketsRoute
 import com.upper.trading.presentation.features.wallet.home.WalletHomeRoute
@@ -64,7 +70,7 @@ internal fun MainRoute(viewModel: MainViewModel = hiltViewModel()) {
             when (state.selectedModule) {
                 MainModule.Trade -> screenStates.SaveableStateProvider("Trade:${state.selectedTradeTab.name}") {
                     when (val tab = state.selectedTradeTab) {
-                        TradeTab.Markets -> MarketsRoute(modifier)
+                        TradeTab.Markets -> MarketsRoute(modifier.consumeWindowInsets(padding))
                         TradeTab.Services -> UnavailableContent(tab.label, modifier)
                     }
                 }
@@ -111,8 +117,22 @@ internal fun MainScreen(
         bottomBar = {
             MainBottomBar(state = state, onIntent = onIntent)
         },
-        content = content
-    )
+    ) { padding ->
+        if (state.selectedModule == MainModule.Trade) {
+            // Let content extend to the solid bar behind the raised action.
+            val layoutDirection = LocalLayoutDirection.current
+            content(
+                PaddingValues(
+                    start = padding.calculateStartPadding(layoutDirection),
+                    top = padding.calculateTopPadding(),
+                    end = padding.calculateEndPadding(layoutDirection),
+                    bottom = (padding.calculateBottomPadding() - TradeActionOverhang).coerceAtLeast(0.dp),
+                )
+            )
+        } else {
+            content(padding)
+        }
+    }
 }
 
 /** Uses the shell's own backgrounds behind the transparent Android system bars. */
