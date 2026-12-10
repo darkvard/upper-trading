@@ -53,6 +53,8 @@ import com.upper.trading.presentation.components.layout.SkeletonSearchFilter
 import com.upper.trading.presentation.components.shimmer.LoadingContent
 import com.upper.trading.presentation.components.shimmer.SharedShimmer
 import com.upper.trading.presentation.components.shimmer.SkeletonTextLine
+import com.upper.trading.core.utils.ThemePreviews
+import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.presentation.features.trade.markets.MarketsIntent
 import com.upper.trading.presentation.features.trade.markets.MarketsState
 
@@ -78,7 +80,6 @@ internal fun MarketsContent(
         modifier = modifier.fillMaxSize().padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(stringResource(R.string.main_market), style = MaterialTheme.typography.titleLarge)
         MarketCategoryTabs(
             selected = state.selectedCategory,
             onSelect = { onIntent(MarketsIntent.CategoryTabClick(it)) },
@@ -162,12 +163,6 @@ internal fun MarketsLoadingContent(modifier: Modifier) {
             modifier = loadingModifier.fillMaxSize().padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            SkeletonTextLine(
-                R.string.main_market,
-                shimmer,
-                MaterialTheme.typography.titleLarge,
-                Modifier.width(92.dp),
-            )
             MarketCategoryTabs(MarketsState.Category.Cryptocurrency, onSelect = {}, shimmer = shimmer)
             SkeletonSearchFilter(shimmer, controlHeight = marketSearchControlSize)
             MarketLoadingRows(shimmer)
@@ -247,5 +242,39 @@ private fun MarketSearchFilter(
                 modifier = Modifier.size(20.dp),
             )
         }
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun PreviewMarketsContentReady() {
+    TradingPreview {
+        MarketsContent(
+            state = MarketsState(
+                listStatus = ContentStatus.Ready,
+                tickerCache = mapOf(
+                    MarketsState.Category.Cryptocurrency to mapOf("" to previewMarketTickers),
+                ),
+            ),
+            onIntent = {},
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun PreviewMarketsContentLoading() {
+    TradingPreview {
+        MarketsContent(
+            state = MarketsState(
+                listStatus = ContentStatus.Updating,
+                tickerCache = mapOf(
+                    MarketsState.Category.Cryptocurrency to mapOf("" to previewMarketTickers),
+                ),
+            ),
+            onIntent = {},
+            modifier = Modifier.fillMaxSize(),
+        )
     }
 }

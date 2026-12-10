@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,7 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -28,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.upper.trading.R
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
-import com.upper.trading.domain.model.TickerAssetClass
+import com.upper.trading.data.local.datasource.MarketLocalDataSource
 import com.upper.trading.domain.model.TickerItem
 import com.upper.trading.presentation.components.shimmer.LoadingContent
 import com.upper.trading.presentation.components.shimmer.SharedShimmer
@@ -36,8 +37,8 @@ import com.upper.trading.presentation.components.shimmer.ShimmerShapeSlot
 import com.upper.trading.presentation.components.shimmer.ShimmerTextSlot
 import com.upper.trading.presentation.features.trade.markets.MarketsState.ChangeDirection
 import com.upper.trading.presentation.features.trade.markets.MarketsState.TickerRow
+import com.upper.trading.presentation.features.trade.markets.MarketsState.TickerIcon
 import com.upper.trading.presentation.theme.AppColor
-import com.upper.trading.presentation.theme.LocalIsDarkTheme
 import java.text.DecimalFormat
 import java.text.NumberFormat
 import java.util.Locale
@@ -46,6 +47,8 @@ private val tickerRowShape = RoundedCornerShape(4.dp)
 
 internal fun TickerItem.toMarketTickerRowModel(): TickerRow {
     val asset = baseAsset.ifBlank { symbol.substringBefore('_') }
+    val normalizedAsset = asset.uppercase(Locale.ROOT)
+    val visual = MarketLocalDataSource.visualFor(normalizedAsset)
     return TickerRow(
         symbol = symbol,
         baseAsset = asset,
@@ -55,23 +58,11 @@ internal fun TickerItem.toMarketTickerRowModel(): TickerRow {
         quoteAsset = quoteAsset,
         change24HPercent = change24HPercent,
         isHot = isHot,
-        icon = when (assetClass) {
-            TickerAssetClass.CRYPTO -> when (asset.uppercase(Locale.ROOT)) {
-                "BTC" -> R.drawable.img_crypto_btc_filled
-                "ETH" -> R.drawable.img_article_ethereum_filled
-                "MATIC" -> R.drawable.img_crypto_matic_filled
-                "XMY" -> R.drawable.img_crypto_xmy_filled
-                "XRP" -> R.drawable.img_crypto_xrp_filled
-                "BCH" -> R.drawable.img_crypto_bch_filled
-                "DOGE" -> R.drawable.img_crypto_doge_filled
-                "LTC" -> R.drawable.img_crypto_ltc_filled
-                else -> R.drawable.ic_wallet_outline
-            }
-            TickerAssetClass.STOCKS, TickerAssetClass.INDICES -> R.drawable.ic_chart_linear
-            TickerAssetClass.FOREX -> R.drawable.ic_exchange
-            TickerAssetClass.COMMODITIES -> R.drawable.ic_markets_outline
-            TickerAssetClass.UNKNOWN -> R.drawable.ic_wallet_outline
-        },
+        icon = visual.iconRes?.let(TickerIcon::Resource)
+            ?: TickerIcon.Letter(
+                value = normalizedAsset.firstOrNull()?.toString() ?: "?",
+                colorArgb = visual.fallbackColorArgb,
+            ),
     )
 }
 
@@ -91,18 +82,28 @@ internal fun MarketTickerRow(asset: TickerRow, onClick: () -> Unit) {
     MarketTickerRowLayout(
         modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
         icon = {
-            if (asset.icon == R.drawable.ic_wallet_outline || asset.icon == R.drawable.ic_chart_linear ||
-                asset.icon == R.drawable.ic_exchange || asset.icon == R.drawable.ic_markets_outline
-            ) {
-                Icon(painterResource(asset.icon), contentDescription = null, modifier = Modifier.size(40.dp))
-            } else {
-                Image(
-                    painter = painterResource(asset.icon),
+            when (val icon = asset.icon) {
+                is TickerIcon.Resource -> Image(
+                    painter = painterResource(icon.id),
                     contentDescription = null,
                     modifier = Modifier
                         .size(40.dp)
                         .clip(tickerRowShape),
                 )
+
+                is TickerIcon.Letter -> Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(tickerRowShape)
+                        .background(Color(icon.colorArgb)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = icon.value,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                }
             }
         },
         name = {
@@ -184,15 +185,7 @@ private fun MarketTickerRowLayout(
         modifier = Modifier
             .fillMaxWidth()
             .clip(tickerRowShape)
-            .background(
-                if (LocalIsDarkTheme.current) {
-                    MaterialTheme.colorScheme.surface
-                } else lerp(
-                    MaterialTheme.colorScheme.surface,
-                    MaterialTheme.colorScheme.outline,
-                    0.06f
-                )
-            )
+            .background(MaterialTheme.colorScheme.surface)
             .then(modifier)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -217,6 +210,7 @@ private fun MarketTickerRowLayout(
 
 internal val previewMarketTickers = listOf(
     TickerItem("BTC_USDT", "BTC", "Bitcoin", localFiatDisplay = "₽ 3 425 524,0", change24HPercent = 3.25, isHot = true),
+    TickerItem("SOL_USDT", "SOL", "Solana", localFiatDisplay = "₽ 13 648,8", change24HPercent = 4.28),
     TickerItem("XRP_USDT", "XRP", "Ripple", localFiatDisplay = "₽ 61,9", change24HPercent = -4.31),
     TickerItem("LTC_USDT", "LTC", "Litecoin", localFiatDisplay = "₽ 6 882,0"),
 ).map(TickerItem::toMarketTickerRowModel)
@@ -227,6 +221,7 @@ private fun PreviewMarketsContentReady() {
     TradingPreview {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             MarketTickerRow(previewMarketTickers.first(), onClick = {})
+            MarketTickerRow(previewMarketTickers[1], onClick = {})
             LoadingContent { shimmer, _ ->
                 MarketTickerRowSkeleton(shimmer)
             }

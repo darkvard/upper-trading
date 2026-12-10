@@ -36,6 +36,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.upper.trading.core.utils.ThemePreviews
+import com.upper.trading.core.utils.TradingPreview
+import com.upper.trading.presentation.components.shimmer.LoadingContent
 import com.upper.trading.presentation.components.shimmer.SharedShimmer
 import com.upper.trading.presentation.components.shimmer.ShimmerShapeSlot
 import com.upper.trading.presentation.features.trade.markets.MarketsState.Category
@@ -67,12 +70,15 @@ internal fun MarketCategoryTabs(
             maxOf(baseWidth.roundToPx(), labelMetrics(index).size.width + (labelPadding * 2).roundToPx())
         }
 
-        Column {
+        Box {
             LazyRow(
                 modifier = if (shimmer == null) {
-                    Modifier.selectableGroup().scrollEdgeFade(listState, MaterialTheme.colorScheme.background)
-                } else {
                     Modifier
+                        .padding(bottom = 1.dp)
+                        .selectableGroup()
+                        .scrollEdgeFade(listState, MaterialTheme.colorScheme.background)
+                } else {
+                    Modifier.padding(bottom = 1.dp)
                 },
                 state = listState,
                 horizontalArrangement = Arrangement.spacedBy(spacing),
@@ -86,7 +92,7 @@ internal fun MarketCategoryTabs(
                     val tabWidth = with(density) { tabWidthPx(category.ordinal).toDp() }
                     if (shimmer != null) {
                         Box(
-                            modifier = Modifier.width(tabWidth).heightIn(min = 48.dp).padding(vertical = 8.dp),
+                            modifier = Modifier.width(tabWidth).heightIn(min = 44.dp).padding(vertical = 8.dp),
                             contentAlignment = Alignment.Center,
                         ) {
                             ShimmerShapeSlot(
@@ -97,7 +103,7 @@ internal fun MarketCategoryTabs(
                         }
                     } else {
                         Box(
-                            modifier = Modifier.width(tabWidth).heightIn(min = 48.dp)
+                            modifier = Modifier.width(tabWidth).heightIn(min = 44.dp)
                                 .selectable(
                                     selected = category == selected,
                                     role = Role.Tab,
@@ -132,7 +138,10 @@ internal fun MarketCategoryTabs(
                     }
                 }
             }
-            HorizontalDivider()
+            HorizontalDivider(
+                modifier = Modifier.align(Alignment.BottomCenter),
+                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
+            )
         }
     }
 }
@@ -183,6 +192,26 @@ private fun Modifier.scrollEdgeFade(state: LazyListState, background: Color): Mo
                 topLeft = Offset(size.width - width, 0f),
                 size = Size(width, size.height),
             )
+        }
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun PreviewMarketCategoryTabs() {
+    TradingPreview {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            MarketCategoryTabs(
+                selected = Category.Cryptocurrency,
+                onSelect = {},
+            )
+            LoadingContent { shimmer, _ ->
+                MarketCategoryTabs(
+                    selected = Category.Cryptocurrency,
+                    onSelect = {},
+                    shimmer = shimmer,
+                )
+            }
         }
     }
 }

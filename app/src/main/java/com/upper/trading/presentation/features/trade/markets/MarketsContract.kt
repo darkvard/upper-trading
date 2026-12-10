@@ -30,7 +30,7 @@ internal data class MarketsState(
         val quoteAsset: String,
         val change24HPercent: Double,
         val isHot: Boolean,
-        @param:DrawableRes val icon: Int,
+        val icon: TickerIcon,
     ) {
         val changeDirection: ChangeDirection
             get() = when {
@@ -38,6 +38,15 @@ internal data class MarketsState(
                 change24HPercent < 0.0 -> ChangeDirection.Down
                 else -> ChangeDirection.Flat
             }
+    }
+
+    sealed interface TickerIcon {
+        data class Resource(@param:DrawableRes val id: Int) : TickerIcon
+
+        data class Letter(
+            val value: String,
+            val colorArgb: Long,
+        ) : TickerIcon
     }
 
 
