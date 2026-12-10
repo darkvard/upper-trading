@@ -6,7 +6,7 @@ import com.upper.trading.core.utils.UiText
 import com.upper.trading.domain.usecase.market.ListMarketTickersUseCase
 import com.upper.trading.presentation.base.ContentStatus
 import com.upper.trading.presentation.base.BaseViewModel
-import com.upper.trading.presentation.features.trade.markets.components.toMarketTickerRowModel
+import com.upper.trading.presentation.features.trade.markets.components.toTradeMarketTickerRowModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -15,43 +15,43 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 @HiltViewModel
-internal class MarketsViewModel @Inject constructor(
+internal class TradeMarketsViewModel @Inject constructor(
     private val listMarketTickers: ListMarketTickersUseCase,
-) : BaseViewModel<MarketsState, MarketsIntent, MarketsEffect>(MarketsState()) {
+) : BaseViewModel<TradeMarketsState, TradeMarketsIntent, TradeMarketsEffect>(TradeMarketsState()) {
     private var loadJob: Job? = null
 
     init {
         loadTickers()
     }
 
-    override fun onIntent(intent: MarketsIntent) {
+    override fun onIntent(intent: TradeMarketsIntent) {
         when (intent) {
-            is MarketsIntent.CategoryTabClick -> {
+            is TradeMarketsIntent.CategoryTabClick -> {
                 if (intent.category != currentState.selectedCategory) {
                     loadTickers(category = intent.category)
                 }
             }
-            is MarketsIntent.SearchQueryChanged -> {
+            is TradeMarketsIntent.SearchQueryChanged -> {
                 if (intent.value.trim() == currentState.searchQuery.trim()) {
                     setState { copy(searchQuery = intent.value) }
                 } else {
                     loadTickers(query = intent.value, debounceMillis = 300L)
                 }
             }
-            MarketsIntent.FilterClick -> setState { copy(isFilterOpen = true) }
-            MarketsIntent.FilterDismiss -> setState { copy(isFilterOpen = false) }
-            is MarketsIntent.FilterSelected -> setState { copy(filter = intent.filter) }
-            is MarketsIntent.SortSelected -> setState { copy(sort = intent.sort) }
-            MarketsIntent.FilterReset -> setState {
-                copy(filter = MarketsState.Filter.All, sort = MarketsState.Sort.Default)
+            TradeMarketsIntent.FilterClick -> setState { copy(isFilterOpen = true) }
+            TradeMarketsIntent.FilterDismiss -> setState { copy(isFilterOpen = false) }
+            is TradeMarketsIntent.FilterSelected -> setState { copy(filter = intent.filter) }
+            is TradeMarketsIntent.SortSelected -> setState { copy(sort = intent.sort) }
+            TradeMarketsIntent.FilterReset -> setState {
+                copy(filter = TradeMarketsState.Filter.All, sort = TradeMarketsState.Sort.Default)
             }
-            MarketsIntent.RetryClick -> {
+            TradeMarketsIntent.RetryClick -> {
                 if (currentState.listStatus == ContentStatus.Failed) loadTickers()
             }
-            is MarketsIntent.AssetClick -> {
+            is TradeMarketsIntent.AssetClick -> {
                 if (currentState.visibleAssets.any { it.symbol == intent.symbol }) {
                     sendEffect(
-                        MarketsEffect.ShowInfo(
+                        TradeMarketsEffect.ShowInfo(
                             UiText.StringResource(R.string.market_detail_unavailable, intent.symbol)
                         )
                     )
@@ -61,7 +61,7 @@ internal class MarketsViewModel @Inject constructor(
     }
 
     private fun loadTickers(
-        category: MarketsState.Category = currentState.selectedCategory,
+        category: TradeMarketsState.Category = currentState.selectedCategory,
         query: String = currentState.searchQuery,
         debounceMillis: Long = 0L,
     ) {
@@ -90,7 +90,7 @@ internal class MarketsViewModel @Inject constructor(
             ensureActive()
             result.fold(
                 onSuccess = { tickers ->
-                    val rows = tickers.map { it.toMarketTickerRowModel() }
+                    val rows = tickers.map { it.toTradeMarketTickerRowModel() }
                     setState {
                         val categoryCache = tickerCache[category].orEmpty().filterKeys {
                             it.isEmpty() || queryKey.isEmpty()

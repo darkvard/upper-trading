@@ -5,15 +5,16 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import com.upper.trading.R
 import com.upper.trading.core.utils.UiText
-import com.upper.trading.domain.model.TickerCategory
+import com.upper.trading.domain.model.TradeTickerCategory
 import com.upper.trading.presentation.base.UiEffect
 import com.upper.trading.presentation.base.UiIntent
 import com.upper.trading.presentation.base.UiState
 import com.upper.trading.presentation.base.ContentStatus
 
-internal data class MarketsState(
+@Immutable
+internal data class TradeMarketsState(
     val listStatus: ContentStatus = ContentStatus.InitialLoading,
-    val selectedCategory: Category = Category.Cryptocurrency,
+    val selectedCategory: Category = Category.All,
     val searchQuery: String = "",
     val isFilterOpen: Boolean = false,
     val filter: Filter = Filter.All,
@@ -50,14 +51,14 @@ internal data class MarketsState(
     }
 
 
-    enum class Category(@param:StringRes val label: Int, val tickerCategory: TickerCategory) {
-        All(R.string.main_all, TickerCategory.ALL),
-        Cryptocurrency(R.string.market_category_crypto, TickerCategory.CRYPTO),
-        Stocks(R.string.market_category_stocks, TickerCategory.STOCKS),
-        Forex(R.string.market_category_forex, TickerCategory.FOREX),
-        Indices(R.string.market_category_indices, TickerCategory.INDICES),
-        Commodities(R.string.market_category_commodities, TickerCategory.COMMODITIES),
-        Favorites(R.string.main_favorites, TickerCategory.FAVORITES),
+    enum class Category(@param:StringRes val label: Int, val tickerCategory: TradeTickerCategory) {
+        All(R.string.main_all, TradeTickerCategory.ALL),
+        Crypto(R.string.market_category_crypto, TradeTickerCategory.CRYPTO),
+        Stocks(R.string.market_category_stocks, TradeTickerCategory.STOCKS),
+        Forex(R.string.market_category_forex, TradeTickerCategory.FOREX),
+        Indices(R.string.market_category_indices, TradeTickerCategory.INDICES),
+        Commodities(R.string.market_category_commodities, TradeTickerCategory.COMMODITIES),
+        Favorites(R.string.main_favorites, TradeTickerCategory.FAVORITES),
     }
 
     enum class Filter(@param:StringRes val label: Int) {
@@ -100,18 +101,18 @@ internal data class MarketsState(
         }
 }
 
-internal sealed interface MarketsIntent : UiIntent {
-    data class CategoryTabClick(val category: MarketsState.Category) : MarketsIntent
-    data class SearchQueryChanged(val value: String) : MarketsIntent
-    data object FilterClick : MarketsIntent
-    data object FilterDismiss : MarketsIntent
-    data class FilterSelected(val filter: MarketsState.Filter) : MarketsIntent
-    data class SortSelected(val sort: MarketsState.Sort) : MarketsIntent
-    data object FilterReset : MarketsIntent
-    data object RetryClick : MarketsIntent
-    data class AssetClick(val symbol: String) : MarketsIntent
+internal sealed interface TradeMarketsIntent : UiIntent {
+    data class CategoryTabClick(val category: TradeMarketsState.Category) : TradeMarketsIntent
+    data class SearchQueryChanged(val value: String) : TradeMarketsIntent
+    data object FilterClick : TradeMarketsIntent
+    data object FilterDismiss : TradeMarketsIntent
+    data class FilterSelected(val filter: TradeMarketsState.Filter) : TradeMarketsIntent
+    data class SortSelected(val sort: TradeMarketsState.Sort) : TradeMarketsIntent
+    data object FilterReset : TradeMarketsIntent
+    data object RetryClick : TradeMarketsIntent
+    data class AssetClick(val symbol: String) : TradeMarketsIntent
 }
 
-internal sealed interface MarketsEffect : UiEffect {
-    data class ShowInfo(val title: UiText) : MarketsEffect
+internal sealed interface TradeMarketsEffect : UiEffect {
+    data class ShowInfo(val title: UiText) : TradeMarketsEffect
 }

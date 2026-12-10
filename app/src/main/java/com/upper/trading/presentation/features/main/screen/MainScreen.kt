@@ -13,14 +13,19 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -32,6 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.core.utils.findActivity
+import com.upper.trading.presentation.base.ContentStatus
 import com.upper.trading.presentation.components.layout.UnavailableContent
 import com.upper.trading.presentation.features.analytics.home.AnalyticsHomeRoute
 import com.upper.trading.presentation.features.main.screen.components.drawer.MainDrawerContent
@@ -40,7 +46,15 @@ import com.upper.trading.presentation.features.main.screen.components.drawer.rem
 import com.upper.trading.presentation.features.main.screen.components.bottombar.MainBottomBar
 import com.upper.trading.presentation.features.main.screen.components.bottombar.TradeActionOverhang
 import com.upper.trading.presentation.features.main.screen.components.MainHeader
-import com.upper.trading.presentation.features.trade.markets.MarketsRoute
+import com.upper.trading.presentation.features.trade.markets.TradeMarketsRoute
+import com.upper.trading.presentation.features.trade.markets.TradeMarketsScreen
+import com.upper.trading.presentation.features.trade.markets.TradeMarketsState
+import com.upper.trading.presentation.features.trade.markets.components.TradeMarketsContent
+import com.upper.trading.presentation.features.trade.markets.components.TradeMarketsLoadingContent
+import com.upper.trading.presentation.features.trade.markets.components.previewMarketTickers
+import com.upper.trading.presentation.features.trade.services.TradeServicesRoute
+import com.upper.trading.presentation.features.trade.services.TradeServicesScreen
+import com.upper.trading.presentation.features.trade.services.TradeServicesState
 import com.upper.trading.presentation.features.wallet.home.WalletHomeRoute
 import com.upper.trading.presentation.features.wallet.home.WalletHomeScreen
 import com.upper.trading.presentation.features.wallet.home.WalletHomeState
@@ -53,6 +67,7 @@ internal fun MainRoute(viewModel: MainViewModel = hiltViewModel()) {
     val menuFocus = remember { FocusRequester() }
     val drawerFocus = remember { FocusRequester() }
     val screenStates = rememberSaveableStateHolder()
+    var isServicesTooltipVisible by remember { mutableStateOf(false) }
 
     MainSystemBars(drawerVisible = motion.blocksForeground)
     BackHandler(enabled = motion.blocksForeground) { viewModel.onIntent(MainIntent.BackClick) }
@@ -62,16 +77,32 @@ internal fun MainRoute(viewModel: MainViewModel = hiltViewModel()) {
         menuFocus = menuFocus,
         drawerFocus = drawerFocus,
         onClose = { viewModel.onIntent(MainIntent.ForegroundClick) },
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .drawWithContent {
+                drawContent()
+                if (isServicesTooltipVisible) drawRect(Color.Black.copy(alpha = 0.24f))
+            },
         drawer = { MainDrawerContent(drawerFocus, preview = false) }
     ) {
-        MainScreen(state = state, onIntent = viewModel::onIntent, menuFocus = menuFocus) { padding ->
+        MainScreen(
+            state = state,
+            onIntent = viewModel::onIntent,
+            menuFocus = menuFocus
+        ) { padding ->
             val modifier = Modifier.padding(padding)
             when (state.selectedModule) {
                 MainModule.Trade -> screenStates.SaveableStateProvider("Trade:${state.selectedTradeTab.name}") {
-                    when (val tab = state.selectedTradeTab) {
-                        TradeTab.Markets -> MarketsRoute(modifier.consumeWindowInsets(padding))
-                        TradeTab.Services -> UnavailableContent(tab.label, modifier)
+                    when (state.selectedTradeTab) {
+                        TradeTab.Markets -> {
+                            TradeMarketsRoute(modifier.consumeWindowInsets(padding))
+                        }
+                        TradeTab.Services -> {
+                            TradeServicesRoute(
+                                modifier = modifier.consumeWindowInsets(padding),
+                                onTooltipVisibilityChanged = { isServicesTooltipVisible = it },
+                            )
+                        }
                     }
                 }
 
@@ -126,7 +157,9 @@ internal fun MainScreen(
                     start = padding.calculateStartPadding(layoutDirection),
                     top = padding.calculateTopPadding(),
                     end = padding.calculateEndPadding(layoutDirection),
-                    bottom = (padding.calculateBottomPadding() - TradeActionOverhang).coerceAtLeast(0.dp),
+                    bottom = (padding.calculateBottomPadding() - TradeActionOverhang).coerceAtLeast(
+                        0.dp
+                    ),
                 )
             )
         } else {
@@ -192,10 +225,7 @@ private fun PreviewMainWallet(drawerOpen: Boolean) {
                 menuFocus = menuFocus,
                 preview = true
             ) { padding ->
-                WalletHomeScreen(
-                    state = WalletHomeState(),
-                    modifier = Modifier.padding(padding)
-                )
+
             }
         }
     }

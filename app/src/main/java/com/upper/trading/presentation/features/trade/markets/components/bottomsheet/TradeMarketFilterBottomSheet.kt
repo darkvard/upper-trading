@@ -49,8 +49,8 @@ import androidx.compose.ui.unit.dp
 import com.upper.trading.R
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
-import com.upper.trading.presentation.features.trade.markets.MarketsIntent
-import com.upper.trading.presentation.features.trade.markets.MarketsState
+import com.upper.trading.presentation.features.trade.markets.TradeMarketsIntent
+import com.upper.trading.presentation.features.trade.markets.TradeMarketsState
 import com.upper.trading.presentation.theme.LocalIsDarkTheme
 import com.upper.trading.presentation.theme.darkMainHeaderColors
 import com.upper.trading.presentation.theme.lightMainHeaderColors
@@ -58,10 +58,10 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun MarketFilterBottomSheet(
-    filter: MarketsState.Filter,
-    sort: MarketsState.Sort,
-    onIntent: (MarketsIntent) -> Unit,
+internal fun TradeMarketFilterBottomSheet(
+    filter: TradeMarketsState.Filter,
+    sort: TradeMarketsState.Sort,
+    onIntent: (TradeMarketsIntent) -> Unit,
     sheetState: SheetState? = null,
 ) {
     val resolvedSheetState = sheetState ?: rememberBottomSheetState(
@@ -70,7 +70,7 @@ internal fun MarketFilterBottomSheet(
     )
     val scope = rememberCoroutineScope()
     ModalBottomSheet(
-        onDismissRequest = { onIntent(MarketsIntent.FilterDismiss) },
+        onDismissRequest = { onIntent(TradeMarketsIntent.FilterDismiss) },
         sheetState = resolvedSheetState,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         containerColor = MaterialTheme.colorScheme.surface,
@@ -88,7 +88,7 @@ internal fun MarketFilterBottomSheet(
             onDone = {
                 scope.launch {
                     resolvedSheetState.hide()
-                    onIntent(MarketsIntent.FilterDismiss)
+                    onIntent(TradeMarketsIntent.FilterDismiss)
                 }
             },
             modifier = Modifier.navigationBarsPadding(),
@@ -98,9 +98,9 @@ internal fun MarketFilterBottomSheet(
 
 @Composable
 private fun MarketFilterContent(
-    filter: MarketsState.Filter,
-    sort: MarketsState.Sort,
-    onIntent: (MarketsIntent) -> Unit,
+    filter: TradeMarketsState.Filter,
+    sort: TradeMarketsState.Sort,
+    onIntent: (TradeMarketsIntent) -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -116,8 +116,8 @@ private fun MarketFilterContent(
                 fontWeight = FontWeight.Bold,
             )
             TextButton(
-                enabled = filter != MarketsState.Filter.All || sort != MarketsState.Sort.Default,
-                onClick = { onIntent(MarketsIntent.FilterReset) },
+                enabled = filter != TradeMarketsState.Filter.All || sort != TradeMarketsState.Sort.Default,
+                onClick = { onIntent(TradeMarketsIntent.FilterReset) },
             ) {
                 Text(stringResource(R.string.market_filter_reset), style = MaterialTheme.typography.labelMedium)
             }
@@ -133,7 +133,7 @@ private fun MarketFilterContent(
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                MarketMovementChoices(filter) { onIntent(MarketsIntent.FilterSelected(it)) }
+                MarketMovementChoices(filter) { onIntent(TradeMarketsIntent.FilterSelected(it)) }
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -142,9 +142,9 @@ private fun MarketFilterContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Column(Modifier.selectableGroup()) {
-                    MarketsState.Sort.entries.forEach { option ->
+                    TradeMarketsState.Sort.entries.forEach { option ->
                         MarketSortOption(option.label, selected = option == sort) {
-                            onIntent(MarketsIntent.SortSelected(option))
+                            onIntent(TradeMarketsIntent.SortSelected(option))
                         }
                     }
                 }
@@ -163,8 +163,8 @@ private fun MarketFilterContent(
 
 @Composable
 private fun MarketMovementChoices(
-    selected: MarketsState.Filter,
-    onSelect: (MarketsState.Filter) -> Unit,
+    selected: TradeMarketsState.Filter,
+    onSelect: (TradeMarketsState.Filter) -> Unit,
 ) {
     val colors = if (LocalIsDarkTheme.current) darkMainHeaderColors else lightMainHeaderColors
     FlowRow(
@@ -172,7 +172,7 @@ private fun MarketMovementChoices(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        MarketsState.Filter.entries.forEach { option ->
+        TradeMarketsState.Filter.entries.forEach { option ->
             val isSelected = option == selected
             val background by animateColorAsState(
                 if (isSelected) colors.selectedContainer else colors.controlContainer,
@@ -253,15 +253,15 @@ private fun MarketSortOption(label: Int, selected: Boolean, onClick: () -> Unit)
 @OptIn(ExperimentalMaterial3Api::class)
 @ThemePreviews
 @Composable
-private fun PreviewMarketFilterBottomSheet() {
+private fun PreviewTradeMarketFilterBottomSheet() {
     TradingPreview(modifier = Modifier.fillMaxSize()) {
         val previewSheetState = rememberBottomSheetState(
             initialValue = SheetValue.Expanded,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         )
-        MarketFilterBottomSheet(
-            filter = MarketsState.Filter.All,
-            sort = MarketsState.Sort.Default,
+        TradeMarketFilterBottomSheet(
+            filter = TradeMarketsState.Filter.All,
+            sort = TradeMarketsState.Sort.Default,
             onIntent = {},
             sheetState = previewSheetState,
         )

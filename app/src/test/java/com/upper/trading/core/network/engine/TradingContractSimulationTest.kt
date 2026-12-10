@@ -12,7 +12,7 @@ import com.upper.trading.data.remote.api.WalletApi
 import com.upper.trading.data.remote.dto.market.TradingSideDto
 import com.upper.trading.data.remote.dto.market.TickerItemDto
 import com.upper.trading.data.remote.dto.market.toDomain
-import com.upper.trading.domain.model.TickerAssetClass
+import com.upper.trading.domain.model.TradeTickerAssetClass
 import kotlinx.serialization.json.Json
 import com.upper.trading.data.remote.dto.market.WatchlistSymbolParamsDto
 import com.upper.trading.data.remote.dto.p2p.CreateP2PAdParamsDto
@@ -210,8 +210,8 @@ class TradingContractSimulationTest {
     fun `ticker mapping accepts legacy and future asset classes`() {
         val legacy = Json.decodeFromString<TickerItemDto>("""{"symbol":"BTC_USDT"}""")
         val future = Json.decodeFromString<TickerItemDto>("""{"symbol":"BOND","asset_class":"BONDS"}""")
-        assertEquals(TickerAssetClass.CRYPTO, legacy.toDomain().assetClass)
-        assertEquals(TickerAssetClass.UNKNOWN, future.toDomain().assetClass)
+        assertEquals(TradeTickerAssetClass.CRYPTO, legacy.toDomain().assetClass)
+        assertEquals(TradeTickerAssetClass.UNKNOWN, future.toDomain().assetClass)
     }
 
     @Test

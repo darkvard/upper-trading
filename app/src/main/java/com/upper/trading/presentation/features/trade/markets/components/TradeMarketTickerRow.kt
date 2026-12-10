@@ -30,14 +30,14 @@ import com.upper.trading.R
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.data.local.datasource.MarketLocalDataSource
-import com.upper.trading.domain.model.TickerItem
+import com.upper.trading.domain.model.TradeTickerItem
 import com.upper.trading.presentation.components.shimmer.LoadingContent
 import com.upper.trading.presentation.components.shimmer.SharedShimmer
 import com.upper.trading.presentation.components.shimmer.ShimmerShapeSlot
 import com.upper.trading.presentation.components.shimmer.ShimmerTextSlot
-import com.upper.trading.presentation.features.trade.markets.MarketsState.ChangeDirection
-import com.upper.trading.presentation.features.trade.markets.MarketsState.TickerRow
-import com.upper.trading.presentation.features.trade.markets.MarketsState.TickerIcon
+import com.upper.trading.presentation.features.trade.markets.TradeMarketsState.ChangeDirection
+import com.upper.trading.presentation.features.trade.markets.TradeMarketsState.TickerRow
+import com.upper.trading.presentation.features.trade.markets.TradeMarketsState.TickerIcon
 import com.upper.trading.presentation.theme.AppColor
 import java.text.DecimalFormat
 import java.text.NumberFormat
@@ -45,7 +45,7 @@ import java.util.Locale
 
 private val tickerRowShape = RoundedCornerShape(4.dp)
 
-internal fun TickerItem.toMarketTickerRowModel(): TickerRow {
+internal fun TradeTickerItem.toTradeMarketTickerRowModel(): TickerRow {
     val asset = baseAsset.ifBlank { symbol.substringBefore('_') }
     val normalizedAsset = asset.uppercase(Locale.ROOT)
     val visual = MarketLocalDataSource.visualFor(normalizedAsset)
@@ -67,7 +67,7 @@ internal fun TickerItem.toMarketTickerRowModel(): TickerRow {
 }
 
 @Composable
-internal fun MarketTickerRow(asset: TickerRow, onClick: () -> Unit) {
+internal fun TradeMarketTickerRow(asset: TickerRow, onClick: () -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
     val changeText = remember(locale, asset.change24HPercent) {
         NumberFormat.getPercentInstance(locale).apply {
@@ -79,7 +79,7 @@ internal fun MarketTickerRow(asset: TickerRow, onClick: () -> Unit) {
         }.format(if (asset.change24HPercent == 0.0) 0.0 else asset.change24HPercent / 100.0)
     }
 
-    MarketTickerRowLayout(
+    TradeMarketTickerRowLayout(
         modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
         icon = {
             when (val icon = asset.icon) {
@@ -160,8 +160,8 @@ internal fun MarketTickerRow(asset: TickerRow, onClick: () -> Unit) {
 }
 
 @Composable
-internal fun MarketTickerRowSkeleton(shimmer: SharedShimmer) {
-    MarketTickerRowLayout(
+internal fun TradeMarketTickerRowSkeleton(shimmer: SharedShimmer) {
+    TradeMarketTickerRowLayout(
         icon = { ShimmerShapeSlot(shimmer, Modifier.size(40.dp), tickerRowShape) },
         name = {
             ShimmerTextSlot(R.string.main_preview_asset_symbol, shimmer, MaterialTheme.typography.titleSmall, 42.dp)
@@ -175,7 +175,7 @@ internal fun MarketTickerRowSkeleton(shimmer: SharedShimmer) {
 }
 
 @Composable
-private fun MarketTickerRowLayout(
+private fun TradeMarketTickerRowLayout(
     icon: @Composable () -> Unit,
     name: @Composable () -> Unit,
     quote: @Composable () -> Unit,
@@ -209,21 +209,21 @@ private fun MarketTickerRowLayout(
 }
 
 internal val previewMarketTickers = listOf(
-    TickerItem("BTC_USDT", "BTC", "Bitcoin", localFiatDisplay = "₽ 3 425 524,0", change24HPercent = 3.25, isHot = true),
-    TickerItem("SOL_USDT", "SOL", "Solana", localFiatDisplay = "₽ 13 648,8", change24HPercent = 4.28),
-    TickerItem("XRP_USDT", "XRP", "Ripple", localFiatDisplay = "₽ 61,9", change24HPercent = -4.31),
-    TickerItem("LTC_USDT", "LTC", "Litecoin", localFiatDisplay = "₽ 6 882,0"),
-).map(TickerItem::toMarketTickerRowModel)
+    TradeTickerItem("BTC_USDT", "BTC", "Bitcoin", localFiatDisplay = "₽ 3 425 524,0", change24HPercent = 3.25, isHot = true),
+    TradeTickerItem("SOL_USDT", "SOL", "Solana", localFiatDisplay = "₽ 13 648,8", change24HPercent = 4.28),
+    TradeTickerItem("XRP_USDT", "XRP", "Ripple", localFiatDisplay = "₽ 61,9", change24HPercent = -4.31),
+    TradeTickerItem("LTC_USDT", "LTC", "Litecoin", localFiatDisplay = "₽ 6 882,0"),
+).map(TradeTickerItem::toTradeMarketTickerRowModel)
 
 @ThemePreviews
 @Composable
-private fun PreviewMarketsContentReady() {
+private fun PreviewTradeMarketsContentReady() {
     TradingPreview {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            MarketTickerRow(previewMarketTickers.first(), onClick = {})
-            MarketTickerRow(previewMarketTickers[1], onClick = {})
+            TradeMarketTickerRow(previewMarketTickers.first(), onClick = {})
+            TradeMarketTickerRow(previewMarketTickers[1], onClick = {})
             LoadingContent { shimmer, _ ->
-                MarketTickerRowSkeleton(shimmer)
+                TradeMarketTickerRowSkeleton(shimmer)
             }
         }
     }

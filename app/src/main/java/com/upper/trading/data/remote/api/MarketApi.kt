@@ -3,6 +3,7 @@ package com.upper.trading.data.remote.api
 import com.upper.trading.data.remote.dto.market.MarketCandleDto
 import com.upper.trading.data.remote.dto.market.MarketTradeDto
 import com.upper.trading.data.remote.dto.market.OrderBookSnapshotDto
+import com.upper.trading.data.remote.dto.market.ServicesOverviewDto
 import com.upper.trading.data.remote.dto.market.TickerItemDto
 import com.upper.trading.data.remote.dto.market.TradingSymbolRuleDto
 import com.upper.trading.data.remote.dto.market.WatchlistSymbolParamsDto
@@ -15,6 +16,11 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface MarketApi {
+
+    @GET("markets/services/overview")
+    suspend fun getServicesOverview(
+        @Query("category") category: String,
+    ): ServicesOverviewDto
 
     @GET("markets/symbols")
     suspend fun listTradingSymbolRules(): List<TradingSymbolRuleDto>

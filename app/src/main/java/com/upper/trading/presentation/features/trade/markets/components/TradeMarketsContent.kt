@@ -1,5 +1,7 @@
 package com.upper.trading.presentation.features.trade.markets.components
 
+import com.upper.trading.presentation.components.tab.AppTabLayout
+
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -52,19 +53,18 @@ import com.upper.trading.R
 import com.upper.trading.presentation.components.layout.SkeletonSearchFilter
 import com.upper.trading.presentation.components.shimmer.LoadingContent
 import com.upper.trading.presentation.components.shimmer.SharedShimmer
-import com.upper.trading.presentation.components.shimmer.SkeletonTextLine
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
-import com.upper.trading.presentation.features.trade.markets.MarketsIntent
-import com.upper.trading.presentation.features.trade.markets.MarketsState
+import com.upper.trading.presentation.features.trade.markets.TradeMarketsIntent
+import com.upper.trading.presentation.features.trade.markets.TradeMarketsState
 
 private val marketSearchControlSize = 48.dp
 private val marketRowSpacing = 10.dp
 
 @Composable
-internal fun MarketsContent(
-    state: MarketsState,
-    onIntent: (MarketsIntent) -> Unit,
+internal fun TradeMarketsContent(
+    state: TradeMarketsState,
+    onIntent: (TradeMarketsIntent) -> Unit,
     modifier: Modifier,
 ) {
     val listState = rememberLazyListState()
@@ -80,21 +80,23 @@ internal fun MarketsContent(
         modifier = modifier.fillMaxSize().padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        MarketCategoryTabs(
+        AppTabLayout(
+            items = TradeMarketsState.Category.entries,
             selected = state.selectedCategory,
-            onSelect = { onIntent(MarketsIntent.CategoryTabClick(it)) },
+            onSelect = { onIntent(TradeMarketsIntent.CategoryTabClick(it)) },
+            label = { stringResource(it.label) },
         )
         MarketSearchFilter(
             query = state.searchQuery,
             onQueryChanged = {
                 resetScrollAfterClear = false
-                onIntent(MarketsIntent.SearchQueryChanged(it))
+                onIntent(TradeMarketsIntent.SearchQueryChanged(it))
             },
             onClearQuery = {
                 resetScrollAfterClear = true
-                onIntent(MarketsIntent.SearchQueryChanged(""))
+                onIntent(TradeMarketsIntent.SearchQueryChanged(""))
             },
-            onFilterClick = { onIntent(MarketsIntent.FilterClick) },
+            onFilterClick = { onIntent(TradeMarketsIntent.FilterClick) },
         )
         when (state.listStatus) {
             ContentStatus.InitialLoading -> Unit
@@ -106,7 +108,7 @@ internal fun MarketsContent(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(stringResource(R.string.market_list_load_failed), style = MaterialTheme.typography.bodyMedium)
-                TextButton(onClick = { onIntent(MarketsIntent.RetryClick) }) {
+                TextButton(onClick = { onIntent(TradeMarketsIntent.RetryClick) }) {
                     Text(stringResource(R.string.retry))
                 }
             }
@@ -120,9 +122,9 @@ internal fun MarketsContent(
                         Text(
                             text = stringResource(
                                 when {
-                                    state.searchQuery.isNotBlank() || state.filter != MarketsState.Filter.All ->
+                                    state.searchQuery.isNotBlank() || state.filter != TradeMarketsState.Filter.All ->
                                         R.string.market_no_matches
-                                    state.selectedCategory == MarketsState.Category.Favorites ->
+                                    state.selectedCategory == TradeMarketsState.Category.Favorites ->
                                         R.string.market_no_favorites
                                     else -> R.string.market_no_tickers
                                 }
@@ -141,7 +143,7 @@ internal fun MarketsContent(
                         verticalArrangement = Arrangement.spacedBy(marketRowSpacing),
                     ) {
                         items(assets, key = { it.symbol }) { asset ->
-                            MarketTickerRow(asset, onClick = { onIntent(MarketsIntent.AssetClick(asset.symbol)) })
+                            TradeMarketTickerRow(asset, onClick = { onIntent(TradeMarketsIntent.AssetClick(asset.symbol)) })
                         }
                         if (hasImeInset) {
                             item(key = "markets-ime-spacing") {
@@ -157,13 +159,19 @@ internal fun MarketsContent(
 }
 
 @Composable
-internal fun MarketsLoadingContent(modifier: Modifier) {
+internal fun TradeMarketsLoadingContent(modifier: Modifier = Modifier) {
     LoadingContent(modifier) { shimmer, loadingModifier ->
         Column(
             modifier = loadingModifier.fillMaxSize().padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            MarketCategoryTabs(MarketsState.Category.Cryptocurrency, onSelect = {}, shimmer = shimmer)
+            AppTabLayout(
+                items = TradeMarketsState.Category.entries,
+                selected = TradeMarketsState.Category.Crypto,
+                onSelect = {},
+                label = { stringResource(it.label) },
+                shimmer = shimmer,
+            )
             SkeletonSearchFilter(shimmer, controlHeight = marketSearchControlSize)
             MarketLoadingRows(shimmer)
         }
@@ -173,7 +181,7 @@ internal fun MarketsLoadingContent(modifier: Modifier) {
 @Composable
 private fun MarketLoadingRows(shimmer: SharedShimmer, modifier: Modifier = Modifier) {
     LazyColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(marketRowSpacing)) {
-        items(8) { MarketTickerRowSkeleton(shimmer) }
+        items(8) { TradeMarketTickerRowSkeleton(shimmer) }
     }
 }
 
@@ -247,13 +255,13 @@ private fun MarketSearchFilter(
 
 @ThemePreviews
 @Composable
-private fun PreviewMarketsContentReady() {
+private fun PreviewTradeMarketsContentReady() {
     TradingPreview {
-        MarketsContent(
-            state = MarketsState(
+        TradeMarketsContent(
+            state = TradeMarketsState(
                 listStatus = ContentStatus.Ready,
                 tickerCache = mapOf(
-                    MarketsState.Category.Cryptocurrency to mapOf("" to previewMarketTickers),
+                    TradeMarketsState.Category.Crypto to mapOf("" to previewMarketTickers),
                 ),
             ),
             onIntent = {},
@@ -264,13 +272,13 @@ private fun PreviewMarketsContentReady() {
 
 @ThemePreviews
 @Composable
-private fun PreviewMarketsContentLoading() {
+private fun PreviewTradeMarketsContentLoading() {
     TradingPreview {
-        MarketsContent(
-            state = MarketsState(
+        TradeMarketsContent(
+            state = TradeMarketsState(
                 listStatus = ContentStatus.Updating,
                 tickerCache = mapOf(
-                    MarketsState.Category.Cryptocurrency to mapOf("" to previewMarketTickers),
+                    TradeMarketsState.Category.Crypto to mapOf("" to previewMarketTickers),
                 ),
             ),
             onIntent = {},

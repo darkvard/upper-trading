@@ -1,26 +1,31 @@
 package com.upper.trading.domain.repository
 
-import com.upper.trading.domain.model.CandleInterval
-import com.upper.trading.domain.model.MarketCandle
-import com.upper.trading.domain.model.MarketTrade
-import com.upper.trading.domain.model.OrderBookSnapshot
-import com.upper.trading.domain.model.TickerCategory
-import com.upper.trading.domain.model.TickerItem
-import com.upper.trading.domain.model.TradingSymbolRule
-import com.upper.trading.domain.model.WatchlistSymbolParams
+import com.upper.trading.domain.model.TradeCandleInterval
+import com.upper.trading.domain.model.TradeMarketCandle
+import com.upper.trading.domain.model.TradeMarketTrade
+import com.upper.trading.domain.model.TradeOrderBookSnapshot
+import com.upper.trading.domain.model.TradeServicesOverview
+import com.upper.trading.domain.model.TradeTickerCategory
+import com.upper.trading.domain.model.TradeTickerItem
+import com.upper.trading.domain.model.TradeTradingSymbolRule
+import com.upper.trading.domain.model.TradeWatchlistSymbolParams
 import kotlinx.coroutines.flow.Flow
 
 interface MarketRepository {
 
-    suspend fun listTradingSymbolRules(): Result<List<TradingSymbolRule>>
+    suspend fun getServicesOverview(
+        category: TradeTickerCategory,
+    ): Result<TradeServicesOverview>
+
+    suspend fun listTradingSymbolRules(): Result<List<TradeTradingSymbolRule>>
 
     suspend fun listMarketTickers(
-        category: TickerCategory = TickerCategory.CRYPTO,
+        category: TradeTickerCategory = TradeTickerCategory.CRYPTO,
         search: String? = null
-    ): Result<List<TickerItem>>
+    ): Result<List<TradeTickerItem>>
 
     suspend fun addWatchlistSymbol(
-        params: WatchlistSymbolParams
+        params: TradeWatchlistSymbolParams
     ): Result<Unit>
 
     suspend fun removeWatchlistSymbol(
@@ -29,21 +34,21 @@ interface MarketRepository {
 
     suspend fun getSymbolCandles(
         symbol: String,
-        interval: CandleInterval = CandleInterval.MINUTE_15,
+        interval: TradeCandleInterval = TradeCandleInterval.MINUTE_15,
         limit: Int = 100
-    ): Result<List<MarketCandle>>
+    ): Result<List<TradeMarketCandle>>
 
     suspend fun getSymbolOrderBook(
         symbol: String,
         depth: Int = 20
-    ): Result<OrderBookSnapshot>
+    ): Result<TradeOrderBookSnapshot>
 
     suspend fun getSymbolRecentTrades(
         symbol: String,
         limit: Int = 30
-    ): Result<List<MarketTrade>>
+    ): Result<List<TradeMarketTrade>>
 
-    fun observeWatchlist(): Flow<List<TickerItem>>
+    fun observeWatchlist(): Flow<List<TradeTickerItem>>
 
-    suspend fun refreshWatchlist(): Result<List<TickerItem>>
+    suspend fun refreshWatchlist(): Result<List<TradeTickerItem>>
 }

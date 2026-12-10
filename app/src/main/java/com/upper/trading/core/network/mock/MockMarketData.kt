@@ -1,9 +1,14 @@
 package com.upper.trading.core.network.mock
 
 import com.upper.trading.data.remote.dto.market.TickerItemDto
-import com.upper.trading.domain.model.TickerAssetClass
-import com.upper.trading.domain.model.TickerCategory
+import com.upper.trading.data.remote.dto.market.ActivityHighlightDto
+import com.upper.trading.data.remote.dto.market.MarketBreadthDto
+import com.upper.trading.data.remote.dto.market.ServicesOverviewDto
+import com.upper.trading.data.remote.dto.market.TickerCategoryDto
+import com.upper.trading.domain.model.TradeTickerAssetClass
+import com.upper.trading.domain.model.TradeTickerCategory
 import kotlinx.serialization.json.Json
+import kotlin.math.roundToInt
 
 internal object MockMarketData {
 
@@ -83,47 +88,47 @@ internal object MockMarketData {
     )
 
     private val stockTickers = listOf(
-        instrument("AAPL", "Apple", TickerAssetClass.STOCKS, "188.42", 1.18, favorite = true),
-        instrument("MSFT", "Microsoft", TickerAssetClass.STOCKS, "413.70", -0.42),
-        instrument("NVDA", "NVIDIA", TickerAssetClass.STOCKS, "126.54", 3.72, hot = true),
-        instrument("AMZN", "Amazon", TickerAssetClass.STOCKS, "184.25", 0.55),
-        instrument("TSLA", "Tesla", TickerAssetClass.STOCKS, "176.76", -2.25),
-        instrument("GOOGL", "Alphabet", TickerAssetClass.STOCKS, "163.00", 0.0),
+        instrument("AAPL", "Apple", TradeTickerAssetClass.STOCKS, "188.42", 1.18, favorite = true),
+        instrument("MSFT", "Microsoft", TradeTickerAssetClass.STOCKS, "413.70", 0.42),
+        instrument("NVDA", "NVIDIA", TradeTickerAssetClass.STOCKS, "126.54", 3.72, hot = true),
+        instrument("AMZN", "Amazon", TradeTickerAssetClass.STOCKS, "184.25", 0.55),
+        instrument("TSLA", "Tesla", TradeTickerAssetClass.STOCKS, "176.76", -2.25),
+        instrument("GOOGL", "Alphabet", TradeTickerAssetClass.STOCKS, "163.00", 0.0),
     )
 
     private val forexTickers = listOf(
-        instrument("EUR/USD", "Euro / US Dollar", TickerAssetClass.FOREX, "1.0862", 0.21, favorite = true),
-        instrument("GBP/USD", "British Pound / US Dollar", TickerAssetClass.FOREX, "1.2698", -0.12),
-        instrument("USD/JPY", "US Dollar / Japanese Yen", TickerAssetClass.FOREX, "151.24", 0.32, quote = "JPY", hot = true),
-        instrument("AUD/USD", "Australian Dollar / US Dollar", TickerAssetClass.FOREX, "0.6647", 0.0),
-        instrument("USD/CHF", "US Dollar / Swiss Franc", TickerAssetClass.FOREX, "0.8889", -0.19, quote = "CHF"),
-        instrument("USD/CAD", "US Dollar / Canadian Dollar", TickerAssetClass.FOREX, "1.3588", 0.15, quote = "CAD"),
+        instrument("EUR/USD", "Euro / US Dollar", TradeTickerAssetClass.FOREX, "1.0862", 0.21, favorite = true),
+        instrument("GBP/USD", "British Pound / US Dollar", TradeTickerAssetClass.FOREX, "1.2698", -0.12),
+        instrument("USD/JPY", "US Dollar / Japanese Yen", TradeTickerAssetClass.FOREX, "151.24", 0.32, quote = "JPY", hot = true),
+        instrument("AUD/USD", "Australian Dollar / US Dollar", TradeTickerAssetClass.FOREX, "0.6647", 0.0),
+        instrument("USD/CHF", "US Dollar / Swiss Franc", TradeTickerAssetClass.FOREX, "0.8889", -0.19, quote = "CHF"),
+        instrument("USD/CAD", "US Dollar / Canadian Dollar", TradeTickerAssetClass.FOREX, "1.3588", -0.15, quote = "CAD"),
     )
 
     private val indexTickers = listOf(
-        instrument("SPX", "S&P 500", TickerAssetClass.INDICES, "5218.19", 0.48, quote = "", favorite = true),
-        instrument("NDX", "Nasdaq 100", TickerAssetClass.INDICES, "18382.24", 0.86, quote = "", hot = true),
-        instrument("DJI", "Dow Jones Industrial Average", TickerAssetClass.INDICES, "39160.42", -0.21, quote = ""),
-        instrument("DAX", "DAX 40", TickerAssetClass.INDICES, "18491.15", 0.0, quote = ""),
-        instrument("FTSE", "FTSE 100", TickerAssetClass.INDICES, "8027.20", -0.15, quote = ""),
-        instrument("N225", "Nikkei 225", TickerAssetClass.INDICES, "39587.11", 1.04, quote = ""),
+        instrument("SPX", "S&P 500", TradeTickerAssetClass.INDICES, "5218.19", 0.48, quote = "", favorite = true),
+        instrument("NDX", "Nasdaq 100", TradeTickerAssetClass.INDICES, "18382.24", 0.86, quote = "", hot = true),
+        instrument("DJI", "Dow Jones Industrial Average", TradeTickerAssetClass.INDICES, "39160.42", -0.21, quote = ""),
+        instrument("DAX", "DAX 40", TradeTickerAssetClass.INDICES, "18491.15", 0.36, quote = ""),
+        instrument("FTSE", "FTSE 100", TradeTickerAssetClass.INDICES, "8027.20", -0.15, quote = ""),
+        instrument("N225", "Nikkei 225", TradeTickerAssetClass.INDICES, "39587.11", 1.04, quote = ""),
     )
 
     private val commodityTickers = listOf(
-        instrument("XAU/USD", "Gold", TickerAssetClass.COMMODITIES, "2329.10", 0.76, favorite = true),
-        instrument("XAG/USD", "Silver", TickerAssetClass.COMMODITIES, "28.53", -0.34),
-        instrument("WTI", "West Texas Intermediate", TickerAssetClass.COMMODITIES, "81.26", 1.47, hot = true),
-        instrument("BRENT", "Brent Crude", TickerAssetClass.COMMODITIES, "85.53", 1.05),
-        instrument("NG", "Natural Gas", TickerAssetClass.COMMODITIES, "2.31", -1.88),
-        instrument("XCU/USD", "Copper", TickerAssetClass.COMMODITIES, "4.21", 0.0),
+        instrument("XAU/USD", "Gold", TradeTickerAssetClass.COMMODITIES, "2329.10", 0.76, favorite = true),
+        instrument("XAG/USD", "Silver", TradeTickerAssetClass.COMMODITIES, "28.53", -0.34),
+        instrument("WTI", "West Texas Intermediate", TradeTickerAssetClass.COMMODITIES, "81.26", 1.47, hot = true),
+        instrument("BRENT", "Brent Crude", TradeTickerAssetClass.COMMODITIES, "85.53", 1.05),
+        instrument("NG", "Natural Gas", TradeTickerAssetClass.COMMODITIES, "2.31", -1.88),
+        instrument("XCU/USD", "Copper", TradeTickerAssetClass.COMMODITIES, "4.21", 0.0),
     )
 
     private val categoryTickers = mapOf(
-        TickerCategory.CRYPTO to cryptoTickers,
-        TickerCategory.STOCKS to stockTickers,
-        TickerCategory.FOREX to forexTickers,
-        TickerCategory.INDICES to indexTickers,
-        TickerCategory.COMMODITIES to commodityTickers,
+        TradeTickerCategory.CRYPTO to cryptoTickers,
+        TradeTickerCategory.STOCKS to stockTickers,
+        TradeTickerCategory.FOREX to forexTickers,
+        TradeTickerCategory.INDICES to indexTickers,
+        TradeTickerCategory.COMMODITIES to commodityTickers,
     )
 
     private val allTickers = buildList {
@@ -135,8 +140,8 @@ internal object MockMarketData {
 
     fun listMarketTickers(category: String?, search: String?): String {
         val tickers = when (category) {
-            null, "", TickerCategory.ALL.name -> allTickers
-            TickerCategory.FAVORITES.name -> allTickers.filter { it.isFavorite }
+            null, "", TradeTickerCategory.ALL.name -> allTickers
+            TradeTickerCategory.FAVORITES.name -> allTickers.filter { it.isFavorite }
             else -> categoryTickers.entries.firstOrNull { it.key.name == category }?.value.orEmpty()
         }
         val query = search.orEmpty().trim()
@@ -150,6 +155,80 @@ internal object MockMarketData {
             }
         }
         return tickerJson.encodeToString(results)
+    }
+
+    fun servicesOverview(category: String?): String {
+        val categoryValue = category.orEmpty().ifEmpty { TradeTickerCategory.ALL.name }
+        val instruments = when (categoryValue) {
+            TradeTickerCategory.ALL.name -> allTickers
+            else -> categoryTickers.entries.firstOrNull { it.key.name == categoryValue }?.value.orEmpty()
+        }
+        val advancing = instruments.count { it.change24HPercent > 0.0 }
+        val declining = instruments.count { it.change24HPercent < 0.0 }
+        val unchanged = instruments.count { it.change24HPercent == 0.0 }
+        val denominator = advancing + declining
+        val categoryDto = TickerCategoryDto.valueOf(categoryValue)
+        val highlights = instruments
+            .sortedByDescending { kotlin.math.abs(it.change24HPercent) }
+            .take(9)
+            .map { ticker ->
+                val assetCategory = TickerCategoryDto.valueOf(ticker.assetClass ?: TradeTickerCategory.CRYPTO.name)
+                ActivityHighlightDto(
+                    instrumentId = ticker.symbol,
+                    symbol = ticker.baseAsset,
+                    displayName = ticker.baseName,
+                    category = assetCategory,
+                    priceChangePercent = ticker.change24HPercent,
+                    priceChangeReference = if (assetCategory == TickerCategoryDto.CRYPTO) {
+                        "ROLLING_24_HOURS"
+                    } else {
+                        "PREVIOUS_SESSION_CLOSE"
+                    },
+                    reason = if (ticker.volume24HQuote.isNotBlank()) {
+                        "RELATIVE_VOLUME_SURGE"
+                    } else {
+                        "SIGNIFICANT_PRICE_MOVEMENT"
+                    },
+                    relativeVolume = if (ticker.volume24HQuote.isNotBlank()) {
+                        when (ticker.baseAsset) {
+                            "BTC" -> 2.4
+                            "NVDA" -> 3.1
+                            else -> 1.6
+                        }
+                    } else {
+                        null
+                    },
+                    measurementPeriod = "24H",
+                    updatedAt = "2026-12-10T09:06:00Z",
+                    dataSource = "demo-market-provider",
+                )
+            }
+        return tickerJson.encodeToString(
+            ServicesOverviewDto(
+                category = categoryDto,
+                updatedAt = "2026-12-10T09:06:00Z",
+                breadth = MarketBreadthDto(
+                    advancingCount = advancing,
+                    decliningCount = declining,
+                    unchangedCount = unchanged,
+                    eligibleInstrumentCount = instruments.size,
+                    advancingPercentage = denominator.takeIf { it > 0 }
+                        ?.let { ((advancing * 100.0) / it).roundToInt() },
+                    decliningPercentage = denominator.takeIf { it > 0 }
+                        ?.let { ((declining * 100.0) / it).roundToInt() },
+                    referencePolicy = "MIXED_PROVIDER_REFERENCE",
+                    dataCoverage = "TRACKED_UNIVERSE",
+                ),
+                highlights = highlights,
+                capabilities = mapOf(
+                    "CRYPTO" to listOf("PRICE_QUOTE", "PRICE_CHANGE", "CANDLES", "VOLUME", "ORDER_BOOK", "RECENT_TRADES"),
+                    "STOCKS" to listOf("PRICE_QUOTE", "PRICE_CHANGE", "CANDLES"),
+                    "FOREX" to listOf("PRICE_QUOTE", "PRICE_CHANGE", "CANDLES"),
+                    "INDICES" to listOf("PRICE_QUOTE", "PRICE_CHANGE", "CANDLES"),
+                    "COMMODITIES" to listOf("PRICE_QUOTE", "PRICE_CHANGE", "CANDLES"),
+                ),
+            ),
+        )
     }
 
     private fun ticker(
@@ -176,13 +255,13 @@ internal object MockMarketData {
         volume24HQuote = volume24HQuote,
         isHot = isHot,
         isFavorite = isFavorite,
-        assetClass = TickerAssetClass.CRYPTO.name,
+        assetClass = TradeTickerAssetClass.CRYPTO.name,
     )
 
     private fun instrument(
         code: String,
         name: String,
-        assetClass: TickerAssetClass,
+        assetClass: TradeTickerAssetClass,
         price: String,
         change: Double,
         quote: String = "USD",

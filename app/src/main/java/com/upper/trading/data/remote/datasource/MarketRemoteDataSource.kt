@@ -5,11 +5,12 @@ import com.upper.trading.data.remote.api.MarketApi
 import com.upper.trading.data.remote.dto.market.MarketCandleDto
 import com.upper.trading.data.remote.dto.market.MarketTradeDto
 import com.upper.trading.data.remote.dto.market.OrderBookSnapshotDto
+import com.upper.trading.data.remote.dto.market.ServicesOverviewDto
 import com.upper.trading.data.remote.dto.market.TickerItemDto
 import com.upper.trading.data.remote.dto.market.TradingSymbolRuleDto
 import com.upper.trading.data.remote.dto.market.WatchlistSymbolParamsDto
-import com.upper.trading.domain.model.CandleInterval
-import com.upper.trading.domain.model.TickerCategory
+import com.upper.trading.domain.model.TradeCandleInterval
+import com.upper.trading.domain.model.TradeTickerCategory
 import javax.inject.Inject
 import kotlinx.serialization.json.Json
 import retrofit2.HttpException
@@ -19,12 +20,16 @@ class MarketRemoteDataSource @Inject constructor(
     private val json: Json
 ) {
 
+    suspend fun getServicesOverview(category: TradeTickerCategory): ServicesOverviewDto = safeApiCall(json) {
+        api.getServicesOverview(category.name)
+    }
+
     suspend fun listTradingSymbolRules(): List<TradingSymbolRuleDto> = safeApiCall(json) {
         api.listTradingSymbolRules()
     }
 
     suspend fun listMarketTickers(
-        category: TickerCategory,
+        category: TradeTickerCategory,
         search: String?
     ): List<TickerItemDto> = safeApiCall(json) {
         api.listMarketTickers(category.name, search)
@@ -46,19 +51,19 @@ class MarketRemoteDataSource @Inject constructor(
 
     suspend fun getSymbolCandles(
         symbol: String,
-        interval: CandleInterval,
+        interval: TradeCandleInterval,
         limit: Int
     ): List<MarketCandleDto> = safeApiCall(json) {
         api.getSymbolCandles(
             symbol,
             when (interval) {
-                CandleInterval.MINUTE_1 -> "1m"
-                CandleInterval.MINUTE_5 -> "5m"
-                CandleInterval.MINUTE_15 -> "15m"
-                CandleInterval.HOUR_1 -> "1h"
-                CandleInterval.HOUR_4 -> "4h"
-                CandleInterval.DAY_1 -> "1d"
-                CandleInterval.WEEK_1 -> "1w"
+                TradeCandleInterval.MINUTE_1 -> "1m"
+                TradeCandleInterval.MINUTE_5 -> "5m"
+                TradeCandleInterval.MINUTE_15 -> "15m"
+                TradeCandleInterval.HOUR_1 -> "1h"
+                TradeCandleInterval.HOUR_4 -> "4h"
+                TradeCandleInterval.DAY_1 -> "1d"
+                TradeCandleInterval.WEEK_1 -> "1w"
             },
             limit
         )

@@ -11,17 +11,17 @@ import com.upper.trading.core.utils.ObserveAsEvents
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.presentation.components.state.LocalAppState
-import com.upper.trading.presentation.features.trade.markets.components.MarketsContent
-import com.upper.trading.presentation.features.trade.markets.components.bottomsheet.MarketFilterBottomSheet
-import com.upper.trading.presentation.features.trade.markets.components.MarketsLoadingContent
+import com.upper.trading.presentation.features.trade.markets.components.TradeMarketsContent
+import com.upper.trading.presentation.features.trade.markets.components.bottomsheet.TradeMarketFilterBottomSheet
+import com.upper.trading.presentation.features.trade.markets.components.TradeMarketsLoadingContent
 import com.upper.trading.presentation.features.trade.markets.components.previewMarketTickers
 import com.upper.trading.presentation.base.ContentStatus
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun MarketsRoute(
+internal fun TradeMarketsRoute(
     modifier: Modifier = Modifier,
-    viewModel: MarketsViewModel = hiltViewModel(),
+    viewModel: TradeMarketsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = LocalAppState.current.snackbar
@@ -29,15 +29,15 @@ internal fun MarketsRoute(
 
     ObserveAsEvents(viewModel.effect) { effect ->
         when (effect) {
-            is MarketsEffect.ShowInfo -> snackbar.showInfo(title = effect.title)
+            is TradeMarketsEffect.ShowInfo -> snackbar.showInfo(title = effect.title)
         }
     }
 
-    MarketsScreen(
+    TradeMarketsScreen(
         state = state,
         onIntent = { intent ->
-            if (intent is MarketsIntent.CategoryTabClick || intent is MarketsIntent.AssetClick ||
-                intent == MarketsIntent.FilterClick || intent == MarketsIntent.RetryClick
+            if (intent is TradeMarketsIntent.CategoryTabClick || intent is TradeMarketsIntent.AssetClick ||
+                intent == TradeMarketsIntent.FilterClick || intent == TradeMarketsIntent.RetryClick
             ) {
                 focusManager.clearFocus()
             }
@@ -46,20 +46,20 @@ internal fun MarketsRoute(
         modifier = modifier,
     )
     if (state.isFilterOpen) {
-        MarketFilterBottomSheet(filter = state.filter, sort = state.sort, onIntent = viewModel::onIntent)
+        TradeMarketFilterBottomSheet(filter = state.filter, sort = state.sort, onIntent = viewModel::onIntent)
     }
 }
 
 @Composable
-internal fun MarketsScreen(
-    state: MarketsState,
-    onIntent: (MarketsIntent) -> Unit,
+internal fun TradeMarketsScreen(
+    state: TradeMarketsState,
+    onIntent: (TradeMarketsIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (state.listStatus == ContentStatus.InitialLoading) {
-        MarketsLoadingContent(modifier)
+        TradeMarketsLoadingContent(modifier)
     } else {
-        MarketsContent(state, onIntent, modifier)
+        TradeMarketsContent(state, onIntent, modifier)
     }
 }
 
@@ -67,18 +67,18 @@ internal fun MarketsScreen(
 @Composable
 private fun PreviewMarketsLoading() {
     TradingPreview {
-        MarketsScreen(state = MarketsState(), onIntent = {})
+        TradeMarketsScreen(state = TradeMarketsState(), onIntent = {})
     }
 }
 
 @ThemePreviews
 @Composable
-private fun PreviewMarketsContent() {
+private fun PreviewTradeMarketsContent() {
     TradingPreview {
-        MarketsScreen(
-            state = MarketsState(
+        TradeMarketsScreen(
+            state = TradeMarketsState(
                 listStatus = ContentStatus.Ready,
-                tickerCache = mapOf(MarketsState.Category.Cryptocurrency to mapOf("" to previewMarketTickers)),
+                tickerCache = mapOf(TradeMarketsState.Category.Crypto to mapOf("" to previewMarketTickers)),
             ),
             onIntent = {},
         )

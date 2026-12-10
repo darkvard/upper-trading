@@ -1,17 +1,25 @@
 package com.upper.trading.data.remote.dto.market
 
-import com.upper.trading.domain.model.CandleInterval
-import com.upper.trading.domain.model.MarketCandle
-import com.upper.trading.domain.model.MarketTrade
-import com.upper.trading.domain.model.OrderBookLevel
-import com.upper.trading.domain.model.OrderBookSnapshot
-import com.upper.trading.domain.model.PriceDirection
-import com.upper.trading.domain.model.TickerAssetClass
-import com.upper.trading.domain.model.TickerItem
+import com.upper.trading.domain.model.TradeCandleInterval
+import com.upper.trading.domain.model.TradeActivityHighlight
+import com.upper.trading.domain.model.TradeActivityHighlightReason
+import com.upper.trading.domain.model.TradeDataCoverage
+import com.upper.trading.domain.model.TradeMarketCandle
+import com.upper.trading.domain.model.TradeMarketBreadth
+import com.upper.trading.domain.model.TradeMarketCapability
+import com.upper.trading.domain.model.TradeMarketTrade
+import com.upper.trading.domain.model.TradeOrderBookLevel
+import com.upper.trading.domain.model.TradeOrderBookSnapshot
+import com.upper.trading.domain.model.TradePriceDirection
+import com.upper.trading.domain.model.TradePriceReferencePolicy
+import com.upper.trading.domain.model.TradeServicesOverview
+import com.upper.trading.domain.model.TradeTickerAssetClass
+import com.upper.trading.domain.model.TradeTickerCategory
+import com.upper.trading.domain.model.TradeTickerItem
 import com.upper.trading.domain.model.TradingSide
-import com.upper.trading.domain.model.TradingSymbolRule
-import com.upper.trading.domain.model.TradingSymbolStatus
-import com.upper.trading.domain.model.WatchlistSymbolParams
+import com.upper.trading.domain.model.TradeTradingSymbolRule
+import com.upper.trading.domain.model.TradeTradingSymbolStatus
+import com.upper.trading.domain.model.TradeWatchlistSymbolParams
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -121,6 +129,43 @@ data class MarketTradeDto(
 )
 
 @Serializable
+data class ServicesOverviewDto(
+    val category: TickerCategoryDto = TickerCategoryDto.ALL,
+    @SerialName("updated_at") val updatedAt: String = "",
+    val breadth: MarketBreadthDto = MarketBreadthDto(),
+    val highlights: List<ActivityHighlightDto> = emptyList(),
+    val capabilities: Map<String, List<String>> = emptyMap(),
+)
+
+@Serializable
+data class MarketBreadthDto(
+    @SerialName("advancing_count") val advancingCount: Int = 0,
+    @SerialName("declining_count") val decliningCount: Int = 0,
+    @SerialName("unchanged_count") val unchangedCount: Int = 0,
+    @SerialName("eligible_instrument_count") val eligibleInstrumentCount: Int = 0,
+    @SerialName("advancing_percentage") val advancingPercentage: Int? = null,
+    @SerialName("declining_percentage") val decliningPercentage: Int? = null,
+    @SerialName("reference_policy") val referencePolicy: String = "UNAVAILABLE",
+    @SerialName("data_coverage") val dataCoverage: String = "UNAVAILABLE",
+)
+
+@Serializable
+data class ActivityHighlightDto(
+    @SerialName("instrument_id") val instrumentId: String = "",
+    val symbol: String = "",
+    @SerialName("display_name") val displayName: String = "",
+    val category: TickerCategoryDto = TickerCategoryDto.ALL,
+    @SerialName("price_change_percent") val priceChangePercent: Double? = null,
+    @SerialName("price_change_reference") val priceChangeReference: String = "UNAVAILABLE",
+    val reason: String = "SIGNIFICANT_PRICE_MOVEMENT",
+    @SerialName("relative_volume") val relativeVolume: Double? = null,
+    @SerialName("volatility_metric") val volatilityMetric: Double? = null,
+    @SerialName("measurement_period") val measurementPeriod: String? = null,
+    @SerialName("updated_at") val updatedAt: String = "",
+    @SerialName("data_source") val dataSource: String = "",
+)
+
+@Serializable
 enum class TradingSymbolStatusDto {
     TRADING,
     HALTED,
@@ -168,7 +213,7 @@ enum class TradingSideDto {
     SELL,
 }
 
-internal fun TradingSymbolRuleDto.toDomain(): TradingSymbolRule = TradingSymbolRule(
+internal fun TradingSymbolRuleDto.toDomain(): TradeTradingSymbolRule = TradeTradingSymbolRule(
     symbol = symbol,
     baseAsset = baseAsset,
     quoteAsset = quoteAsset,
@@ -182,7 +227,7 @@ internal fun TradingSymbolRuleDto.toDomain(): TradingSymbolRule = TradingSymbolR
     takerFeeRate = takerFeeRate
 )
 
-internal fun TickerItemDto.toDomain(): TickerItem = TickerItem(
+internal fun TickerItemDto.toDomain(): TradeTickerItem = TradeTickerItem(
     symbol = symbol,
     baseAsset = baseAsset,
     baseName = baseName,
@@ -196,17 +241,61 @@ internal fun TickerItemDto.toDomain(): TickerItem = TickerItem(
     isHot = isHot,
     isFavorite = isFavorite,
     assetClass = if (assetClass == null) {
-        TickerAssetClass.CRYPTO
+        TradeTickerAssetClass.CRYPTO
     } else {
-        TickerAssetClass.entries.firstOrNull { it.name == assetClass } ?: TickerAssetClass.UNKNOWN
+        TradeTickerAssetClass.entries.firstOrNull { it.name == assetClass } ?: TradeTickerAssetClass.UNKNOWN
     },
 )
 
-internal fun WatchlistSymbolParams.toDto(): WatchlistSymbolParamsDto = WatchlistSymbolParamsDto(
+internal fun ServicesOverviewDto.toDomain(): TradeServicesOverview = TradeServicesOverview(
+    category = category.toDomain(),
+    updatedAt = updatedAt,
+    breadth = TradeMarketBreadth(
+        category = category.toDomain(),
+        advancingCount = breadth.advancingCount,
+        decliningCount = breadth.decliningCount,
+        unchangedCount = breadth.unchangedCount,
+        eligibleInstrumentCount = breadth.eligibleInstrumentCount,
+        advancingPercentage = breadth.advancingPercentage,
+        decliningPercentage = breadth.decliningPercentage,
+        referencePolicy = breadth.referencePolicy.toEnumOr(TradePriceReferencePolicy.UNAVAILABLE),
+        dataCoverage = breadth.dataCoverage.toEnumOr(TradeDataCoverage.UNAVAILABLE),
+    ),
+    highlights = highlights.map { item ->
+        TradeActivityHighlight(
+            instrumentId = item.instrumentId,
+            symbol = item.symbol,
+            displayName = item.displayName,
+            category = item.category.toDomain(),
+            priceChangePercent = item.priceChangePercent,
+            priceChangeReference = item.priceChangeReference.toEnumOr(TradePriceReferencePolicy.UNAVAILABLE),
+            reason = item.reason.toEnumOr(TradeActivityHighlightReason.SIGNIFICANT_PRICE_MOVEMENT),
+            relativeVolume = item.relativeVolume,
+            volatilityMetric = item.volatilityMetric,
+            measurementPeriod = item.measurementPeriod,
+            updatedAt = item.updatedAt,
+            dataSource = item.dataSource,
+        )
+    },
+    capabilities = capabilities.mapNotNull { (categoryName, values) ->
+        val category = TradeTickerCategory.entries.firstOrNull { it.name == categoryName }
+            ?: return@mapNotNull null
+        category to values.mapNotNull { value ->
+            TradeMarketCapability.entries.firstOrNull { it.name == value }
+        }.toSet()
+    }.toMap(),
+)
+
+private inline fun <reified T : Enum<T>> String.toEnumOr(default: T): T =
+    enumValues<T>().firstOrNull { it.name == this } ?: default
+
+private fun TickerCategoryDto.toDomain(): TradeTickerCategory = TradeTickerCategory.valueOf(name)
+
+internal fun TradeWatchlistSymbolParams.toDto(): WatchlistSymbolParamsDto = WatchlistSymbolParamsDto(
     symbol = symbol
 )
 
-internal fun MarketCandleDto.toDomain(): MarketCandle = MarketCandle(
+internal fun MarketCandleDto.toDomain(): TradeMarketCandle = TradeMarketCandle(
     timestamp = timestamp,
     open = open,
     high = high,
@@ -215,14 +304,14 @@ internal fun MarketCandleDto.toDomain(): MarketCandle = MarketCandle(
     volume = volume
 )
 
-internal fun OrderBookLevelDto.toDomain(): OrderBookLevel = OrderBookLevel(
+internal fun OrderBookLevelDto.toDomain(): TradeOrderBookLevel = TradeOrderBookLevel(
     price = price,
     quantity = quantity,
     total = total,
     depthRatio = depthRatio
 )
 
-internal fun OrderBookSnapshotDto.toDomain(): OrderBookSnapshot = OrderBookSnapshot(
+internal fun OrderBookSnapshotDto.toDomain(): TradeOrderBookSnapshot = TradeOrderBookSnapshot(
     symbol = symbol,
     lastUpdateId = lastUpdateId,
     lastPrice = lastPrice,
@@ -232,7 +321,7 @@ internal fun OrderBookSnapshotDto.toDomain(): OrderBookSnapshot = OrderBookSnaps
     bids = bids.map { it.toDomain() }
 )
 
-internal fun MarketTradeDto.toDomain(): MarketTrade = MarketTrade(
+internal fun MarketTradeDto.toDomain(): TradeMarketTrade = TradeMarketTrade(
     tradeId = tradeId,
     price = price,
     quantity = quantity,
@@ -241,9 +330,9 @@ internal fun MarketTradeDto.toDomain(): MarketTrade = MarketTrade(
     executedAt = executedAt
 )
 
-internal fun TradingSymbolStatusDto.toDomain(): TradingSymbolStatus = TradingSymbolStatus.valueOf(name)
+internal fun TradingSymbolStatusDto.toDomain(): TradeTradingSymbolStatus = TradeTradingSymbolStatus.valueOf(name)
 
-internal fun PriceDirectionDto.toDomain(): PriceDirection = PriceDirection.valueOf(name)
+internal fun PriceDirectionDto.toDomain(): TradePriceDirection = TradePriceDirection.valueOf(name)
 
 internal fun TradingSideDto.toDomain(): TradingSide = TradingSide.valueOf(name)
 

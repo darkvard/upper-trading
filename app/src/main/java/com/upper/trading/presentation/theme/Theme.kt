@@ -73,7 +73,7 @@ private val LightColorScheme = lightColorScheme(
     onBackground = blackShades10,          // #111112 — Primary Body text
 
     // Surface
-    surface             = blueShades5,     // #F5F7FC — Surfaces
+    surface             = Color(0xFFEEF2F9),
     onSurface           = blackShades10,   // #111112
     surfaceVariant      = blueShades3,     // #F9FAFD
     onSurfaceVariant    = blackShades7,    // #67676D — Secondary Body text
