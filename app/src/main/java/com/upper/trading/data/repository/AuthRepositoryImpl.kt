@@ -2,6 +2,7 @@ package com.upper.trading.data.repository
 
 import com.upper.trading.data.local.datasource.AuthLocalDataSource
 import com.upper.trading.data.local.datasource.CardLocalDataSource
+import com.upper.trading.data.local.datasource.ProfileLocalDataSource
 import com.upper.trading.data.remote.datasource.AuthRemoteDataSource
 import com.upper.trading.data.remote.dto.auth.AuthTokenResponseDto
 import com.upper.trading.data.remote.dto.auth.BiometricChallengeRequestDto
@@ -29,7 +30,8 @@ import javax.inject.Singleton
 class AuthRepositoryImpl @Inject constructor(
     private val remoteDataSource: AuthRemoteDataSource,
     private val localDataSource: AuthLocalDataSource,
-    private val cardLocalDataSource: CardLocalDataSource
+    private val cardLocalDataSource: CardLocalDataSource,
+    private val profileLocalDataSource: ProfileLocalDataSource
 ) : AuthRepository {
 
     override suspend fun signIn(credentials: SignInCredentials): Result<AuthResult> = runCatching {
@@ -162,10 +164,14 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     private suspend fun saveSessionAndMap(response: AuthTokenResponseDto): AuthResult {
+        val userProfile = response.user
+        profileLocalDataSource.saveProfile(userProfile)
         localDataSource.saveTokens(response.accessToken, response.refreshToken)
         return AuthResult(
             accessToken = response.accessToken,
             refreshToken = response.refreshToken,
+            userId = userProfile.userId,
+            email = userProfile.email,
             accountCompletionState = response.accountCompletionState?.let {
                 AccountCompletionState(
                     isPhoneVerified = it.isPhoneVerified,

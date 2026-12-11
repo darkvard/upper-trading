@@ -6,6 +6,7 @@ import com.upper.trading.core.utils.UiText
 import com.upper.trading.domain.model.Country
 import com.upper.trading.domain.model.CountrySelectionData
 import com.upper.trading.domain.model.UpdateProfileParams
+import com.upper.trading.domain.model.OtpChannel
 import com.upper.trading.domain.model.UserProfile
 import com.upper.trading.domain.storage.UserSessionDataStorage
 import com.upper.trading.domain.usecase.country.GetCountryUseCase
@@ -81,42 +82,62 @@ class AccountContactViewModel @Inject constructor(
         val existingEmail = profile?.email?.trim().orEmpty()
         val existingPhone = profile?.phoneNumber?.trim().orEmpty()
 
-        // If user already has email -> prompt for phone; if has phone -> prompt for email;
-        // if neither exists -> prompt for email.
-        val targetMode = when {
-            existingEmail.isNotEmpty() && existingPhone.isEmpty() -> AuthInputMode.PHONE
-            existingEmail.isEmpty() && existingPhone.isNotEmpty() -> AuthInputMode.EMAIL
-            existingEmail.isEmpty() && existingPhone.isEmpty() -> AuthInputMode.EMAIL
-            else -> AuthInputMode.PHONE
+        val targetMode = when (profile?.verifiedContactChannel) {
+            OtpChannel.Email -> AuthInputMode.EMAIL
+            OtpChannel.Sms -> AuthInputMode.PHONE
+            null -> when {
+                existingEmail.isEmpty() && existingPhone.isEmpty() -> AuthInputMode.EMAIL
+                existingEmail.isNotEmpty() && existingPhone.isEmpty() -> AuthInputMode.PHONE
+                existingEmail.isEmpty() && existingPhone.isNotEmpty() -> AuthInputMode.EMAIL
+                else -> AuthInputMode.PHONE
+            }
         }
 
-        val resolvedCountryData = countryData ?: CountrySelectionData(defaultCountry = defaultCountry)
+        val resolvedCountryData =
+            countryData ?: CountrySelectionData(defaultCountry = defaultCountry)
 
-        if (targetMode == AuthInputMode.PHONE && existingPhone.isNotEmpty()) {
-            val (matchedCountry, localPhone) = splitPhoneAndCountry(
-                fullPhone = existingPhone,
-                countries = countries,
-                fallback = defaultCountry
-            )
-            initialContactSnapshot = existingPhone
-            val phoneRes = validator.validatePhone(localPhone, isSubmit = false)
-            updateContactState {
-                copy(
-                    inputMode = targetMode,
-                    country = resolvedCountryData.copy(defaultCountry = matchedCountry),
-                    phoneNumber = localPhone,
-                    isPhoneValid = phoneRes.successful && localPhone.isNotBlank(),
-                    phoneError = if (localPhone.isEmpty()) null else phoneRes.errorMessage,
-                    isInitialLoading = false
-                )
+        when (targetMode) {
+            AuthInputMode.EMAIL if existingEmail.isNotEmpty() -> {
+                initialContactSnapshot = existingEmail
+                val emailRes = validator.validateEmail(existingEmail, isSubmit = false)
+                updateContactState {
+                    copy(
+                        inputMode = targetMode,
+                        country = resolvedCountryData,
+                        email = existingEmail,
+                        isEmailValid = emailRes.successful,
+                        emailError = emailRes.errorMessage,
+                        isInitialLoading = false
+                    )
+                }
             }
-        } else {
-            updateContactState {
-                copy(
-                    inputMode = targetMode,
-                    country = resolvedCountryData,
-                    isInitialLoading = false
+            AuthInputMode.PHONE if existingPhone.isNotEmpty() -> {
+                val (matchedCountry, localPhone) = splitPhoneAndCountry(
+                    fullPhone = existingPhone,
+                    countries = countries,
+                    fallback = defaultCountry
                 )
+                initialContactSnapshot = existingPhone
+                val phoneRes = validator.validatePhone(localPhone, isSubmit = false)
+                updateContactState {
+                    copy(
+                        inputMode = targetMode,
+                        country = resolvedCountryData.copy(defaultCountry = matchedCountry),
+                        phoneNumber = localPhone,
+                        isPhoneValid = phoneRes.successful && localPhone.isNotBlank(),
+                        phoneError = if (localPhone.isEmpty()) null else phoneRes.errorMessage,
+                        isInitialLoading = false
+                    )
+                }
+            }
+            else -> {
+                updateContactState {
+                    copy(
+                        inputMode = targetMode,
+                        country = resolvedCountryData,
+                        isInitialLoading = false
+                    )
+                }
             }
         }
     }
@@ -124,7 +145,8 @@ class AccountContactViewModel @Inject constructor(
     override fun onIntent(intent: AccountContactIntent) {
         when (intent) {
             is AccountContactIntent.OnEmailChanged -> {
-                val result = validator.validateEmail(intent.input, isSubmit = currentState.hasSubmitted)
+                val result =
+                    validator.validateEmail(intent.input, isSubmit = currentState.hasSubmitted)
                 updateContactState {
                     copy(
                         email = intent.input,
@@ -215,7 +237,8 @@ class AccountContactViewModel @Inject constructor(
         }
 
         if (!validationResult.successful) {
-            val errorMsg = validationResult.errorMessage ?: UiText.StringResource(R.string.error_invalid_input)
+            val errorMsg =
+                validationResult.errorMessage ?: UiText.StringResource(R.string.error_invalid_input)
             sendEffect(AccountContactEffect.ShowToast(isError = true, message = errorMsg))
             return
         }
@@ -224,7 +247,8 @@ class AccountContactViewModel @Inject constructor(
         val otpKey = state.toOtpNavKey()
         if (initialContactSnapshot == contactValue) {
             viewModelScope.launch {
-                val alreadyConfirmed = userSessionDataStorage.hasCompletedContactStep.firstOrNull() == true
+                val alreadyConfirmed =
+                    userSessionDataStorage.hasCompletedContactStep.firstOrNull() == true
                 if (alreadyConfirmed) {
                     sendEffect(AccountContactEffect.NavigateNext)
                 } else {
@@ -244,6 +268,7 @@ class AccountContactViewModel @Inject constructor(
             updateProfileUseCase(params).fold(
                 onSuccess = {
                     initialContactSnapshot = contactValue
+                    userSessionDataStorage.setHasCompletedContactStep(false)
                     updateContactState { copy(isLoading = false) }
                     sendEffect(AccountContactEffect.NavigateToOtp(otpKey))
                 },

@@ -1,9 +1,11 @@
-package com.upper.trading.presentation.base
+package com.upper.trading.presentation.model
 
 /** Display state of a screen's primary content region. */
 internal enum class ContentStatus {
     InitialLoading,
     Updating,
     Ready,
-    Failed,
+    Failed;
+
+    fun isLoading(): Boolean = this == InitialLoading || this == Updating
 }

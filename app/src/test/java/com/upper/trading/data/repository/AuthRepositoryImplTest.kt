@@ -2,6 +2,7 @@ package com.upper.trading.data.repository
 
 import com.upper.trading.data.local.datasource.AuthLocalDataSource
 import com.upper.trading.data.local.datasource.CardLocalDataSource
+import com.upper.trading.data.local.datasource.ProfileLocalDataSource
 import com.upper.trading.data.remote.datasource.AuthRemoteDataSource
 import com.upper.trading.data.remote.dto.card.CardItemDto
 import com.upper.trading.data.remote.dto.auth.AccountCompletionStateDto
@@ -18,6 +19,7 @@ import com.upper.trading.data.remote.dto.auth.RefreshTokenRequestDto
 import com.upper.trading.data.remote.dto.auth.ResetPasswordRequestDto
 import com.upper.trading.data.remote.dto.auth.SignInRequestDto
 import com.upper.trading.data.remote.dto.auth.SignUpRequestDto
+import com.upper.trading.data.remote.dto.profile.UserProfileResponseDto
 import com.upper.trading.domain.model.ActionTokenExpiredException
 import com.upper.trading.domain.model.SignInCredentials
 import kotlinx.coroutines.flow.Flow
@@ -33,14 +35,23 @@ class AuthRepositoryImplTest {
     private lateinit var fakeRemoteDataSource: FakeAuthRemoteDataSource
     private lateinit var fakeLocalDataSource: FakeAuthLocalDataSource
     private lateinit var fakeCardLocalDataSource: FakeCardLocalDataSource
+    private lateinit var fakeProfileLocalDataSource: FakeProfileLocalDataSource
     private lateinit var repository: AuthRepositoryImpl
+    private val saveEvents = mutableListOf<String>()
 
     @Before
     fun setUp() {
         fakeRemoteDataSource = FakeAuthRemoteDataSource()
-        fakeLocalDataSource = FakeAuthLocalDataSource()
+        saveEvents.clear()
+        fakeLocalDataSource = FakeAuthLocalDataSource(saveEvents)
         fakeCardLocalDataSource = FakeCardLocalDataSource()
-        repository = AuthRepositoryImpl(fakeRemoteDataSource, fakeLocalDataSource, fakeCardLocalDataSource)
+        fakeProfileLocalDataSource = FakeProfileLocalDataSource(saveEvents)
+        repository = AuthRepositoryImpl(
+            fakeRemoteDataSource,
+            fakeLocalDataSource,
+            fakeCardLocalDataSource,
+            fakeProfileLocalDataSource
+        )
     }
 
     @Test
@@ -55,6 +66,23 @@ class AuthRepositoryImplTest {
         // Verify tokens stored locally
         assertEquals("test_access_token", fakeLocalDataSource.savedAccessToken)
         assertEquals("test_refresh_token", fakeLocalDataSource.savedRefreshToken)
+        assertEquals("user@example.com", fakeProfileLocalDataSource.savedProfile?.email)
+        assertEquals(listOf("profile", "tokens"), saveEvents)
+    }
+
+    @Test
+    fun `signUp stores returned phone profile in local data source`() = runTest {
+        val result = repository.signUp(
+            com.upper.trading.domain.model.SignUpCredentials.Phone(
+                countryDialCode = "+84",
+                phone = "912345678",
+                password = "Password@123"
+            )
+        )
+
+        assertTrue(result.isSuccess)
+        assertEquals("+84912345678", fakeProfileLocalDataSource.savedProfile?.phoneNumber)
+        assertEquals(null, fakeProfileLocalDataSource.savedProfile?.email)
     }
 
     @Test
@@ -107,6 +135,10 @@ class AuthRepositoryImplTest {
             return AuthTokenResponseDto(
                 accessToken = "test_access_token",
                 refreshToken = "test_refresh_token",
+                user = UserProfileResponseDto(
+                    userId = "user-1",
+                    email = "user@example.com"
+                ),
                 accountCompletionState = AccountCompletionStateDto(isPhoneVerified = true)
             )
         }
@@ -114,12 +146,21 @@ class AuthRepositoryImplTest {
         override suspend fun signUp(request: SignUpRequestDto): AuthTokenResponseDto {
             return AuthTokenResponseDto(
                 accessToken = "test_access_token",
-                refreshToken = "test_refresh_token"
+                refreshToken = "test_refresh_token",
+                user = UserProfileResponseDto(
+                    userId = "user-1",
+                    email = null,
+                    phoneNumber = "${request.identifier}"
+                )
             )
         }
 
         override suspend fun oauthSignIn(request: OAuthSignInRequestDto): AuthTokenResponseDto {
-            return AuthTokenResponseDto("oauth_token", "oauth_refresh")
+            return AuthTokenResponseDto(
+                accessToken = "oauth_token",
+                refreshToken = "oauth_refresh",
+                user = UserProfileResponseDto(userId = "oauth-user")
+            )
         }
 
         override suspend fun getBiometricChallenge(request: BiometricChallengeRequestDto): BiometricChallengeResponseDto {
@@ -129,7 +170,8 @@ class AuthRepositoryImplTest {
         override suspend fun verifyBiometric(request: BiometricVerifyRequestDto): AuthTokenResponseDto {
             return AuthTokenResponseDto(
                 accessToken = "test_biometric_access_token",
-                refreshToken = "test_biometric_refresh_token"
+                refreshToken = "test_biometric_refresh_token",
+                user = UserProfileResponseDto(userId = "biometric-user")
             )
         }
 
@@ -137,11 +179,15 @@ class AuthRepositoryImplTest {
         override suspend fun verifyOtp(request: OtpVerifyRequestDto) = OtpVerifyResponseDto(true, "action_123")
         override suspend fun forgotPassword(request: ForgotPasswordRequestDto) {}
         override suspend fun resetPassword(request: ResetPasswordRequestDto) {}
-        override suspend fun refreshToken(request: RefreshTokenRequestDto) = AuthTokenResponseDto("new_token", "new_refresh")
+        override suspend fun refreshToken(request: RefreshTokenRequestDto) = AuthTokenResponseDto(
+            accessToken = "new_token",
+            refreshToken = "new_refresh",
+            user = UserProfileResponseDto(userId = "refreshed-user")
+        )
         override suspend fun signOut(token: String) {}
     }
 
-    private class FakeAuthLocalDataSource : AuthLocalDataSource {
+    private class FakeAuthLocalDataSource(private val saveEvents: MutableList<String>) : AuthLocalDataSource {
         var savedAccessToken: String = ""
         var savedRefreshToken: String = ""
         var isBiometricEnabledValue: Boolean = false
@@ -155,6 +201,7 @@ class AuthRepositoryImplTest {
         override val isBiometricEnabled: Flow<Boolean> get() = _biometricEnabledFlow
 
         override suspend fun saveTokens(accessToken: String, refreshToken: String) {
+            saveEvents += "tokens"
             savedAccessToken = accessToken
             savedRefreshToken = refreshToken
             _accessTokenFlow.value = accessToken
@@ -183,5 +230,20 @@ class AuthRepositoryImplTest {
         override suspend fun upsertCard(card: CardItemDto, rawCardNumber: String?) {}
         override suspend fun removeCard(cardId: String) {}
         override suspend fun clearCards() {}
+    }
+
+    private class FakeProfileLocalDataSource(private val saveEvents: MutableList<String>) : ProfileLocalDataSource {
+        private val profileFlow = MutableStateFlow<UserProfileResponseDto?>(null)
+        override val cachedProfile: Flow<UserProfileResponseDto?> = profileFlow
+        var savedProfile: UserProfileResponseDto? = null
+            private set
+
+        override fun getCachedProfileSync(): UserProfileResponseDto? = savedProfile
+
+        override suspend fun saveProfile(profile: UserProfileResponseDto) {
+            saveEvents += "profile"
+            savedProfile = profile
+            profileFlow.value = profile
+        }
     }
 }

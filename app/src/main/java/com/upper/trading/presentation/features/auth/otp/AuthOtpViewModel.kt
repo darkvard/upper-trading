@@ -122,6 +122,7 @@ class AuthOtpViewModel @AssistedInject constructor(
             result.fold(
                 onSuccess = { actionToken ->
                     if (currentState.flowType == OtpFlowType.ACCOUNT_CONTACT) {
+                        userSessionDataStorage.setVerifiedContactChannel(currentState.inputMode.getOtpChannel())
                         userSessionDataStorage.setHasCompletedContactStep(true)
                     }
                     setState { copy(isValid = true, isLoading = false) }

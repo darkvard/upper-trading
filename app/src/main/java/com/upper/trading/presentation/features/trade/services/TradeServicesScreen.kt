@@ -2,41 +2,32 @@
 
 package com.upper.trading.presentation.features.trade.services
 
-import com.upper.trading.presentation.features.trade.services.components.MarketPulseSection
-import com.upper.trading.presentation.features.trade.services.components.MarketMonitorsSection
-import com.upper.trading.presentation.features.trade.services.components.ActivityHighlightsSection
-import com.upper.trading.presentation.features.trade.services.components.TradeServicesLoadingContent
-import com.upper.trading.presentation.features.trade.services.components.previewHighlights
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.TooltipState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipState
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.upper.trading.R
@@ -47,8 +38,14 @@ import com.upper.trading.domain.model.TradeMarketBreadth
 import com.upper.trading.domain.model.TradeMarketCapability
 import com.upper.trading.domain.model.TradeServicesOverview
 import com.upper.trading.domain.model.TradeTickerCategory
-import com.upper.trading.presentation.base.ContentStatus
+import com.upper.trading.presentation.model.ContentStatus
+import com.upper.trading.presentation.components.shimmer.LoadingContent
 import com.upper.trading.presentation.components.tab.AppTabLayout
+import com.upper.trading.presentation.features.trade.services.components.ActivityHighlightsSection
+import com.upper.trading.presentation.features.trade.services.components.MarketMonitorsSection
+import com.upper.trading.presentation.features.trade.services.components.MarketPulseSection
+import com.upper.trading.presentation.features.trade.services.components.previewHighlights
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 @Composable
@@ -97,42 +94,34 @@ internal fun TradeServicesScreen(
     onIntent: (TradeServicesIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
-    ) {
-        Box(Modifier.padding(horizontal = 16.dp)) {
-            AppTabLayout(
-                selected = state.selectedCategory,
-                items = servicesCategories,
-                label = { stringResource(it.label) },
-                onSelect = { onIntent(TradeServicesIntent.CategoryTabClick(it)) },
-            )
-        }
-
-        when (state.overviewStatus) {
-            ContentStatus.InitialLoading -> {
-                TradeServicesLoadingContent()
-            }
-            ContentStatus.Failed -> {
-                ServicesErrorContent(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    onRetry = { onIntent(TradeServicesIntent.RetryClick) },
+    LoadingContent(modifier, enabled = state.isOverviewLoading) { loadingModifier ->
+        Column(
+            modifier = loadingModifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+        ) {
+            Box(Modifier.padding(horizontal = 16.dp)) {
+                AppTabLayout(
+                    selected = state.selectedCategory,
+                    isLoading = state.isCategoryTabsLoading,
+                    items = servicesCategories,
+                    label = { stringResource(it.label) },
+                    onSelect = { onIntent(TradeServicesIntent.CategoryTabClick(it)) },
                 )
             }
-            ContentStatus.Ready, ContentStatus.Updating -> {
-                if (state.overview == null) {
-                    TradeServicesLoadingContent()
-                } else {
+
+            if (state.overviewStatus == ContentStatus.Failed) {
+                ServicesErrorContent(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    onRetry = { onIntent(TradeServicesIntent.RetryClick) },
+                )
+            } else {
+                key(state.selectedCategory) {
                     TradeServicesContent(
-                        overview = state.overview,
+                        state = state,
                         tooltipState = tooltipState,
                         onIntent = onIntent,
-                        isUpdating = state.overviewStatus == ContentStatus.Updating,
                     )
                 }
             }
@@ -142,10 +131,9 @@ internal fun TradeServicesScreen(
 
 @Composable
 private fun TradeServicesContent(
-    overview: TradeServicesOverview,
+    state: TradeServicesState,
     tooltipState: TooltipState,
     onIntent: (TradeServicesIntent) -> Unit,
-    isUpdating: Boolean,
 ) {
     Column(
         modifier = Modifier
@@ -153,42 +141,18 @@ private fun TradeServicesContent(
             .padding(bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
-        MarketPulseSection(overview.breadth, tooltipState, onIntent)
-        MarketMonitorsSection(onIntent)
-        ActivityHighlightsSection(overview.highlights, onIntent)
-        if (isUpdating) LinearProgressIndicator(
+        MarketPulseSection(state.overview?.breadth, tooltipState, onIntent, state.isOverviewLoading)
+        MarketMonitorsSection(onIntent, state.isOverviewLoading)
+        ActivityHighlightsSection(
+            state.overview?.highlights.orEmpty(),
+            onIntent,
+            state.isOverviewLoading,
+        )
+        if (state.overviewStatus == ContentStatus.Updating && state.overview != null) LinearProgressIndicator(
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
         )
-    }
-}
-
-@Composable
-internal fun SectionColumn(
-    title: String,
-    action: @Composable (() -> Unit)? = null,
-    content: @Composable () -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                title,
-                modifier = Modifier
-                    .weight(1f)
-                    .basicMarquee(),
-                maxLines = 1,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-            action?.invoke()
-        }
-        content()
     }
 }
 
@@ -276,6 +240,22 @@ private fun PreviewTradeServicesLoading() {
         TradeServicesScreen(
             state = TradeServicesState(),
             tooltipState = rememberTooltipState(isPersistent = true),
+            onIntent = {},
+        )
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun PreviewTradeServicesRefreshing() {
+    TradingPreview {
+        TradeServicesScreen(
+            state = TradeServicesState(
+                overviewStatus = ContentStatus.Updating,
+                refreshStatus = ContentStatus.Updating,
+                overview = previewOverview(),
+            ),
+            tooltipState = rememberTooltipState(),
             onIntent = {},
         )
     }

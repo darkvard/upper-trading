@@ -1,9 +1,6 @@
 package com.upper.trading.presentation.components.tab
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -19,19 +16,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.upper.trading.R
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.presentation.components.shimmer.LoadingContent
-import com.upper.trading.presentation.components.shimmer.SharedShimmer
-import com.upper.trading.presentation.components.shimmer.ShimmerShapeSlot
+import com.upper.trading.presentation.components.shimmer.ShimmerSlotText
 
 /** Displays the platform Material 3 tab strip. The selected item must be in [items]. */
 @Composable
@@ -41,7 +40,7 @@ internal fun <T : Any> AppTabLayout(
     onSelect: (T) -> Unit,
     label: @Composable (T) -> String,
     modifier: Modifier = Modifier,
-    shimmer: SharedShimmer? = null,
+    isLoading: Boolean = false,
 ) {
     val selectedIndex = items.indexOf(selected)
     if (selectedIndex < 0) return
@@ -59,12 +58,26 @@ internal fun <T : Any> AppTabLayout(
 
         PrimaryScrollableTabRow(
             selectedTabIndex = selectedIndex,
+            modifier = if (isLoading) {
+                Modifier
+                    .clearAndSetSemantics {}
+                    .pointerInput(Unit) {
+                        awaitPointerEventScope {
+                            while (true) {
+                                awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+                            }
+                        }
+                    }
+            } else {
+                Modifier
+            },
             edgePadding = 0.dp,
             minTabWidth = 64.dp,
             containerColor = colors.background,
             indicator = {
-                if (shimmer == null) TabRowDefaults.SecondaryIndicator(
-                    modifier = Modifier.tabIndicatorOffset(selectedIndex)
+                if (!isLoading) TabRowDefaults.SecondaryIndicator(
+                    modifier = Modifier
+                        .tabIndicatorOffset(selectedIndex)
                         .padding(end = if (selectedIndex < items.lastIndex) spacing else 0.dp),
                     height = 2.dp,
                     color = colors.primary,
@@ -83,18 +96,15 @@ internal fun <T : Any> AppTabLayout(
                     .width(maxOf(tabWidth, labelWidth + 16.dp) + endGap)
                     .padding(end = endGap)
                     .heightIn(min = 44.dp)
-                if (shimmer != null) {
-                    val lineHeight = with(density) { textStyle.lineHeight.toDp() }
-                    Box(
+                if (isLoading) {
+                    ShimmerSlotText(
+                        isLoading = true,
+                        text = title,
+                        style = textStyle,
                         modifier = itemModifier.padding(vertical = 8.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        ShimmerShapeSlot(
-                            shimmer,
-                            Modifier.width(32.dp).height(lineHeight),
-                            RoundedCornerShape(4.dp),
-                        )
-                    }
+                        placeholderWidth = 32.dp,
+                        textAlign = TextAlign.Center,
+                    )
                     return@forEachIndexed
                 }
                 Tab(
@@ -144,13 +154,14 @@ private fun PreviewAppTabLayout() {
 @Composable
 private fun PreviewAppTabLayoutShimmer() {
     TradingPreview {
-        LoadingContent { shimmer, _ ->
+        LoadingContent { loadingModifier ->
             AppTabLayout(
                 items = previewTabs,
                 selected = previewTabs.first(),
                 onSelect = {},
                 label = { stringResource(it) },
-                shimmer = shimmer,
+                isLoading = true,
+                modifier = loadingModifier,
             )
         }
     }

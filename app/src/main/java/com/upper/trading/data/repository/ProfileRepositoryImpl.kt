@@ -28,19 +28,20 @@ class ProfileRepositoryImpl @Inject constructor(
         response.toDomain()
     }
 
-    override suspend fun updateProfile(params: UpdateProfileParams): Result<UserProfile> = runCatching {
-        val response = remoteDataSource.updateMyProfile(
-            UpdateUserProfileRequestDto(
-                email = params.email,
-                phoneNumber = params.phoneNumber,
-                fullName = params.fullName,
-                username = params.username,
-                dateOfBirth = params.dateOfBirth
+    override suspend fun updateProfile(params: UpdateProfileParams): Result<UserProfile> =
+        runCatching {
+            val response = remoteDataSource.updateMyProfile(
+                UpdateUserProfileRequestDto(
+                    email = params.email,
+                    phoneNumber = params.phoneNumber,
+                    fullName = params.fullName,
+                    username = params.username,
+                    dateOfBirth = params.dateOfBirth
+                )
             )
-        )
-        localDataSource.saveProfile(response)
-        response.toDomain()
-    }
+            localDataSource.saveProfile(response)
+            response.toDomain()
+        }
 
     override suspend fun updateAddress(address: UserAddress): Result<UserProfile> = runCatching {
         val response = remoteDataSource.updateMyAddress(
@@ -87,6 +88,7 @@ class ProfileRepositoryImpl @Inject constructor(
             )
         } ?: UserSecurityFlags(),
         kycTier = KycTier.fromRaw(kycTier),
-        createdAt = createdAt
+        createdAt = createdAt,
+        verifiedContactChannel = verifiedContactChannel
     )
 }

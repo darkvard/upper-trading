@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -28,10 +28,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.upper.trading.presentation.components.shimmer.LoadingContent
-import com.upper.trading.presentation.components.shimmer.SharedShimmer
-import com.upper.trading.presentation.components.shimmer.ShimmerShapeSlot
+import com.upper.trading.presentation.components.shimmer.Shimmer
 
 @Stable
 internal interface AppTextFieldScope {
@@ -78,7 +78,7 @@ internal fun InputTextFieldContainer(
             HeaderTextAction(
                 label = label,
                 headerActionText = headerActionText,
-                onHeaderActionClick = onHeaderActionClick,
+                onHeaderActionClick = onHeaderActionClick.takeUnless { isLoading },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = style.headerPaddingVertical)
@@ -106,84 +106,54 @@ internal fun InputTextFieldFrame(
     isLoading: Boolean = false,
     leadingContent: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null,
+    leadingPlaceholderSize: DpSize = DpSize(style.iconSize, style.iconSize),
     content: @Composable BoxScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(style.cornerRadius)
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(style.inputHeight)
-            .clip(shape)
-            .border(
-                width = style.borderWidth,
-                color = borderColor,
-                shape = shape
-            )
-            .padding(style.contentPadding),
-        horizontalArrangement = Arrangement.spacedBy(style.inputFrameSpacing),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (isLoading) {
-            LoadingContent { shimmer, _ ->
-                InputTextFieldFrameShimmer(
-                    shimmer = shimmer,
-                    hasLeading = leadingContent != null,
-                    hasTrailing = trailingContent != null
+    LoadingContent(enabled = isLoading) { loadingModifier ->
+        Row(
+            modifier = loadingModifier
+                .fillMaxWidth()
+                .height(style.inputHeight)
+                .clip(shape)
+                .border(style.borderWidth, borderColor, shape)
+                .padding(style.contentPadding),
+            horizontalArrangement = Arrangement.spacedBy(style.inputFrameSpacing),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (leadingContent != null) {
+                Shimmer(
+                    isLoading,
+                    CircleShape,
+                    Modifier.size(leadingPlaceholderSize),
+                    content = leadingContent
                 )
             }
-        } else {
-            if (leadingContent != null) leadingContent()
-
-            Box(
+            Shimmer(
+                isLoading = isLoading,
+                shape = RoundedCornerShape(4.dp),
+                placeholderModifier = Modifier
+                    .fillMaxWidth(0.55f)
+                    .height(14.dp),
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight(),
-                contentAlignment = Alignment.CenterStart,
-                content = content
-            )
-
-            if (trailingContent != null) trailingContent()
+            ) {
+                Box(
+                    Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.CenterStart,
+                    content = content
+                )
+            }
+            if (trailingContent != null) {
+                Shimmer(
+                    isLoading,
+                    CircleShape,
+                    Modifier.size(style.iconSize),
+                    content = trailingContent
+                )
+            }
         }
     }
 }
-
-/** Shimmer skeleton inside [InputTextFieldFrame] preserving leading/trailing slots. */
-@Composable
-private fun RowScope.InputTextFieldFrameShimmer(
-    shimmer: SharedShimmer,
-    hasLeading: Boolean,
-    hasTrailing: Boolean
-) {
-    if (hasLeading) {
-        ShimmerShapeSlot(
-            shimmer = shimmer,
-            modifier = Modifier.size(20.dp),
-            shape = CircleShape
-        )
-    }
-
-    Box(
-        modifier = Modifier
-            .weight(1f)
-            .fillMaxHeight(),
-        contentAlignment = Alignment.CenterStart
-    ) {
-        ShimmerShapeSlot(
-            shimmer = shimmer,
-            modifier = Modifier
-                .fillMaxWidth(0.55f)
-                .height(14.dp),
-            shape = RoundedCornerShape(4.dp)
-        )
-    }
-
-    if (hasTrailing) {
-        ShimmerShapeSlot(
-            shimmer = shimmer,
-            modifier = Modifier.size(20.dp),
-            shape = CircleShape
-        )
-    }
-}
-

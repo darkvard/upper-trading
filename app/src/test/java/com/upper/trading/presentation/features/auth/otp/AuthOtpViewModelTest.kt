@@ -262,6 +262,7 @@ class AuthOtpViewModelTest {
             testDispatcher.scheduler.advanceUntilIdle()
 
             assertTrue(fakeUserSessionDataStorage.contactCompleted)
+            assertEquals(OtpChannel.Sms, fakeUserSessionDataStorage.verifiedChannel.value)
             val toast = awaitItem() as AuthOtpEffect.ShowToast
             assertTrue(toast.isSuccess)
             assertTrue(awaitItem() is AuthOtpEffect.NavigateSuccessScreen)
@@ -341,6 +342,7 @@ class AuthOtpViewModelTest {
 
     private class FakeUserSessionDataStorage : UserSessionDataStorage {
         var contactCompleted = false
+        val verifiedChannel = MutableStateFlow<OtpChannel?>(null)
         override val accessToken: Flow<String> = MutableStateFlow("")
         override suspend fun setAccessToken(token: String) {}
         override val refreshToken: Flow<String> = MutableStateFlow("")
@@ -378,6 +380,8 @@ class AuthOtpViewModelTest {
         override suspend fun setHasCompletedContactStep(completed: Boolean) {
             contactCompleted = completed
         }
+        override val verifiedContactChannel: Flow<OtpChannel?> = verifiedChannel
+        override suspend fun setVerifiedContactChannel(channel: OtpChannel?) { verifiedChannel.value = channel }
         override suspend fun clearSession() {}
     }
 }

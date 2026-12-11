@@ -1,6 +1,7 @@
 package com.upper.trading.domain.storage
 
 import kotlinx.coroutines.flow.Flow
+import com.upper.trading.domain.model.OtpChannel
 
 interface UserSessionDataStorage {
     val accessToken : Flow<String>
@@ -77,6 +78,10 @@ interface UserSessionDataStorage {
     val hasCompletedContactStep: Flow<Boolean>
 
     suspend fun setHasCompletedContactStep(completed: Boolean)
+
+    val verifiedContactChannel: Flow<OtpChannel?>
+
+    suspend fun setVerifiedContactChannel(channel: OtpChannel?)
 
     suspend fun clearSession()
 }

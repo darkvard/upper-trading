@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,16 +29,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.upper.trading.R
-import com.upper.trading.presentation.components.layout.SkeletonSearchFilter
 import com.upper.trading.presentation.components.layout.StaticSearchFilter
 import com.upper.trading.presentation.components.layout.StaticSectionTabs
-import com.upper.trading.presentation.components.shimmer.SharedShimmer
-import com.upper.trading.presentation.components.shimmer.ShimmerShapeSlot
-import com.upper.trading.presentation.components.shimmer.ShimmerTextSlot
-import com.upper.trading.presentation.components.shimmer.SkeletonTextLine
+import com.upper.trading.presentation.components.shimmer.Shimmer
+import com.upper.trading.presentation.components.shimmer.ShimmerSlotText
+import com.upper.trading.presentation.theme.LocalIsDarkTheme
+import com.upper.trading.presentation.theme.purple4
 
 private val sectionShape = RoundedCornerShape(6.dp)
 private val allocationRing = GenericShape { size, _ ->
@@ -49,7 +50,7 @@ private val allocationRing = GenericShape { size, _ ->
 
 @Composable
 internal fun WalletHomeContent(
-    shimmer: SharedShimmer?,
+    isLoading: Boolean,
     modifier: Modifier
 ) {
     Column(
@@ -62,46 +63,38 @@ internal fun WalletHomeContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            ShimmerTextSlot(R.string.main_preview_balance, shimmer, MaterialTheme.typography.headlineMedium, 154.dp)
+            ShimmerSlotText(isLoading, stringResource(R.string.main_preview_balance), MaterialTheme.typography.headlineMedium, placeholderWidth = 154.dp)
             Box(
                 modifier = Modifier.background(
-                    color = if (shimmer == null) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                    color = if (!isLoading) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
                     shape = sectionShape
                 )
                     .padding(horizontal = 8.dp, vertical = 3.dp)
             ) {
-                ShimmerTextSlot(R.string.main_preview_date, shimmer, MaterialTheme.typography.labelSmall, 80.dp)
+                ShimmerSlotText(isLoading, stringResource(R.string.main_preview_date), MaterialTheme.typography.labelSmall, placeholderWidth = 80.dp)
             }
         }
-        StaticSectionTabs(R.string.main_review, R.string.main_cryptocurrency, R.string.main_nft, shimmer = shimmer)
-        if (shimmer != null) {
-            SkeletonTextLine(R.string.main_statistics, shimmer, MaterialTheme.typography.titleSmall, Modifier.width(78.dp))
-        } else {
-            Text(stringResource(R.string.main_statistics), style = MaterialTheme.typography.titleSmall)
-        }
-        ShimmerShapeSlot(shimmer, Modifier.fillMaxWidth().height(120.dp), sectionShape)
+        StaticSectionTabs(R.string.main_review, R.string.main_cryptocurrency, R.string.main_nft, isLoading = isLoading)
+        ShimmerSlotText(isLoading, stringResource(R.string.main_statistics), MaterialTheme.typography.titleSmall, placeholderWidth = 78.dp)
+        SampleGraphic(isLoading, Modifier.fillMaxWidth().height(120.dp), sectionShape)
         Row(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            WalletAssetCard(R.string.main_cryptocurrency, R.string.main_preview_asset_balance, shimmer)
-            WalletAssetCard(R.string.main_nft, R.string.main_preview_nft_balance, shimmer)
+            WalletAssetCard(R.string.main_cryptocurrency, R.string.main_preview_asset_balance, isLoading)
+            WalletAssetCard(R.string.main_nft, R.string.main_preview_nft_balance, isLoading)
         }
-        if (shimmer != null) {
-            WalletActionSkeleton(shimmer)
-        } else {
+        Shimmer(
+            isLoading, sectionShape, Modifier.fillMaxWidth().height(ButtonDefaults.MinHeight),
+            Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        ) {
             Button(onClick = {}, modifier = Modifier.fillMaxWidth(), shape = sectionShape) {
                 Text(stringResource(R.string.main_buy))
             }
         }
-        WalletAllocationCard(shimmer)
-        if (shimmer != null) {
-            SkeletonTextLine(R.string.main_strategies, shimmer, MaterialTheme.typography.titleMedium, Modifier.width(148.dp))
-            SkeletonSearchFilter(shimmer)
-        } else {
-            Text(stringResource(R.string.main_strategies), style = MaterialTheme.typography.titleMedium)
-            StaticSearchFilter()
-        }
+        WalletAllocationCard(isLoading)
+        ShimmerSlotText(isLoading, stringResource(R.string.main_strategies), MaterialTheme.typography.titleMedium, placeholderWidth = 148.dp)
+        StaticSearchFilter(isLoading)
         repeat(4) {
             Row(
                 modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, sectionShape)
@@ -109,19 +102,18 @@ internal fun WalletHomeContent(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                ShimmerShapeSlot(shimmer, Modifier.size(52.dp), sectionShape)
+                SampleGraphic(isLoading, Modifier.size(52.dp), sectionShape)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    ShimmerTextSlot(R.string.main_preview_strategy, shimmer, MaterialTheme.typography.titleSmall, 110.dp)
-                    ShimmerTextSlot(
-                        R.string.main_preview_strategy_description, shimmer,
-                        MaterialTheme.typography.bodySmall, 152.dp, lines = 2
+                    ShimmerSlotText(isLoading, stringResource(R.string.main_preview_strategy), MaterialTheme.typography.titleSmall, placeholderWidth = 110.dp)
+                    ShimmerSlotText(isLoading, stringResource(R.string.main_preview_strategy_description), MaterialTheme.typography.bodySmall, placeholderWidth = 152.dp, maxLines = 2
                     )
                 }
             }
         }
-        if (shimmer != null) {
-            WalletActionSkeleton(shimmer)
-        } else {
+        Shimmer(
+            isLoading, sectionShape, Modifier.fillMaxWidth().height(ButtonDefaults.MinHeight),
+            Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        ) {
             OutlinedButton(onClick = {}, modifier = Modifier.fillMaxWidth(), shape = sectionShape) {
                 Text(stringResource(R.string.main_view_all))
             }
@@ -130,67 +122,55 @@ internal fun WalletHomeContent(
 }
 
 @Composable
-private fun WalletActionSkeleton(shimmer: SharedShimmer) {
-    Box(
-        modifier = Modifier.fillMaxWidth().height(48.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        ShimmerShapeSlot(shimmer, Modifier.fillMaxWidth().height(ButtonDefaults.MinHeight), sectionShape)
-    }
-}
-
-@Composable
-private fun WalletAssetCard(label: Int, value: Int, shimmer: SharedShimmer?) {
+private fun WalletAssetCard(label: Int, value: Int, isLoading: Boolean) {
     Column(
         modifier = Modifier.width(192.dp).background(MaterialTheme.colorScheme.surface, sectionShape).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        ShimmerTextSlot(label, shimmer, MaterialTheme.typography.titleSmall, 96.dp)
-        ShimmerTextSlot(value, shimmer, MaterialTheme.typography.titleLarge, 88.dp)
+        ShimmerSlotText(isLoading, stringResource(label), MaterialTheme.typography.titleSmall, placeholderWidth = 96.dp)
+        ShimmerSlotText(isLoading, stringResource(value), MaterialTheme.typography.titleLarge, placeholderWidth = 88.dp)
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ShimmerTextSlot(R.string.main_portfolio_share, shimmer, MaterialTheme.typography.labelSmall, 76.dp)
-            ShimmerTextSlot(R.string.main_preview_share, shimmer, MaterialTheme.typography.labelSmall, 44.dp)
+            ShimmerSlotText(isLoading, stringResource(R.string.main_portfolio_share), MaterialTheme.typography.labelSmall, placeholderWidth = 76.dp)
+            ShimmerSlotText(isLoading, stringResource(R.string.main_preview_share), MaterialTheme.typography.labelSmall, placeholderWidth = 44.dp)
         }
-        ShimmerShapeSlot(shimmer, Modifier.fillMaxWidth().height(4.dp), sectionShape)
+        SampleGraphic(isLoading, Modifier.fillMaxWidth().height(4.dp), sectionShape)
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            repeat(4) { ShimmerShapeSlot(shimmer, Modifier.size(22.dp), sectionShape) }
+            repeat(4) { SampleGraphic(isLoading, Modifier.size(22.dp), sectionShape) }
         }
     }
 }
 
 @Composable
-private fun WalletAllocationCard(shimmer: SharedShimmer?) {
+private fun WalletAllocationCard(isLoading: Boolean) {
     Column(
         modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, sectionShape).padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            ShimmerTextSlot(
-                text = R.string.main_blockchain,
-                shimmer = shimmer,
+            ShimmerSlotText(
+                text = stringResource(R.string.main_blockchain),
+                isLoading = isLoading,
                 style = MaterialTheme.typography.titleSmall,
-                width = 120.dp
+                placeholderWidth = 120.dp
             )
-            ShimmerTextSlot(
-                text = R.string.main_view_all,
-                shimmer = shimmer,
+            ShimmerSlotText(
+                text = stringResource(R.string.main_view_all),
+                isLoading = isLoading,
                 style = MaterialTheme.typography.labelMedium.copy(color = MaterialTheme.colorScheme.primary),
-                width = 46.dp
+                placeholderWidth = 46.dp
             )
         }
-        Box(modifier = Modifier.size(96.dp), contentAlignment = Alignment.Center) {
-            if (shimmer != null) {
-                ShimmerShapeSlot(shimmer, Modifier.fillMaxSize(), CircleShape)
-            } else {
-                ShimmerShapeSlot(shimmer = null, Modifier.fillMaxSize(), allocationRing)
+        Shimmer(isLoading, CircleShape, Modifier.fillMaxSize(), Modifier.size(96.dp), Alignment.Center) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                SampleGraphic(false, Modifier.fillMaxSize(), allocationRing)
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    ShimmerTextSlot(R.string.main_preview_networks, shimmer = null, MaterialTheme.typography.labelSmall, 52.dp)
-                    ShimmerTextSlot(R.string.main_preview_network_count, shimmer = null, MaterialTheme.typography.titleMedium, 16.dp)
+                    Text(stringResource(R.string.main_preview_networks), style = MaterialTheme.typography.labelSmall)
+                    Text(stringResource(R.string.main_preview_network_count), style = MaterialTheme.typography.titleMedium)
                 }
             }
         }
@@ -203,8 +183,21 @@ private fun WalletAllocationCard(shimmer: SharedShimmer?) {
                 R.string.main_preview_cardano,
                 R.string.main_preview_tether
             ).forEach { asset ->
-                ShimmerTextSlot(asset, shimmer, MaterialTheme.typography.labelSmall, 50.dp)
+                ShimmerSlotText(isLoading, stringResource(asset), MaterialTheme.typography.labelSmall, placeholderWidth = 50.dp)
             }
         }
+    }
+}
+
+
+@Composable
+private fun SampleGraphic(isLoading: Boolean, modifier: Modifier, shape: Shape) {
+    Shimmer(isLoading, shape, Modifier.fillMaxSize(), modifier) {
+        Box(
+            Modifier.fillMaxSize().background(
+                if (LocalIsDarkTheme.current) purple4 else MaterialTheme.colorScheme.primaryContainer,
+                shape,
+            ),
+        )
     }
 }

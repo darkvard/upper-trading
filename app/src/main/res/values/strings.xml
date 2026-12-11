@@ -508,7 +508,7 @@
     <string name="services_market_sessions">Market sessions</string>
     <string name="services_market_sessions_description">Trading hours</string>
     <string name="services_activity_highlights">Activity highlights</string>
-    <string name="services_see_all">See all</string>
+    <string name="see_all">See all</string>
     <string name="services_load_failed">Couldn’t load market services.</string>
     <string name="services_empty">No activity is available for this market.</string>
     <string name="services_highlight_relative_volume">%1$.1f× relative volume</string>

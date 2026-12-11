@@ -4,7 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.upper.trading.R
 import com.upper.trading.core.utils.UiText
 import com.upper.trading.domain.usecase.market.ListMarketTickersUseCase
-import com.upper.trading.presentation.base.ContentStatus
+import com.upper.trading.presentation.model.ContentStatus
 import com.upper.trading.presentation.base.BaseViewModel
 import com.upper.trading.presentation.features.trade.markets.components.toTradeMarketTickerRowModel
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -31,6 +31,7 @@ internal class TradeMarketsViewModel @Inject constructor(
                     loadTickers(category = intent.category)
                 }
             }
+
             is TradeMarketsIntent.SearchQueryChanged -> {
                 if (intent.value.trim() == currentState.searchQuery.trim()) {
                     setState { copy(searchQuery = intent.value) }
@@ -38,6 +39,7 @@ internal class TradeMarketsViewModel @Inject constructor(
                     loadTickers(query = intent.value, debounceMillis = 300L)
                 }
             }
+
             TradeMarketsIntent.FilterClick -> setState { copy(isFilterOpen = true) }
             TradeMarketsIntent.FilterDismiss -> setState { copy(isFilterOpen = false) }
             is TradeMarketsIntent.FilterSelected -> setState { copy(filter = intent.filter) }
@@ -45,9 +47,11 @@ internal class TradeMarketsViewModel @Inject constructor(
             TradeMarketsIntent.FilterReset -> setState {
                 copy(filter = TradeMarketsState.Filter.All, sort = TradeMarketsState.Sort.Default)
             }
+
             TradeMarketsIntent.RetryClick -> {
                 if (currentState.listStatus == ContentStatus.Failed) loadTickers()
             }
+
             is TradeMarketsIntent.AssetClick -> {
                 if (currentState.visibleAssets.any { it.symbol == intent.symbol }) {
                     sendEffect(
@@ -69,7 +73,11 @@ internal class TradeMarketsViewModel @Inject constructor(
         val queryKey = query.trim()
         if (currentState.tickerCache[category]?.containsKey(queryKey) == true) {
             setState {
-                copy(selectedCategory = category, searchQuery = query, listStatus = ContentStatus.Ready)
+                copy(
+                    selectedCategory = category,
+                    searchQuery = query,
+                    listStatus = ContentStatus.Ready
+                )
             }
             return
         }

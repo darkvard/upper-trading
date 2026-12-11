@@ -11,12 +11,13 @@ data class UserProfile(
     val address: UserAddress?,
     val security: UserSecurityFlags,
     val kycTier: KycTier,
-    val createdAt: String?
+    val createdAt: String?,
+    val verifiedContactChannel: OtpChannel? = null
 ) {
     val isPersonalInfoCompleted: Boolean
         get() = !fullName.isNullOrBlank() &&
-            !username.isNullOrBlank() &&
-            !dateOfBirth.isNullOrBlank()
+                !username.isNullOrBlank() &&
+                !dateOfBirth.isNullOrBlank()
 
     val isPersonalAndAddressCompleted: Boolean
         get() = isPersonalInfoCompleted && address?.isCompleted == true
@@ -33,9 +34,9 @@ data class UserAddress(
 ) {
     val isCompleted: Boolean
         get() = addressLine.isNotBlank() &&
-            city.isNotBlank() &&
-            postcode.isNotBlank() &&
-            countryCode.isNotBlank()
+                city.isNotBlank() &&
+                postcode.isNotBlank() &&
+                countryCode.isNotBlank()
 }
 
 data class UserSecurityFlags(

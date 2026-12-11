@@ -1,8 +1,5 @@
 package com.upper.trading.presentation.features.country.components
 
-import com.upper.trading.presentation.features.country.CountryBottomSheetDefaults
-import com.upper.trading.presentation.features.country.CountryBottomSheetStyle
-
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -12,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -22,7 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -38,17 +33,21 @@ import com.upper.trading.R
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.domain.model.Country
-import com.upper.trading.presentation.components.shimmer.SharedShimmer
-import com.upper.trading.presentation.components.shimmer.ShimmerShapeSlot
+import com.upper.trading.presentation.components.shimmer.Shimmer
+import com.upper.trading.presentation.components.shimmer.ShimmerSlotText
+import com.upper.trading.presentation.features.country.CountryBottomSheetDefaults
+import com.upper.trading.presentation.features.country.CountryBottomSheetStyle
 
 @Composable
 fun PopularCountryChip(
-    item: Country,
+    item: Country?,
     isSelected: Boolean = false,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    style: CountryBottomSheetStyle = CountryBottomSheetDefaults.style
+    style: CountryBottomSheetStyle = CountryBottomSheetDefaults.style,
+    placeholderWidth: Dp = 52.dp,
 ) {
+    val isLoading = item == null
     val shape = RoundedCornerShape(style.itemChipCorner)
     val contentColor = getContentColor(isSelected)
     val backgroundColor = getBackgroundColor(isSelected)
@@ -64,10 +63,9 @@ fun PopularCountryChip(
             .clip(shape)
             .background(color = backgroundColor, shape = shape)
             .border(width = style.itemChipBorderWidth, color = borderColor, shape = shape)
-            .selectable(
-                selected = isSelected,
-                onClick = onClick,
-                role = Role.RadioButton
+            .then(
+                if (isLoading) Modifier
+                else Modifier.selectable(selected = isSelected, onClick = onClick, role = Role.RadioButton)
             )
             .padding(
                 vertical = style.itemChipPaddingVertical,
@@ -76,14 +74,24 @@ fun PopularCountryChip(
         horizontalArrangement = Arrangement.spacedBy(style.itemChipSpacing),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Image(
-            painter = painterResource(item.flagRes),
-            contentDescription = "Flag",
-            modifier = Modifier.size(width = style.itemChipFlagWidth, height = style.itemChipFlagHeight)
-        )
+        Shimmer(
+            isLoading = isLoading,
+            shape = RoundedCornerShape(3.dp),
+            placeholderModifier = Modifier.fillMaxSize(),
+            modifier = Modifier.size(style.itemChipFlagWidth, style.itemChipFlagHeight),
+        ) {
+            Image(
+                painter = painterResource(checkNotNull(item).flagRes),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
 
-        Text(
-            text = item.name,
+        ShimmerSlotText(
+            isLoading = isLoading,
+            text = item?.name.orEmpty(),
+            placeholderWidth = placeholderWidth,
+            maxLines = Int.MAX_VALUE,
             style = MaterialTheme.typography.labelLarge,
             color = contentColor
         )
@@ -92,12 +100,14 @@ fun PopularCountryChip(
 
 @Composable
 fun CountryRowItem(
-    item: Country,
+    item: Country?,
     isSelected: Boolean = false,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    style: CountryBottomSheetStyle = CountryBottomSheetDefaults.style
+    style: CountryBottomSheetStyle = CountryBottomSheetDefaults.style,
+    placeholderWidth: Dp = 88.dp,
 ) {
+    val isLoading = item == null
     val contentColor = getContentColor(isSelected)
     val backgroundColor = if (isSelected) {
         MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
@@ -111,10 +121,9 @@ fun CountryRowItem(
             .fillMaxWidth()
             .clip(shape)
             .background(color = backgroundColor, shape = shape)
-            .selectable(
-                selected = isSelected,
-                onClick = onClick,
-                role = Role.RadioButton
+            .then(
+                if (isLoading) Modifier
+                else Modifier.selectable(selected = isSelected, onClick = onClick, role = Role.RadioButton)
             )
             .padding(
                 vertical = style.itemRowPaddingVertical,
@@ -122,122 +131,49 @@ fun CountryRowItem(
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Image(
-            painter = painterResource(item.flagRes),
-            contentDescription = "Flag",
-            modifier = Modifier.size(width = style.itemRowFlagWidth, height = style.itemRowFlagHeight)
-        )
+        Shimmer(
+            isLoading = isLoading,
+            shape = RoundedCornerShape(3.dp),
+            placeholderModifier = Modifier.fillMaxSize(),
+            modifier = Modifier.size(style.itemRowFlagWidth, style.itemRowFlagHeight),
+        ) {
+            Image(
+                painter = painterResource(checkNotNull(item).flagRes),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
 
         Spacer(modifier = Modifier.width(style.itemRowSpacing))
 
-        Text(
-            text = item.name,
+        ShimmerSlotText(
+            isLoading = isLoading,
+            text = item?.name.orEmpty(),
+            placeholderWidth = placeholderWidth,
+            modifier = Modifier.weight(1f),
+            maxLines = Int.MAX_VALUE,
             style = MaterialTheme.typography.bodyLarge,
             color = contentColor
         )
 
-        Spacer(modifier = Modifier.weight(1f))
-
-        Text(
-            text = item.dialCode,
+        ShimmerSlotText(
+            isLoading = isLoading,
+            text = item?.dialCode.orEmpty(),
+            placeholderWidth = 32.dp,
             style = MaterialTheme.typography.bodyMedium,
             color = if (isSelected) contentColor else MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        if (isSelected) {
+        if (!isLoading && isSelected) {
             Spacer(modifier = Modifier.width(style.itemRowCheckSpacing))
 
             Icon(
                 imageVector = Icons.Filled.Check,
-                contentDescription = "Checked",
+                contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(style.itemRowCheckIconSize)
             )
         }
-    }
-}
-
-/** Shimmer skeleton matching [PopularCountryChip] dimensions, border, and padding. */
-@Composable
-internal fun PopularCountryChipShimmer(
-    shimmer: SharedShimmer,
-    labelWidth: Dp,
-    modifier: Modifier = Modifier,
-    style: CountryBottomSheetStyle = CountryBottomSheetDefaults.style
-) {
-    val shape = RoundedCornerShape(style.itemChipCorner)
-    Row(
-        modifier = modifier
-            .clip(shape)
-            .background(color = MaterialTheme.colorScheme.surface, shape = shape)
-            .border(
-                width = style.itemChipBorderWidth,
-                color = MaterialTheme.colorScheme.outlineVariant,
-                shape = shape
-            )
-            .padding(
-                vertical = style.itemChipPaddingVertical,
-                horizontal = style.itemChipPaddingHorizontal
-            ),
-        horizontalArrangement = Arrangement.spacedBy(style.itemChipSpacing),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        ShimmerShapeSlot(
-            shimmer = shimmer,
-            modifier = Modifier.size(width = style.itemChipFlagWidth, height = style.itemChipFlagHeight),
-            shape = RoundedCornerShape(3.dp)
-        )
-        ShimmerShapeSlot(
-            shimmer = shimmer,
-            modifier = Modifier
-                .width(labelWidth)
-                .height(14.dp),
-            shape = RoundedCornerShape(4.dp)
-        )
-    }
-}
-
-/** Shimmer skeleton matching [CountryRowItem] dimensions, spacing, and padding. */
-@Composable
-internal fun CountryRowItemShimmer(
-    shimmer: SharedShimmer,
-    nameWidth: Dp,
-    modifier: Modifier = Modifier,
-    style: CountryBottomSheetStyle = CountryBottomSheetDefaults.style
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(
-                vertical = style.itemRowPaddingVertical,
-                horizontal = style.itemRowPaddingHorizontal
-            ),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        ShimmerShapeSlot(
-            shimmer = shimmer,
-            modifier = Modifier.size(width = style.itemRowFlagWidth, height = style.itemRowFlagHeight),
-            shape = RoundedCornerShape(3.dp)
-        )
-
-        Spacer(modifier = Modifier.width(style.itemRowSpacing))
-
-        ShimmerShapeSlot(
-            shimmer = shimmer,
-            modifier = Modifier
-                .width(nameWidth)
-                .height(16.dp),
-            shape = RoundedCornerShape(4.dp)
-        )
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        ShimmerShapeSlot(
-            shimmer = shimmer,
-            modifier = Modifier.size(width = 32.dp, height = 14.dp),
-            shape = RoundedCornerShape(4.dp)
-        )
     }
 }
 

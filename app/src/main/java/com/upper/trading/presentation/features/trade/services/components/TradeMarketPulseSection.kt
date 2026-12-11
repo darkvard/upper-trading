@@ -2,8 +2,10 @@
 
 package com.upper.trading.presentation.features.trade.services.components
 
+import com.upper.trading.presentation.components.shimmer.Shimmer
 import com.upper.trading.presentation.features.trade.services.TradeServicesIntent
-import com.upper.trading.presentation.features.trade.services.SectionColumn
+import com.upper.trading.presentation.components.layout.SectionColumn
+import com.upper.trading.presentation.components.shimmer.ShimmerSlotText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
@@ -74,23 +76,25 @@ import com.upper.trading.presentation.theme.red7
 
 @Composable
 internal fun MarketPulseSection(
-    breadth: TradeMarketBreadth,
+    breadth: TradeMarketBreadth?,
     tooltipState: TooltipState,
     onIntent: (TradeServicesIntent) -> Unit,
+    isLoading: Boolean = false,
 ) {
-    SectionColumn(title = stringResource(R.string.services_market_pulse)) {
-        MarketPulseCard(breadth, tooltipState, onIntent)
+    SectionColumn(title = stringResource(R.string.services_market_pulse), isLoading = isLoading) {
+        MarketPulseCard(breadth, tooltipState, onIntent, isLoading)
     }
 }
 
 @Composable
 private fun MarketPulseCard(
-    breadth: TradeMarketBreadth,
+    breadth: TradeMarketBreadth?,
     tooltipState: TooltipState,
     onIntent: (TradeServicesIntent) -> Unit,
+    isLoading: Boolean = false,
 ) {
-    val advancing = breadth.advancingPercentage
-    val declining = breadth.decliningPercentage
+    val advancing = breadth?.advancingPercentage
+    val declining = breadth?.decliningPercentage
     val total = ((advancing ?: 0) + (declining ?: 0)).coerceAtLeast(1)
     val advancingWeight = (advancing ?: 0).toFloat() / total
     val infoDescription = stringResource(R.string.services_breadth_info)
@@ -119,7 +123,8 @@ private fun MarketPulseCard(
             modifier = Modifier.padding(start = 16.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
+            ShimmerSlotText(
+                isLoading,
                 text = stringResource(R.string.services_market_breadth),
                 modifier = Modifier
                     .weight(1f)
@@ -128,48 +133,57 @@ private fun MarketPulseCard(
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            TooltipBox(
-                positionProvider = rememberBreadthTooltipPosition(),
-                tooltip = {
-                    BreadthTooltip {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text(stringResource(R.string.services_breadth_description))
-                            BreadthTooltipRow(
-                                color = advancingColor,
-                                title = stringResource(R.string.services_advancing),
-                                description = stringResource(R.string.services_breadth_advancing_description),
-                            )
-                            BreadthTooltipRow(
-                                color = decliningColor,
-                                title = stringResource(R.string.services_declining),
-                                description = stringResource(R.string.services_breadth_declining_description),
-                            )
-                            Text(stringResource(R.string.services_breadth_note))
-                        }
-                    }
-                },
-                state = tooltipState,
-                onDismissRequest = tooltipState::dismiss,
-                focusable = true,
-                enableUserInput = false,
+            Shimmer(
+                isLoading,
+                RoundedCornerShape(50),
+                Modifier.size(18.dp),
+                Modifier.size(32.dp),
+                Alignment.Center
             ) {
-                IconButton(
-                    onClick = { onIntent(TradeServicesIntent.MarketBreadthInfoClick) },
-                    modifier = Modifier
-                        .size(32.dp)
-                        .semantics { contentDescription = infoDescription },
+                TooltipBox(
+                    positionProvider = rememberBreadthTooltipPosition(),
+                    tooltip = {
+                        BreadthTooltip {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Text(stringResource(R.string.services_breadth_description))
+                                BreadthTooltipRow(
+                                    color = advancingColor,
+                                    title = stringResource(R.string.services_advancing),
+                                    description = stringResource(R.string.services_breadth_advancing_description),
+                                )
+                                BreadthTooltipRow(
+                                    color = decliningColor,
+                                    title = stringResource(R.string.services_declining),
+                                    description = stringResource(R.string.services_breadth_declining_description),
+                                )
+                                Text(stringResource(R.string.services_breadth_note))
+                            }
+                        }
+                    },
+                    state = tooltipState,
+                    onDismissRequest = tooltipState::dismiss,
+                    focusable = true,
+                    enableUserInput = false,
                 ) {
-                    Icon(
-                        Icons.Outlined.Info,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    IconButton(
+                        onClick = { onIntent(TradeServicesIntent.MarketBreadthInfoClick) },
+                        modifier = Modifier
+                            .size(32.dp)
+                            .semantics { contentDescription = infoDescription },
+                    ) {
+                        Icon(
+                            Icons.Outlined.Info,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }
         Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.Bottom) {
-            Text(
+            ShimmerSlotText(
+                isLoading,
                 text = advancing?.let { stringResource(R.string.services_percentage_negative, it) }
                     ?: stringResource(R.string.services_value_unavailable),
                 style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp),
@@ -177,36 +191,49 @@ private fun MarketPulseCard(
                 color = advancingColor,
                 modifier = Modifier.weight(1f),
             )
-            Text(
+            ShimmerSlotText(
+                isLoading,
                 text = declining?.let { stringResource(R.string.services_percentage_negative, it) }
                     ?: stringResource(R.string.services_value_unavailable),
                 style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp),
                 fontWeight = FontWeight.SemiBold,
                 color = decliningColor,
+                modifier = Modifier.weight(1f),
+                textAlign = TextAlign.End,
             )
         }
-        Row(
-            modifier = Modifier
+        Shimmer(
+            isLoading,
+            RoundedCornerShape(4.dp),
+            Modifier.fillMaxSize(),
+            Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
                 .height(8.dp)
-                .clip(RoundedCornerShape(4.dp)),
         ) {
-            Box(
-                Modifier
-                    .weight(advancingWeight.coerceIn(0.01f, 0.99f))
-                    .fillMaxSize()
-                    .background(advancingColor)
-            )
-            Box(
-                Modifier
-                    .weight((1f - advancingWeight).coerceIn(0.01f, 0.99f))
-                    .fillMaxSize()
-                    .background(decliningColor)
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(8.dp)
+                    .clip(RoundedCornerShape(4.dp)),
+            ) {
+                Box(
+                    Modifier
+                        .weight(advancingWeight.coerceIn(0.01f, 0.99f))
+                        .fillMaxSize()
+                        .background(advancingColor)
+                )
+                Box(
+                    Modifier
+                        .weight((1f - advancingWeight).coerceIn(0.01f, 0.99f))
+                        .fillMaxSize()
+                        .background(decliningColor)
+                )
+            }
         }
         Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp)) {
-            Text(
+            ShimmerSlotText(
+                isLoading,
                 stringResource(R.string.services_advancing),
                 modifier = Modifier
                     .weight(1f)
@@ -215,7 +242,8 @@ private fun MarketPulseCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text(
+            ShimmerSlotText(
+                isLoading,
                 stringResource(R.string.services_declining),
                 modifier = Modifier
                     .weight(1f)

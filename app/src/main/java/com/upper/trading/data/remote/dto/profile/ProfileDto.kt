@@ -2,6 +2,8 @@ package com.upper.trading.data.remote.dto.profile
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import com.upper.trading.domain.model.OtpChannel
 
 @Serializable
 data class UserProfileResponseDto(
@@ -15,7 +17,8 @@ data class UserProfileResponseDto(
     @SerialName("address") val address: UserAddressDto? = null,
     @SerialName("security") val security: UserSecurityFlagsDto? = null,
     @SerialName("kyc_tier") val kycTier: String = "TIER_0_UNVERIFIED",
-    @SerialName("created_at") val createdAt: String? = null
+    @SerialName("created_at") val createdAt: String? = null,
+    @Transient val verifiedContactChannel: OtpChannel? = null
 )
 
 @Serializable

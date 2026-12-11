@@ -1,20 +1,12 @@
 package com.upper.trading.presentation.features.account.address
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -32,12 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -48,9 +35,7 @@ import com.upper.trading.R
 import com.upper.trading.core.utils.ObserveAsEvents
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
-import com.upper.trading.core.utils.bounceClick
 import com.upper.trading.core.utils.rememberKeyboardSafeAction
-import com.upper.trading.presentation.features.country.CountryBottomSheet
 import com.upper.trading.presentation.components.button.AppPrimaryButton
 import com.upper.trading.presentation.components.layout.ProgressBarActionLayout
 import com.upper.trading.presentation.components.layout.ProgressBarState
@@ -59,11 +44,12 @@ import com.upper.trading.presentation.components.state.LocalAppState
 import com.upper.trading.presentation.components.textfield.AppTextField
 import com.upper.trading.presentation.features.account.address.component.CountrySelectorField
 import com.upper.trading.presentation.features.account.components.showAccountSetupCancelDialog
+import com.upper.trading.presentation.features.country.CountryBottomSheet
 import com.upper.trading.presentation.navigation.StandaloneAccountSetupFlowStep
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlin.time.Duration.Companion.milliseconds
 
 @Immutable
 private class AccountAddressInputStates(
@@ -259,9 +245,9 @@ fun AccountAddressContent(
         onCloseClick = onCloseClick,
         modifier = modifier
     ) {
-        LoadingContent(enabled = state.isInitialLoading) { _, _ ->
+        LoadingContent(enabled = state.isInitialLoading) { loadingModifier ->
             Column(
-                modifier = Modifier
+                modifier = loadingModifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp)
@@ -341,18 +327,6 @@ fun AccountAddressContent(
     }
 }
 
-@ThemePreviews
-@Composable
-private fun PreviewAccountAddressScreen() {
-    AccountAddressScreenPreview(isLoading = false)
-}
-
-@ThemePreviews
-@Composable
-private fun PreviewAccountAddressScreenLoading() {
-    AccountAddressScreenPreview(isLoading = true)
-}
-
 @Composable
 private fun AccountAddressScreenPreview(isLoading: Boolean) {
     TradingPreview {
@@ -367,4 +341,16 @@ private fun AccountAddressScreenPreview(isLoading: Boolean) {
             onIntent = {}
         )
     }
+}
+
+@ThemePreviews
+@Composable
+private fun PreviewAccountAddressScreen() {
+    AccountAddressScreenPreview(isLoading = false)
+}
+
+@ThemePreviews
+@Composable
+private fun PreviewAccountAddressScreenLoading() {
+    AccountAddressScreenPreview(isLoading = true)
 }

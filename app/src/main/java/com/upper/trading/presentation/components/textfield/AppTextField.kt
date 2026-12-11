@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.upper.trading.R
 import com.upper.trading.core.utils.ThemePreviews
@@ -83,6 +84,7 @@ fun AppTextField(
     leadingContent: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null,
     isLoading: Boolean = false,
+    leadingPlaceholderSize: DpSize = DpSize(style.iconSize, style.iconSize),
 ) {
     InputTextFieldContainer(
         modifier = modifier,
@@ -105,6 +107,7 @@ fun AppTextField(
             borderColor = borderColor,
             isLoading = isLoading,
             leadingContent = leadingContent,
+            leadingPlaceholderSize = leadingPlaceholderSize,
             trailingContent = trailingContent,
         ) {
             BasicTextField(

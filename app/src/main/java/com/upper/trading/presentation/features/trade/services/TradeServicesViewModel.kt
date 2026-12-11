@@ -4,7 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.upper.trading.domain.model.TradeServicesOverview
 import com.upper.trading.domain.usecase.market.GetServicesOverviewUseCase
 import com.upper.trading.presentation.base.BaseViewModel
-import com.upper.trading.presentation.base.ContentStatus
+import com.upper.trading.presentation.model.ContentStatus
 import com.upper.trading.presentation.features.trade.markets.TradeMarketsState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject

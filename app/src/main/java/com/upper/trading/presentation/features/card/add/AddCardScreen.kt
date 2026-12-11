@@ -36,6 +36,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -45,20 +46,20 @@ import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.core.utils.bounceClick
 import com.upper.trading.core.utils.rememberKeyboardSafeAction
-import com.upper.trading.presentation.features.card.bottomsheet.CardBrandBottomSheet
-import com.upper.trading.presentation.features.card.bottomsheet.CardBrandIcon
 import com.upper.trading.presentation.components.button.AppPrimaryButton
 import com.upper.trading.presentation.components.layout.ProgressBarActionLayout
 import com.upper.trading.presentation.components.shimmer.LoadingContent
 import com.upper.trading.presentation.components.state.LocalAppState
 import com.upper.trading.presentation.components.textfield.AppTextField
 import com.upper.trading.presentation.components.textfield.DropdownChevronIcon
+import com.upper.trading.presentation.features.card.bottomsheet.CardBrandBottomSheet
+import com.upper.trading.presentation.features.card.bottomsheet.CardBrandIcon
 import com.upper.trading.presentation.navigation.AuthNavKey
 import com.upper.trading.presentation.navigation.StandaloneCardFlowStep
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlin.time.Duration.Companion.milliseconds
 
 @Immutable
 private data class CardInfoInputState(
@@ -249,9 +250,9 @@ private fun AddCardContent(
         onCloseClick = onCloseClick,
         modifier = modifier
     ) {
-        LoadingContent(enabled = uiState.isInitialLoading) { _, _ ->
+        LoadingContent(enabled = uiState.isInitialLoading) { loadingModifier ->
             Column(
-                modifier = Modifier
+                modifier = loadingModifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
                     .padding(top = 24.dp, start = 16.dp, end = 16.dp),
@@ -283,6 +284,7 @@ private fun AddCardContent(
                         keyboardType = KeyboardType.Number,
                         imeAction = ImeAction.Next
                     ),
+                    leadingPlaceholderSize = DpSize(28.dp, 20.dp),
                     leadingContent = {
                         CardBrandIcon(
                             iconRes = uiState.selectedBrand.iconRes,
@@ -368,18 +370,6 @@ private fun AddCardContent(
     }
 }
 
-@ThemePreviews
-@Composable
-fun PreviewAddCardScreen() {
-    AddCardScreenPreview(isLoading = false)
-}
-
-@ThemePreviews
-@Composable
-private fun PreviewAddCardScreenLoading() {
-    AddCardScreenPreview(isLoading = true)
-}
-
 @Composable
 private fun AddCardScreenPreview(isLoading: Boolean) {
     TradingPreview {
@@ -396,4 +386,16 @@ private fun AddCardScreenPreview(isLoading: Boolean) {
             onIntent = {}
         )
     }
+}
+
+@ThemePreviews
+@Composable
+fun PreviewAddCardScreen() {
+    AddCardScreenPreview(isLoading = false)
+}
+
+@ThemePreviews
+@Composable
+private fun PreviewAddCardScreenLoading() {
+    AddCardScreenPreview(isLoading = true)
 }

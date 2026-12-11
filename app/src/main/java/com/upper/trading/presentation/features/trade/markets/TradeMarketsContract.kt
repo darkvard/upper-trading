@@ -9,7 +9,7 @@ import com.upper.trading.domain.model.TradeTickerCategory
 import com.upper.trading.presentation.base.UiEffect
 import com.upper.trading.presentation.base.UiIntent
 import com.upper.trading.presentation.base.UiState
-import com.upper.trading.presentation.base.ContentStatus
+import com.upper.trading.presentation.model.ContentStatus
 
 @Immutable
 internal data class TradeMarketsState(
@@ -93,8 +93,10 @@ internal data class TradeMarketsState(
                 Sort.Default -> filtered
                 Sort.NameAscending ->
                     filtered.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
+
                 Sort.NameDescending ->
                     filtered.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER.reversed()) { it.name })
+
                 Sort.ChangeDescending -> filtered.sortedByDescending { it.change24HPercent }
                 Sort.ChangeAscending -> filtered.sortedBy { it.change24HPercent }
             }

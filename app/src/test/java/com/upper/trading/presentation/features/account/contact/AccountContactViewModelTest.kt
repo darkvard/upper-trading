@@ -3,6 +3,7 @@ package com.upper.trading.presentation.features.account.contact
 import app.cash.turbine.test
 import com.upper.trading.domain.model.Country
 import com.upper.trading.domain.model.KycTier
+import com.upper.trading.domain.model.OtpChannel
 import com.upper.trading.domain.model.UpdateProfileParams
 import com.upper.trading.domain.model.UserAddress
 import com.upper.trading.domain.model.UserProfile
@@ -50,35 +51,53 @@ class AccountContactViewModelTest {
     }
 
     @Test
-    fun `when profile has email and no phone, mode is PHONE and submit saves phone then navigates to OTP`() = runTest {
-        val profileRepo = FakeProfileRepository(email = "user@gmail.com", phone = null)
-        val storage = FakeUserSessionDataStorage()
-        val vm = createViewModel(profileRepo, storage)
+    fun `when profile has email and no phone, mode is PHONE and submit saves phone then navigates to OTP`() =
+        runTest {
+            val profileRepo = FakeProfileRepository(email = "user@gmail.com", phone = null)
+            val storage = FakeUserSessionDataStorage().apply { contactCompleted = true }
+            val vm = createViewModel(profileRepo, storage)
+            advanceUntilIdle()
+
+            assertEquals(AuthInputMode.PHONE, vm.state.value.inputMode)
+
+            vm.onIntent(AccountContactIntent.OnPhoneChanged("912345678"))
+            assertTrue(vm.state.value.isContinueEnabled)
+
+            vm.effect.test {
+                vm.onIntent(AccountContactIntent.Submit)
+                advanceUntilIdle()
+                val effect = awaitItem() as AccountContactEffect.NavigateToOtp
+                assertEquals(OtpFlowType.ACCOUNT_CONTACT, effect.otpKey.flowType)
+                assertEquals(AuthInputMode.PHONE, effect.otpKey.inputMode)
+                assertEquals("912345678", effect.otpKey.phoneNumber)
+                assertFalse(effect.otpKey.autoSendOtp)
+                assertEquals("+84912345678", profileRepo.lastUpdateParams?.phoneNumber)
+                assertEquals(null, profileRepo.lastUpdateParams?.email)
+                assertFalse(storage.contactCompleted)
+            }
+        }
+
+    @Test
+    fun `when profile has phone and no email, mode is EMAIL`() = runTest {
+        val profileRepo = FakeProfileRepository(email = null, phone = "+84912345678")
+        val vm = createViewModel(profileRepo)
         advanceUntilIdle()
 
-        assertEquals(AuthInputMode.PHONE, vm.state.value.inputMode)
+        assertEquals(AuthInputMode.EMAIL, vm.state.value.inputMode)
 
-        vm.onIntent(AccountContactIntent.OnPhoneChanged("912345678"))
+        vm.onIntent(AccountContactIntent.OnEmailChanged("user@gmail.com"))
         assertTrue(vm.state.value.isContinueEnabled)
 
         vm.effect.test {
             vm.onIntent(AccountContactIntent.Submit)
             advanceUntilIdle()
-            val effect = awaitItem() as AccountContactEffect.NavigateToOtp
-            assertEquals(OtpFlowType.ACCOUNT_CONTACT, effect.otpKey.flowType)
-            assertEquals(AuthInputMode.PHONE, effect.otpKey.inputMode)
-            assertEquals("912345678", effect.otpKey.phoneNumber)
-            assertFalse(effect.otpKey.autoSendOtp)
-            assertEquals("+84912345678", profileRepo.lastUpdateParams?.phoneNumber)
-            assertFalse(storage.contactCompleted)
-        }
-    }
 
-    @Test
-    fun `when profile has phone and no email, mode is EMAIL`() = runTest {
-        val vm = createViewModel(FakeProfileRepository(email = null, phone = "+84912345678"))
-        advanceUntilIdle()
-        assertEquals(AuthInputMode.EMAIL, vm.state.value.inputMode)
+            val effect = awaitItem() as AccountContactEffect.NavigateToOtp
+            assertEquals(AuthInputMode.EMAIL, effect.otpKey.inputMode)
+            assertEquals("user@gmail.com", effect.otpKey.email)
+            assertEquals("user@gmail.com", profileRepo.lastUpdateParams?.email)
+            assertEquals(null, profileRepo.lastUpdateParams?.phoneNumber)
+        }
     }
 
     @Test
@@ -86,6 +105,39 @@ class AccountContactViewModelTest {
         val vm = createViewModel(FakeProfileRepository(email = null, phone = null))
         advanceUntilIdle()
         assertEquals(AuthInputMode.EMAIL, vm.state.value.inputMode)
+    }
+
+    @Test
+    fun `resume uses verified email when both contacts exist`() = runTest {
+        val storage = FakeUserSessionDataStorage().apply {
+            contactCompleted = true
+        }
+        val vm = createViewModel(
+            FakeProfileRepository(
+                email = "user@gmail.com",
+                phone = "+84912345678",
+                verifiedChannel = OtpChannel.Email
+            ),
+            storage
+        )
+        advanceUntilIdle()
+
+        assertEquals(AuthInputMode.EMAIL, vm.state.value.inputMode)
+        assertEquals("user@gmail.com", vm.state.value.email)
+
+        vm.effect.test {
+            vm.onIntent(AccountContactIntent.Submit)
+            advanceUntilIdle()
+            assertEquals(AccountContactEffect.NavigateNext, awaitItem())
+        }
+    }
+
+    @Test
+    fun `legacy profile with both contacts falls back to phone`() = runTest {
+        val vm =
+            createViewModel(FakeProfileRepository(email = "user@gmail.com", phone = "+84912345678"))
+        advanceUntilIdle()
+        assertEquals(AuthInputMode.PHONE, vm.state.value.inputMode)
     }
 
     private fun createViewModel(
@@ -105,36 +157,59 @@ class AccountContactViewModelTest {
 
     private class FakeProfileRepository(
         email: String?,
-        phone: String?
+        phone: String?,
+        private val verifiedChannel: OtpChannel? = null
     ) : ProfileRepository {
         var lastUpdateParams: UpdateProfileParams? = null
         private val profile = UserProfile(
-            userId = "u1", email = email, phoneNumber = phone, fullName = "Robert", username = "@rob",
-            avatarUrl = null, dateOfBirth = "2000-01-01",
+            userId = "u1",
+            email = email,
+            phoneNumber = phone,
+            fullName = "Robert",
+            username = "@rob",
+            avatarUrl = null,
+            dateOfBirth = "2000-01-01",
             address = UserAddress("123 St", "Paris", "75001", "FR"),
-            security = UserSecurityFlags(), kycTier = KycTier.TIER_0_UNVERIFIED, createdAt = null
+            security = UserSecurityFlags(),
+            kycTier = KycTier.TIER_0_UNVERIFIED,
+            createdAt = null,
+            verifiedContactChannel = verifiedChannel
         )
+
         override suspend fun getProfile(): Result<UserProfile> = Result.success(profile)
         override suspend fun updateProfile(params: UpdateProfileParams): Result<UserProfile> {
             lastUpdateParams = params
             return Result.success(profile)
         }
-        override suspend fun updateAddress(address: UserAddress): Result<UserProfile> = Result.success(profile)
+
+        override suspend fun updateAddress(address: UserAddress): Result<UserProfile> =
+            Result.success(profile)
+
         override fun observeCachedProfile(): Flow<UserProfile?> = flowOf(profile)
     }
 
     private class FakeCountryRepository : CountryRepository {
         private val vn = Country("VN", "Vietnam", "+84", 0)
+        override fun getCountriesSync(): List<Country> = listOf(vn)
+        override fun getDefaultCountrySync(): Country = vn
         override suspend fun getCountries(): List<Country> = listOf(vn)
         override suspend fun getDefaultCountry(): Country = vn
-        override suspend fun getGroupedCountries(): Map<Char, List<Country>> = mapOf('V' to listOf(vn))
+        override suspend fun getGroupedCountries(): Map<Char, List<Country>> =
+            mapOf('V' to listOf(vn))
+
         override suspend fun getPopularCountries(): List<Country> = listOf(vn)
         override fun getCountryByCode(code: String): Country? = vn
         override suspend fun getDeviceCountryCode(): String = "VN"
     }
 
     private class FakeUserSessionDataStorage : UserSessionDataStorage {
-        var contactCompleted = false
+        private val completed = MutableStateFlow(false)
+        var contactCompleted: Boolean
+            get() = completed.value
+            set(value) {
+                completed.value = value
+            }
+        val verifiedChannel = MutableStateFlow<OtpChannel?>(null)
         override val accessToken: Flow<String> = MutableStateFlow("")
         override suspend fun setAccessToken(token: String) {}
         override val refreshToken: Flow<String> = MutableStateFlow("")
@@ -168,10 +243,16 @@ class AccountContactViewModelTest {
         override suspend fun setCachedProfileJson(profileJson: String) {}
         override val hasLinkedCard: Flow<Boolean> = MutableStateFlow(false)
         override suspend fun setHasLinkedCard(hasCard: Boolean) {}
-        override val hasCompletedContactStep: Flow<Boolean> = MutableStateFlow(false)
+        override val hasCompletedContactStep: Flow<Boolean> = completed
         override suspend fun setHasCompletedContactStep(completed: Boolean) {
-            contactCompleted = completed
+            this.completed.value = completed
         }
+
+        override val verifiedContactChannel: Flow<OtpChannel?> = verifiedChannel
+        override suspend fun setVerifiedContactChannel(channel: OtpChannel?) {
+            verifiedChannel.value = channel
+        }
+
         override suspend fun clearSession() {}
     }
 }

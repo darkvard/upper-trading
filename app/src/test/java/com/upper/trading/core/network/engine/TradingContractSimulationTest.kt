@@ -60,9 +60,10 @@ class TradingContractSimulationTest {
         val cards = Proxy.newProxyInstance(CardDao::class.java.classLoader, arrayOf(CardDao::class.java)) { _, _, _ ->
             error("Trading fixtures should not access the card database")
         } as CardDao
+        val profileSimulationDispatcher = ProfileSimulationDispatcher(json)
         val simulation = NetworkSimulationInterceptor(
-            AuthSimulationDispatcher(),
-            ProfileSimulationDispatcher(json),
+            AuthSimulationDispatcher(json, profileSimulationDispatcher),
+            profileSimulationDispatcher,
             SecuritySimulationDispatcher(json),
             KycSimulationDispatcher(json),
             CardSimulationDispatcher(json, CardValidator(), cards),

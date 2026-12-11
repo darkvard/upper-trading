@@ -58,6 +58,19 @@ class AccountAddressViewModelTest {
     }
 
     @Test
+    fun `picker becomes ready when opened before countries finish loading`() = runTest {
+        viewModel.onIntent(AccountAddressIntent.ToggleCountryBottomSheetVisibility)
+        assertTrue(viewModel.state.value.isCountryLoading)
+
+        advanceUntilIdle()
+
+        val state = viewModel.state.value
+        assertTrue(state.isShowCountryBottomSheet)
+        assertFalse(state.isCountryLoading)
+        assertTrue(state.country.pickerData.groupedCountries.isNotEmpty())
+    }
+
+    @Test
     fun `submit sends selected country code and address fields`() = runTest {
         advanceUntilIdle()
         assertFalse(viewModel.state.value.isContinueEnabled)

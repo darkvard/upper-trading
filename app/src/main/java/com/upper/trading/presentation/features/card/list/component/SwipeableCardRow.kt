@@ -10,11 +10,10 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,7 +21,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -41,17 +39,17 @@ import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.core.utils.bounceClick
 import com.upper.trading.domain.model.CardType
 import com.upper.trading.domain.model.LinkedCard
-import com.upper.trading.presentation.features.card.bottomsheet.CardBrandIcon
 import com.upper.trading.presentation.components.shimmer.LoadingContent
-import com.upper.trading.presentation.components.shimmer.SharedShimmer
-import com.upper.trading.presentation.components.shimmer.ShimmerShapeSlot
+import com.upper.trading.presentation.components.shimmer.Shimmer
+import com.upper.trading.presentation.components.shimmer.ShimmerSlotText
+import com.upper.trading.presentation.features.card.bottomsheet.CardBrandIcon
 import com.upper.trading.presentation.theme.AppColor
 import com.upper.trading.presentation.theme.LocalIsDarkTheme
 import com.upper.trading.presentation.theme.blueShades4
 import com.upper.trading.presentation.theme.red05
 import com.upper.trading.presentation.theme.red5
-import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 private val CARD_ROW_HEIGHT = 56.dp
 private val DELETE_ACTION_WIDTH = 56.dp
@@ -103,7 +101,7 @@ fun SwipeableCardRow(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(CARD_ROW_HEIGHT)
+            .heightIn(min = CARD_ROW_HEIGHT)
     ) {
         // Revealed delete button anchored at the trailing edge
         Box(
@@ -124,9 +122,10 @@ fun SwipeableCardRow(
         }
 
         // Foreground card surface
-        Row(
+        CardRow(
+            card = card,
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .offset { IntOffset(offsetX.value.roundToInt(), 0) }
                 .clip(shape)
                 .background(cardBackground, shape)
@@ -152,50 +151,37 @@ fun SwipeableCardRow(
                         }
                     }
                 )
-                .padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            CardBrandIcon(
-                iconRes = card.iconRes,
-                contentDescription = card.type.displayName,
-                modifier = Modifier.size(width = 28.dp, height = 20.dp)
-            )
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            Text(
-                text = formatDisplayMaskedNumber(card.maskedNumber),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
+        )
     }
 }
 
-/** Shimmer skeleton matching [SwipeableCardRow] dimensions while loading linked cards. */
 @Composable
-internal fun CardRowShimmer(shimmer: SharedShimmer, modifier: Modifier = Modifier) {
+internal fun CardRow(card: LinkedCard?, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(CARD_CORNER_RADIUS)
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(CARD_ROW_HEIGHT)
-            .clip(RoundedCornerShape(CARD_CORNER_RADIUS))
-            .background(MaterialTheme.colorScheme.surface)
+            .heightIn(min = CARD_ROW_HEIGHT)
+            .then(if (card == null) Modifier.background(MaterialTheme.colorScheme.surface, shape) else Modifier)
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        ShimmerShapeSlot(
-            shimmer = shimmer,
-            modifier = Modifier.size(width = 28.dp, height = 20.dp),
-            shape = RoundedCornerShape(4.dp)
-        )
-        ShimmerShapeSlot(
-            shimmer = shimmer,
-            modifier = Modifier
-                .fillMaxWidth(0.58f)
-                .height(18.dp),
-            shape = RoundedCornerShape(4.dp)
+        Shimmer(
+            isLoading = card == null,
+            shape = RoundedCornerShape(4.dp),
+            modifier = Modifier.size(28.dp, 20.dp),
+            placeholderModifier = Modifier.fillMaxSize(),
+        ) {
+            val readyCard = checkNotNull(card)
+            CardBrandIcon(readyCard.iconRes, readyCard.type.displayName, Modifier.fillMaxSize())
+        }
+        ShimmerSlotText(
+            isLoading = card == null,
+            text = card?.let { formatDisplayMaskedNumber(it.maskedNumber) }.orEmpty(),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            placeholderWidth = 156.dp,
         )
     }
 }
@@ -262,8 +248,8 @@ private fun PreviewSwipeableCardRowVsShimmer() {
                 onRevealChange = {},
                 onDeleteClick = {}
             )
-            LoadingContent { shimmer, loadingModifier ->
-                CardRowShimmer(shimmer, loadingModifier)
+            LoadingContent { loadingModifier ->
+                CardRow(card = null, modifier = loadingModifier)
             }
         }
     }

@@ -2,6 +2,7 @@ package com.upper.trading.core.network.engine
 
 import com.upper.trading.core.network.mock.MockProfileConstants
 import com.upper.trading.core.network.mock.MockProfileData
+import com.upper.trading.data.remote.dto.profile.UserProfileResponseDto
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
@@ -27,6 +28,18 @@ class ProfileSimulationDispatcher @Inject constructor(
     private var city: String? = null
     private var postcode: String? = null
     private var countryCode: String? = null
+
+    fun setCurrentProfile(profile: UserProfileResponseDto) {
+        email = profile.email.orEmpty()
+        phoneNumber = profile.phoneNumber.orEmpty()
+        fullName = profile.fullName
+        username = profile.username
+        dateOfBirth = profile.dateOfBirth
+        addressLine = profile.address?.addressLine
+        city = profile.address?.city
+        postcode = profile.address?.postcode
+        countryCode = profile.address?.countryCode
+    }
 
     fun dispatch(request: Request): SimulationResult? {
         val path = request.url.encodedPath

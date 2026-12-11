@@ -16,9 +16,11 @@ import com.upper.trading.data.local.datastore.UserSessionDataStorageImpl.Prefere
 import com.upper.trading.di.qualifier.IoDispatcher
 import com.upper.trading.di.qualifier.UserSessionDataStore
 import com.upper.trading.domain.storage.UserSessionDataStorage
+import com.upper.trading.domain.model.OtpChannel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 import java.util.UUID
@@ -169,6 +171,29 @@ class UserSessionDataStorageImpl @Inject constructor(
         dataStore.setPreference(PreferencesKeys.HAS_COMPLETED_CONTACT_STEP, completed)
     }
 
+    override val verifiedContactChannel: Flow<OtpChannel?>
+        get() = dataStore.getPreference(PreferencesKeys.VERIFIED_CONTACT_CHANNEL, "")
+            .map { value ->
+                when (value) {
+                    "EMAIL" -> OtpChannel.Email
+                    "SMS" -> OtpChannel.Sms
+                    else -> null
+                }
+            }
+            .flowOn(ioDispatcher)
+
+    override suspend fun setVerifiedContactChannel(channel: OtpChannel?) = withContext(ioDispatcher) {
+        if (channel == null) {
+            dataStore.edit { it.remove(PreferencesKeys.VERIFIED_CONTACT_CHANNEL) }
+        } else {
+            dataStore.setPreference(
+                PreferencesKeys.VERIFIED_CONTACT_CHANNEL,
+                if (channel == OtpChannel.Email) "EMAIL" else "SMS"
+            )
+        }
+        Unit
+    }
+
     override suspend fun clearSession() {
         withContext(ioDispatcher) {
             var previousSession: String? = null
@@ -190,6 +215,7 @@ class UserSessionDataStorageImpl @Inject constructor(
                 preferences.remove(PreferencesKeys.CACHED_PROFILE_JSON)
                 preferences.remove(PreferencesKeys.HAS_LINKED_CARD)
                 preferences.remove(PreferencesKeys.HAS_COMPLETED_CONTACT_STEP)
+                preferences.remove(PreferencesKeys.VERIFIED_CONTACT_CHANNEL)
             }
             previousSession?.let { session -> tradingResult { tradingCache.get().deleteSession(session) } }
         }
@@ -213,5 +239,6 @@ class UserSessionDataStorageImpl @Inject constructor(
         val CACHED_PROFILE_JSON = stringPreferencesKey("cached_profile_json")
         val HAS_LINKED_CARD = booleanPreferencesKey("has_linked_card")
         val HAS_COMPLETED_CONTACT_STEP = booleanPreferencesKey("has_completed_contact_step")
+        val VERIFIED_CONTACT_CHANNEL = stringPreferencesKey("verified_contact_channel")
     }
 }

@@ -2,6 +2,7 @@ package com.upper.trading.data.remote.dto.auth
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import com.upper.trading.data.remote.dto.profile.UserProfileResponseDto
 
 @Serializable
 data class SignInRequestDto(
@@ -31,6 +32,7 @@ data class AuthTokenResponseDto(
     @SerialName("access_token") val accessToken: String,
     @SerialName("refresh_token") val refreshToken: String,
     @SerialName("expires_in") val expiresIn: Int = 3600,
+    @SerialName("user") val user: UserProfileResponseDto,
     @SerialName("account_completion_state") val accountCompletionState: AccountCompletionStateDto? = null
 )
 

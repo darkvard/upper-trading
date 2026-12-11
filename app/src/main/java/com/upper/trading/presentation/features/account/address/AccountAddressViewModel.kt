@@ -53,11 +53,14 @@ class AccountAddressViewModel @Inject constructor(
                         countryData = countryData
                     )
                 } else {
-                    updateAddressState { copy(country = countryData) }
+                    updateAddressState { copy(country = countryData, isCountryLoading = false) }
                 }
             } else {
                 setState {
-                    copy(country = country.copy(pickerData = countryData.pickerData))
+                    copy(
+                        country = country.copy(pickerData = countryData.pickerData),
+                        isCountryLoading = false,
+                    )
                 }
             }
         }
@@ -92,6 +95,7 @@ class AccountAddressViewModel @Inject constructor(
             val updatedCountry = (countryData ?: country).copy(defaultCountry = matchedCountry)
             copy(
                 country = updatedCountry,
+                isCountryLoading = isCountryLoading && countryData == null,
                 city = savedAddress.city,
                 isCityValid = savedAddress.city.trim().length >= MIN_CITY_LENGTH,
                 addressLine = savedAddress.addressLine,
@@ -130,7 +134,8 @@ class AccountAddressViewModel @Inject constructor(
                         copy(
                             country = country.copy(
                                 pickerData = country.pickerData.copy(groupedCountries = grouped)
-                            )
+                            ),
+                            isCountryLoading = false,
                         )
                     }
                 }

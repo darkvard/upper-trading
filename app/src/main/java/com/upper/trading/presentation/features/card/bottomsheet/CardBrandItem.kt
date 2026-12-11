@@ -6,8 +6,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -18,7 +18,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.rounded.CreditCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,17 +32,19 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.upper.trading.R
 import com.upper.trading.domain.model.CardBrand
-import com.upper.trading.presentation.components.shimmer.SharedShimmer
-import com.upper.trading.presentation.components.shimmer.ShimmerShapeSlot
+import com.upper.trading.presentation.components.shimmer.Shimmer
+import com.upper.trading.presentation.components.shimmer.ShimmerSlotText
 
 @Composable
 fun PopularCardChip(
-    item: CardBrand,
+    item: CardBrand?,
     isSelected: Boolean = false,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    style: CardBrandBottomSheetStyle = CardBrandBottomSheetDefaults.style
+    style: CardBrandBottomSheetStyle = CardBrandBottomSheetDefaults.style,
+    placeholderWidth: Dp = 52.dp,
 ) {
+    val isLoading = item == null
     val shape = RoundedCornerShape(style.itemChipCorner)
     val contentColor = getCardContentColor(isSelected)
     val backgroundColor = getCardChipBackgroundColor(isSelected)
@@ -58,10 +59,9 @@ fun PopularCardChip(
             .clip(shape)
             .background(color = backgroundColor, shape = shape)
             .border(width = style.itemChipBorderWidth, color = borderColor, shape = shape)
-            .selectable(
-                selected = isSelected,
-                onClick = onClick,
-                role = Role.RadioButton
+            .then(
+                if (isLoading) Modifier
+                else Modifier.selectable(selected = isSelected, onClick = onClick, role = Role.RadioButton)
             )
             .padding(
                 vertical = style.itemChipPaddingVertical,
@@ -70,14 +70,24 @@ fun PopularCardChip(
         horizontalArrangement = Arrangement.spacedBy(style.itemChipSpacing),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        CardBrandIcon(
-            iconRes = item.iconRes,
-            contentDescription = item.displayName,
-            modifier = Modifier.size(width = style.itemChipIconWidth, height = style.itemChipIconHeight)
-        )
+        Shimmer(
+            isLoading = isLoading,
+            shape = RoundedCornerShape(3.dp),
+            placeholderModifier = Modifier.fillMaxSize(),
+            modifier = Modifier.size(style.itemChipIconWidth, style.itemChipIconHeight),
+        ) {
+            CardBrandIcon(
+                iconRes = checkNotNull(item).iconRes,
+                contentDescription = item.displayName,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
 
-        Text(
-            text = item.displayName,
+        ShimmerSlotText(
+            isLoading = isLoading,
+            text = item?.displayName.orEmpty(),
+            placeholderWidth = placeholderWidth,
+            maxLines = Int.MAX_VALUE,
             style = MaterialTheme.typography.labelLarge,
             color = contentColor
         )
@@ -86,12 +96,14 @@ fun PopularCardChip(
 
 @Composable
 fun CardBrandRowItem(
-    item: CardBrand,
+    item: CardBrand?,
     isSelected: Boolean = false,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    style: CardBrandBottomSheetStyle = CardBrandBottomSheetDefaults.style
+    style: CardBrandBottomSheetStyle = CardBrandBottomSheetDefaults.style,
+    placeholderWidth: Dp = 88.dp,
 ) {
+    val isLoading = item == null
     val contentColor = getCardContentColor(isSelected)
     val backgroundColor = if (isSelected) {
         MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
@@ -105,10 +117,9 @@ fun CardBrandRowItem(
             .fillMaxWidth()
             .clip(shape)
             .background(color = backgroundColor, shape = shape)
-            .selectable(
-                selected = isSelected,
-                onClick = onClick,
-                role = Role.RadioButton
+            .then(
+                if (isLoading) Modifier
+                else Modifier.selectable(selected = isSelected, onClick = onClick, role = Role.RadioButton)
             )
             .padding(
                 vertical = style.itemRowPaddingVertical,
@@ -116,29 +127,40 @@ fun CardBrandRowItem(
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        CardBrandIcon(
-            iconRes = item.iconRes,
-            contentDescription = item.displayName,
-            modifier = Modifier.size(width = style.itemRowIconWidth, height = style.itemRowIconHeight)
-        )
+        Shimmer(
+            isLoading = isLoading,
+            shape = RoundedCornerShape(3.dp),
+            placeholderModifier = Modifier.fillMaxSize(),
+            modifier = Modifier.size(style.itemRowIconWidth, style.itemRowIconHeight),
+        ) {
+            CardBrandIcon(
+                iconRes = checkNotNull(item).iconRes,
+                contentDescription = item.displayName,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
 
         Spacer(modifier = Modifier.width(style.itemRowSpacing))
 
-        Text(
-            text = item.displayName,
+        ShimmerSlotText(
+            isLoading = isLoading,
+            text = item?.displayName.orEmpty(),
+            placeholderWidth = placeholderWidth,
+            modifier = Modifier.weight(1f),
+            maxLines = Int.MAX_VALUE,
             style = MaterialTheme.typography.bodyLarge,
             color = contentColor
         )
 
-        Spacer(modifier = Modifier.weight(1f))
-
-        Text(
-            text = stringResource(R.string.card_brand_cvv_digits, item.type.cvvLength),
+        ShimmerSlotText(
+            isLoading = isLoading,
+            text = if (item == null) "" else stringResource(R.string.card_brand_cvv_digits, item.type.cvvLength),
+            placeholderWidth = 58.dp,
             style = MaterialTheme.typography.bodyMedium,
             color = if (isSelected) contentColor else MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        if (isSelected) {
+        if (!isLoading && isSelected) {
             Spacer(modifier = Modifier.width(style.itemRowCheckSpacing))
 
             Icon(
@@ -170,90 +192,6 @@ fun CardBrandIcon(
             contentDescription = contentDescription,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = modifier
-        )
-    }
-}
-
-/** Shimmer skeleton matching [PopularCardChip] dimensions, border, and padding. */
-@Composable
-internal fun PopularCardChipShimmer(
-    shimmer: SharedShimmer,
-    labelWidth: Dp,
-    modifier: Modifier = Modifier,
-    style: CardBrandBottomSheetStyle = CardBrandBottomSheetDefaults.style
-) {
-    val shape = RoundedCornerShape(style.itemChipCorner)
-    Row(
-        modifier = modifier
-            .clip(shape)
-            .background(color = MaterialTheme.colorScheme.surface, shape = shape)
-            .border(
-                width = style.itemChipBorderWidth,
-                color = MaterialTheme.colorScheme.outlineVariant,
-                shape = shape
-            )
-            .padding(
-                vertical = style.itemChipPaddingVertical,
-                horizontal = style.itemChipPaddingHorizontal
-            ),
-        horizontalArrangement = Arrangement.spacedBy(style.itemChipSpacing),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        ShimmerShapeSlot(
-            shimmer = shimmer,
-            modifier = Modifier.size(width = style.itemChipIconWidth, height = style.itemChipIconHeight),
-            shape = RoundedCornerShape(3.dp)
-        )
-        ShimmerShapeSlot(
-            shimmer = shimmer,
-            modifier = Modifier
-                .width(labelWidth)
-                .height(14.dp),
-            shape = RoundedCornerShape(4.dp)
-        )
-    }
-}
-
-/** Shimmer skeleton matching [CardBrandRowItem] dimensions, spacing, and padding. */
-@Composable
-internal fun CardBrandRowItemShimmer(
-    shimmer: SharedShimmer,
-    nameWidth: Dp,
-    modifier: Modifier = Modifier,
-    style: CardBrandBottomSheetStyle = CardBrandBottomSheetDefaults.style
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(
-                vertical = style.itemRowPaddingVertical,
-                horizontal = style.itemRowPaddingHorizontal
-            ),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        ShimmerShapeSlot(
-            shimmer = shimmer,
-            modifier = Modifier.size(width = style.itemRowIconWidth, height = style.itemRowIconHeight),
-            shape = RoundedCornerShape(3.dp)
-        )
-
-        Spacer(modifier = Modifier.width(style.itemRowSpacing))
-
-        ShimmerShapeSlot(
-            shimmer = shimmer,
-            modifier = Modifier
-                .width(nameWidth)
-                .height(16.dp),
-            shape = RoundedCornerShape(4.dp)
-        )
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        ShimmerShapeSlot(
-            shimmer = shimmer,
-            modifier = Modifier.size(width = 36.dp, height = 14.dp),
-            shape = RoundedCornerShape(4.dp)
         )
     }
 }

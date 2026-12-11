@@ -5,6 +5,7 @@ import com.upper.trading.di.qualifier.ApplicationScope
 import com.upper.trading.domain.storage.UserSessionDataStorage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -25,24 +26,34 @@ class ProfileLocalDataSourceImpl @Inject constructor(
     private var latestProfile: UserProfileResponseDto? = null
 
     private val profileStateFlow: StateFlow<UserProfileResponseDto?> =
-        userSessionDataStorage.cachedProfileJson
-            .map { raw ->
-                if (raw.isBlank()) null
-                else runCatching { json.decodeFromString<UserProfileResponseDto>(raw) }.getOrNull()
+        combine(
+            userSessionDataStorage.cachedProfileJson,
+            userSessionDataStorage.verifiedContactChannel
+        ) { raw, channel ->
+            val profile = if (raw.isBlank()) {
+                null
+            } else {
+                runCatching { json.decodeFromString<UserProfileResponseDto>(raw) }.getOrNull()
             }
-            .map { dto ->
-                latestProfile = dto
-                dto
-            }
-            .stateIn(appScope, SharingStarted.Eagerly, null)
+            profile?.copy(verifiedContactChannel = channel)
+        }.map { dto ->
+            latestProfile = dto
+            dto
+        }.stateIn(appScope, SharingStarted.Eagerly, null)
 
     override val cachedProfile: Flow<UserProfileResponseDto?> = profileStateFlow
 
-    override fun getCachedProfileSync(): UserProfileResponseDto? = profileStateFlow.value ?: latestProfile
+    override fun getCachedProfileSync(): UserProfileResponseDto? =
+        profileStateFlow.value ?: latestProfile
 
     override suspend fun saveProfile(profile: UserProfileResponseDto) {
-        latestProfile = profile
-        userSessionDataStorage.setCachedProfileJson(json.encodeToString(profile))
+        val verifiedChannel = getCachedProfileSync()
+            ?.takeIf { it.userId == profile.userId }
+            ?.verifiedContactChannel
+        latestProfile = profile.copy(verifiedContactChannel = verifiedChannel)
+        userSessionDataStorage.setCachedProfileJson(
+            json.encodeToString(profile.copy(verifiedContactChannel = null))
+        )
         userSessionDataStorage.setKycTier(profile.kycTier)
         profile.security?.let {
             userSessionDataStorage.setHasPasscode(it.hasPasscode)

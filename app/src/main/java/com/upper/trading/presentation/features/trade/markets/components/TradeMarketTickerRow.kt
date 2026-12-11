@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,7 +25,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.upper.trading.R
 import com.upper.trading.core.utils.ThemePreviews
@@ -32,12 +33,11 @@ import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.data.local.datasource.MarketLocalDataSource
 import com.upper.trading.domain.model.TradeTickerItem
 import com.upper.trading.presentation.components.shimmer.LoadingContent
-import com.upper.trading.presentation.components.shimmer.SharedShimmer
-import com.upper.trading.presentation.components.shimmer.ShimmerShapeSlot
-import com.upper.trading.presentation.components.shimmer.ShimmerTextSlot
+import com.upper.trading.presentation.components.shimmer.Shimmer
+import com.upper.trading.presentation.components.shimmer.ShimmerSlotText
 import com.upper.trading.presentation.features.trade.markets.TradeMarketsState.ChangeDirection
-import com.upper.trading.presentation.features.trade.markets.TradeMarketsState.TickerRow
 import com.upper.trading.presentation.features.trade.markets.TradeMarketsState.TickerIcon
+import com.upper.trading.presentation.features.trade.markets.TradeMarketsState.TickerRow
 import com.upper.trading.presentation.theme.AppColor
 import java.text.DecimalFormat
 import java.text.NumberFormat
@@ -67,9 +67,10 @@ internal fun TradeTickerItem.toTradeMarketTickerRowModel(): TickerRow {
 }
 
 @Composable
-internal fun TradeMarketTickerRow(asset: TickerRow, onClick: () -> Unit) {
+internal fun TradeMarketTickerRow(asset: TickerRow?, onClick: () -> Unit) {
+    val isLoading = asset == null
     val locale = LocalConfiguration.current.locales[0]
-    val changeText = remember(locale, asset.change24HPercent) {
+    val changeText = if (asset == null) "" else remember(locale, asset.change24HPercent) {
         NumberFormat.getPercentInstance(locale).apply {
             minimumFractionDigits = 2
             maximumFractionDigits = 2
@@ -80,29 +81,34 @@ internal fun TradeMarketTickerRow(asset: TickerRow, onClick: () -> Unit) {
     }
 
     TradeMarketTickerRowLayout(
-        modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
+        modifier = if (isLoading) Modifier else Modifier.clickable(
+            role = Role.Button,
+            onClick = onClick
+        ),
         icon = {
-            when (val icon = asset.icon) {
-                is TickerIcon.Resource -> Image(
-                    painter = painterResource(icon.id),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(tickerRowShape),
-                )
-
-                is TickerIcon.Letter -> Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(tickerRowShape)
-                        .background(Color(icon.colorArgb)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = icon.value,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        style = MaterialTheme.typography.titleMedium,
+            Shimmer(isLoading, tickerRowShape, Modifier.fillMaxSize(), Modifier.size(40.dp)) {
+                when (val icon = checkNotNull(asset).icon) {
+                    is TickerIcon.Resource -> Image(
+                        painter = painterResource(icon.id),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(tickerRowShape),
                     )
+
+                    is TickerIcon.Letter -> Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(tickerRowShape)
+                            .background(Color(icon.colorArgb)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = icon.value,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                    }
                 }
             }
         },
@@ -111,14 +117,11 @@ internal fun TradeMarketTickerRow(asset: TickerRow, onClick: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    asset.baseAsset,
-                    modifier = Modifier.weight(1f, fill = false),
-                    style = MaterialTheme.typography.titleSmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                ShimmerSlotText(
+                    isLoading, asset?.baseAsset.orEmpty(), MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f, fill = false), placeholderWidth = 42.dp,
                 )
-                if (asset.isHot) {
+                if (asset?.isHot == true) {
                     Icon(
                         painterResource(R.drawable.ic_fire),
                         contentDescription = stringResource(R.string.market_filter_hot),
@@ -127,49 +130,41 @@ internal fun TradeMarketTickerRow(asset: TickerRow, onClick: () -> Unit) {
                     )
                 }
             }
-            Text(
-                asset.name,
-                style = MaterialTheme.typography.bodySmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+            ShimmerSlotText(
+                isLoading,
+                asset?.name.orEmpty(),
+                MaterialTheme.typography.bodySmall,
+                placeholderWidth = 60.dp
             )
         },
         quote = {
-            Text(
-                text = changeText,
-                style = MaterialTheme.typography.bodySmall,
-                color = when (asset.changeDirection) {
+            ShimmerSlotText(
+                isLoading, changeText, MaterialTheme.typography.bodySmall,
+                placeholderWidth = 40.dp,
+                textAlign = TextAlign.End,
+                color = when (asset?.changeDirection) {
                     ChangeDirection.Up -> AppColor.bullish
                     ChangeDirection.Down -> AppColor.bearish
-                    ChangeDirection.Flat -> MaterialTheme.colorScheme.onSurfaceVariant
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
                 },
             )
-            Text(
+            ShimmerSlotText(
+                isLoading,
                 text = when {
+                    asset == null -> ""
                     asset.localFiatDisplay.isNotBlank() -> asset.localFiatDisplay
                     asset.lastPrice.isBlank() -> stringResource(R.string.market_price_unavailable)
                     asset.quoteAsset.isBlank() -> asset.lastPrice
-                    else -> stringResource(R.string.market_price_with_quote, asset.lastPrice, asset.quoteAsset)
+                    else -> stringResource(
+                        R.string.market_price_with_quote,
+                        asset.lastPrice,
+                        asset.quoteAsset
+                    )
                 },
                 style = MaterialTheme.typography.titleSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                placeholderWidth = 72.dp,
+                textAlign = TextAlign.End,
             )
-        },
-    )
-}
-
-@Composable
-internal fun TradeMarketTickerRowSkeleton(shimmer: SharedShimmer) {
-    TradeMarketTickerRowLayout(
-        icon = { ShimmerShapeSlot(shimmer, Modifier.size(40.dp), tickerRowShape) },
-        name = {
-            ShimmerTextSlot(R.string.main_preview_asset_symbol, shimmer, MaterialTheme.typography.titleSmall, 42.dp)
-            ShimmerTextSlot(R.string.main_preview_asset_name, shimmer, MaterialTheme.typography.bodySmall, 60.dp)
-        },
-        quote = {
-            ShimmerTextSlot(R.string.main_preview_change, shimmer, MaterialTheme.typography.bodySmall, 40.dp)
-            ShimmerTextSlot(R.string.main_preview_price, shimmer, MaterialTheme.typography.titleSmall, 72.dp)
         },
     )
 }
@@ -209,9 +204,28 @@ private fun TradeMarketTickerRowLayout(
 }
 
 internal val previewMarketTickers = listOf(
-    TradeTickerItem("BTC_USDT", "BTC", "Bitcoin", localFiatDisplay = "₽ 3 425 524,0", change24HPercent = 3.25, isHot = true),
-    TradeTickerItem("SOL_USDT", "SOL", "Solana", localFiatDisplay = "₽ 13 648,8", change24HPercent = 4.28),
-    TradeTickerItem("XRP_USDT", "XRP", "Ripple", localFiatDisplay = "₽ 61,9", change24HPercent = -4.31),
+    TradeTickerItem(
+        "BTC_USDT",
+        "BTC",
+        "Bitcoin",
+        localFiatDisplay = "₽ 3 425 524,0",
+        change24HPercent = 3.25,
+        isHot = true
+    ),
+    TradeTickerItem(
+        "SOL_USDT",
+        "SOL",
+        "Solana",
+        localFiatDisplay = "₽ 13 648,8",
+        change24HPercent = 4.28
+    ),
+    TradeTickerItem(
+        "XRP_USDT",
+        "XRP",
+        "Ripple",
+        localFiatDisplay = "₽ 61,9",
+        change24HPercent = -4.31
+    ),
     TradeTickerItem("LTC_USDT", "LTC", "Litecoin", localFiatDisplay = "₽ 6 882,0"),
 ).map(TradeTickerItem::toTradeMarketTickerRowModel)
 
@@ -222,8 +236,8 @@ private fun PreviewTradeMarketsContentReady() {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             TradeMarketTickerRow(previewMarketTickers.first(), onClick = {})
             TradeMarketTickerRow(previewMarketTickers[1], onClick = {})
-            LoadingContent { shimmer, _ ->
-                TradeMarketTickerRowSkeleton(shimmer)
+            LoadingContent {
+                TradeMarketTickerRow(asset = null, onClick = {})
             }
         }
     }

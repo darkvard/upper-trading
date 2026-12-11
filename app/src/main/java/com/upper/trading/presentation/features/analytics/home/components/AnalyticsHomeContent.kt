@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,27 +24,30 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.upper.trading.R
-import com.upper.trading.presentation.components.layout.SkeletonSearchFilter
 import com.upper.trading.presentation.components.layout.StaticSearchFilter
 import com.upper.trading.presentation.components.layout.StaticSectionTabs
-import com.upper.trading.presentation.components.shimmer.SharedShimmer
-import com.upper.trading.presentation.components.shimmer.ShimmerShapeSlot
-import com.upper.trading.presentation.components.shimmer.ShimmerTextSlot
+import com.upper.trading.presentation.components.shimmer.Shimmer
+import com.upper.trading.presentation.components.shimmer.ShimmerSlotText
+import com.upper.trading.presentation.theme.LocalIsDarkTheme
+import com.upper.trading.presentation.theme.purple4
 
 private val cardShape = RoundedCornerShape(6.dp)
 
 @Composable
 internal fun AnalyticsHomeContent(
-    shimmer: SharedShimmer?,
+    isLoading: Boolean,
     modifier: Modifier
 ) {
     val typography = MaterialTheme.typography
     Column(
-        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -51,10 +56,18 @@ internal fun AnalyticsHomeContent(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ShimmerTextSlot(R.string.main_preview_chart_title, shimmer, typography.titleSmall, 86.dp)
-            if (shimmer != null) {
-                ShimmerShapeSlot(shimmer, Modifier.size(18.dp), RoundedCornerShape(4.dp))
-            } else {
+            ShimmerSlotText(
+                isLoading,
+                stringResource(R.string.main_preview_chart_title),
+                typography.titleSmall,
+                placeholderWidth = 86.dp
+            )
+            Shimmer(
+                isLoading,
+                RoundedCornerShape(4.dp),
+                Modifier.fillMaxSize(),
+                Modifier.size(18.dp)
+            ) {
                 Icon(
                     painterResource(R.drawable.ic_chart_fullscreen),
                     contentDescription = stringResource(R.string.main_expand_chart),
@@ -62,58 +75,69 @@ internal fun AnalyticsHomeContent(
                 )
             }
         }
-        ShimmerShapeSlot(shimmer, Modifier.fillMaxWidth().height(144.dp), cardShape)
-        StaticSectionTabs(R.string.main_articles, R.string.main_news, shimmer = shimmer)
-        if (shimmer != null) {
-            SkeletonSearchFilter(shimmer)
-        } else {
-            StaticSearchFilter()
-        }
-        FeaturedArticle(shimmer)
-        repeat(3) { NewsPreviewRow(shimmer) }
+        SampleGraphic(isLoading, Modifier
+            .fillMaxWidth()
+            .height(144.dp), cardShape)
+        StaticSectionTabs(R.string.main_articles, R.string.main_news, isLoading = isLoading)
+        StaticSearchFilter(isLoading)
+        FeaturedArticle(isLoading)
+        repeat(3) { NewsPreviewRow(isLoading) }
     }
 }
 
 @Composable
-private fun FeaturedArticle(shimmer: SharedShimmer?) {
+private fun FeaturedArticle(isLoading: Boolean) {
     val colors = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(if (shimmer != null) colors.surface else colors.primary, cardShape)
+            .background(if (isLoading) colors.surface else colors.primary, cardShape)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            ShimmerShapeSlot(shimmer, Modifier.size(56.dp), cardShape)
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            SampleGraphic(isLoading, Modifier.size(56.dp), cardShape)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                ShimmerTextSlot(
-                    R.string.main_preview_featured, shimmer,
-                    typography.titleMedium.copy(color = colors.onPrimary), 148.dp, lines = 2
+                ShimmerSlotText(
+                    isLoading,
+                    stringResource(R.string.main_preview_featured),
+                    typography.titleMedium.copy(color = colors.onPrimary),
+                    placeholderWidth = 148.dp,
+                    maxLines = 2
                 )
-                ArticleMetadata(shimmer, featured = true)
+                ArticleMetadata(isLoading, featured = true)
             }
         }
-        ShimmerTextSlot(
-            R.string.main_preview_article_description, shimmer,
-            typography.bodySmall.copy(color = colors.onPrimary), 210.dp, lines = 2
+        ShimmerSlotText(
+            isLoading,
+            stringResource(R.string.main_preview_article_description),
+            typography.bodySmall.copy(color = colors.onPrimary),
+            placeholderWidth = 210.dp,
+            maxLines = 2
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ShimmerShapeSlot(shimmer, Modifier.size(28.dp), CircleShape)
-            ShimmerTextSlot(
-                R.string.main_preview_author, shimmer,
-                typography.labelMedium.copy(color = colors.onPrimary), 90.dp, modifier = Modifier.weight(1f)
+            SampleGraphic(isLoading, Modifier.size(28.dp), CircleShape)
+            ShimmerSlotText(
+                isLoading,
+                stringResource(R.string.main_preview_author),
+                typography.labelMedium.copy(color = colors.onPrimary),
+                placeholderWidth = 90.dp,
+                modifier = Modifier.weight(1f)
             )
-            if (shimmer != null) {
-                Box(modifier = Modifier.size(width = 80.dp, height = 48.dp), contentAlignment = Alignment.Center) {
-                    ShimmerShapeSlot(shimmer, Modifier.fillMaxWidth().height(ButtonDefaults.MinHeight), cardShape)
-                }
-            } else {
+            Shimmer(
+                isLoading, cardShape, Modifier
+                    .width(80.dp)
+                    .height(ButtonDefaults.MinHeight),
+                Modifier.heightIn(min = 48.dp), Alignment.Center,
+            ) {
                 OutlinedButton(onClick = {}, shape = cardShape) {
                     Text(stringResource(R.string.main_read), color = colors.onPrimary)
                 }
@@ -123,30 +147,62 @@ private fun FeaturedArticle(shimmer: SharedShimmer?) {
 }
 
 @Composable
-private fun NewsPreviewRow(shimmer: SharedShimmer?) {
+private fun NewsPreviewRow(isLoading: Boolean) {
     Row(
-        modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, cardShape).padding(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface, cardShape)
+            .padding(8.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ShimmerShapeSlot(shimmer, Modifier.size(56.dp), cardShape)
+        SampleGraphic(isLoading, Modifier.size(56.dp), cardShape)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            ShimmerTextSlot(
-                R.string.main_preview_article, shimmer, MaterialTheme.typography.titleSmall, 154.dp, lines = 2
+            ShimmerSlotText(
+                isLoading,
+                stringResource(R.string.main_preview_article),
+                MaterialTheme.typography.titleSmall,
+                placeholderWidth = 154.dp,
+                maxLines = 2
             )
-            ArticleMetadata(shimmer)
+            ArticleMetadata(isLoading)
         }
     }
 }
 
 @Composable
-private fun ArticleMetadata(shimmer: SharedShimmer?, featured: Boolean = false) {
+private fun ArticleMetadata(isLoading: Boolean, featured: Boolean = false) {
     val colors = MaterialTheme.colorScheme
     val style = MaterialTheme.typography.labelSmall.copy(
         color = if (featured) colors.onPrimary else colors.onSurfaceVariant
     )
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        ShimmerTextSlot(R.string.main_preview_article_date, shimmer, style, 68.dp)
-        ShimmerTextSlot(R.string.main_preview_article_time, shimmer, style, 32.dp)
+        ShimmerSlotText(
+            isLoading,
+            stringResource(R.string.main_preview_article_date),
+            style,
+            placeholderWidth = 68.dp
+        )
+        ShimmerSlotText(
+            isLoading,
+            stringResource(R.string.main_preview_article_time),
+            style,
+            placeholderWidth = 32.dp
+        )
+    }
+}
+
+
+@Composable
+private fun SampleGraphic(isLoading: Boolean, modifier: Modifier, shape: Shape) {
+    Shimmer(isLoading, shape, Modifier.fillMaxSize(), modifier) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(
+                    if (LocalIsDarkTheme.current) purple4 else MaterialTheme.colorScheme.primaryContainer,
+                    shape,
+                ),
+        )
     }
 }

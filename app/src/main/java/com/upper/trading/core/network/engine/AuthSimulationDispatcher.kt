@@ -2,6 +2,12 @@ package com.upper.trading.core.network.engine
 
 import com.upper.trading.core.network.mock.MockAuthConstants
 import com.upper.trading.core.network.mock.MockAuthData
+import com.upper.trading.data.remote.dto.auth.AuthTokenResponseDto
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.decodeFromString
 import okhttp3.Request
 import okio.Buffer
 import javax.inject.Inject
@@ -12,7 +18,10 @@ import javax.inject.Singleton
  * Engine dependency — no 'Mock' prefix as per naming rules.
  */
 @Singleton
-class AuthSimulationDispatcher @Inject constructor() {
+class AuthSimulationDispatcher @Inject constructor(
+    private val json: Json,
+    private val profileSimulationDispatcher: ProfileSimulationDispatcher
+) {
 
     fun dispatch(request: Request): SimulationResult? {
         val path = request.url.encodedPath
@@ -33,16 +42,24 @@ class AuthSimulationDispatcher @Inject constructor() {
                 ) {
                     SimulationResult(401, MockAuthData.ERROR_CREDENTIALS_JSON)
                 } else {
-                    SimulationResult(200, MockAuthData.SIGN_IN_SUCCESS_JSON)
+                    val (loginType, identifier) = bodyString.readLoginIdentity()
+                    authenticatedResponse(
+                        statusCode = 200,
+                        responseJson = MockAuthData.buildEmailOrPhoneSignInSuccessJson(loginType, identifier)
+                    )
                 }
             }
 
             path.endsWith("/auth/sign-up") && method == "POST" -> {
-                SimulationResult(201, MockAuthData.SIGN_UP_SUCCESS_JSON)
+                val (loginType, identifier) = bodyString.readLoginIdentity()
+                authenticatedResponse(
+                    statusCode = 201,
+                    responseJson = MockAuthData.buildEmailOrPhoneSignUpSuccessJson(loginType, identifier)
+                )
             }
 
             path.endsWith("/auth/oauth") && method == "POST" -> {
-                SimulationResult(200, MockAuthData.SIGN_IN_SUCCESS_JSON)
+                authenticatedResponse(200, MockAuthData.OAUTH_SIGN_IN_SUCCESS_JSON)
             }
 
             path.endsWith("/auth/biometric/challenge") && method == "POST" -> {
@@ -50,7 +67,7 @@ class AuthSimulationDispatcher @Inject constructor() {
             }
 
             path.endsWith("/auth/biometric/verify") && method == "POST" -> {
-                SimulationResult(200, MockAuthData.SIGN_IN_SUCCESS_JSON)
+                authenticatedResponse(200, MockAuthData.BIOMETRIC_SIGN_IN_SUCCESS_JSON)
             }
 
             path.endsWith("/auth/otp/send") && method == "POST" -> {
@@ -79,7 +96,7 @@ class AuthSimulationDispatcher @Inject constructor() {
             }
 
             path.endsWith("/auth/token/refresh") && method == "POST" -> {
-                SimulationResult(200, MockAuthData.SIGN_IN_SUCCESS_JSON)
+                authenticatedResponse(200, MockAuthData.TOKEN_REFRESH_SUCCESS_JSON)
             }
 
             path.endsWith("/auth/sign-out") && method == "POST" -> {
@@ -88,5 +105,18 @@ class AuthSimulationDispatcher @Inject constructor() {
 
             else -> null
         }
+    }
+
+    private fun String.readLoginIdentity(): Pair<String?, String?> {
+        val request = runCatching { json.parseToJsonElement(this).jsonObject }.getOrNull()
+        return request?.get("login_type")?.jsonPrimitive?.contentOrNull to
+            request?.get("identifier")?.jsonPrimitive?.contentOrNull
+    }
+
+    private fun authenticatedResponse(statusCode: Int, responseJson: String): SimulationResult {
+        runCatching { json.decodeFromString<AuthTokenResponseDto>(responseJson).user }
+            .getOrNull()
+            ?.let(profileSimulationDispatcher::setCurrentProfile)
+        return SimulationResult(statusCode, responseJson)
     }
 }

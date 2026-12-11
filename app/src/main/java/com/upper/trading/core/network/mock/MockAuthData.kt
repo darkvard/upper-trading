@@ -6,34 +6,90 @@ package com.upper.trading.core.network.mock
  */
 object MockAuthData {
 
-    val SIGN_IN_SUCCESS_JSON: String = """
-    {
-        "access_token": "${MockAuthConstants.SAMPLE_ACCESS_TOKEN}",
-        "refresh_token": "${MockAuthConstants.SAMPLE_REFRESH_TOKEN}",
-        "expires_in": 3600,
-        "account_completion_state": {
-            "is_phone_verified": true,
-            "has_passcode": false,
-            "is_profile_completed": false,
-            "is_address_completed": false,
-            "kyc_tier": "TIER_0_UNVERIFIED"
+    private val DEFAULT_AUTH_PROFILE_JSON = MockProfileData.buildProfileJson()
+    private val PROFILE_WITHOUT_LOGIN_CONTACT_JSON = MockProfileData.buildProfileJson(
+        email = "",
+        phoneNumber = ""
+    )
+
+    val OAUTH_SIGN_IN_SUCCESS_JSON: String = buildSignInResponse(
+        userProfileJson = DEFAULT_AUTH_PROFILE_JSON,
+        isPhoneVerified = true
+    )
+
+    val BIOMETRIC_SIGN_IN_SUCCESS_JSON: String = buildSignInResponse(
+        userProfileJson = DEFAULT_AUTH_PROFILE_JSON,
+        isPhoneVerified = true
+    )
+
+    val TOKEN_REFRESH_SUCCESS_JSON: String = buildSignInResponse(
+        userProfileJson = DEFAULT_AUTH_PROFILE_JSON,
+        isPhoneVerified = true
+    )
+
+    private val SIGN_IN_WITHOUT_LOGIN_CONTACT_SUCCESS_JSON: String = buildSignInResponse(
+        userProfileJson = PROFILE_WITHOUT_LOGIN_CONTACT_JSON,
+        isPhoneVerified = false
+    )
+
+    private val SIGN_UP_WITHOUT_LOGIN_CONTACT_SUCCESS_JSON: String = buildSignUpResponse(
+        userProfileJson = PROFILE_WITHOUT_LOGIN_CONTACT_JSON
+    )
+
+    fun buildEmailOrPhoneSignInSuccessJson(loginType: String?, identifier: String?): String {
+        val profile = buildLoginProfile(loginType, identifier)
+            ?: return SIGN_IN_WITHOUT_LOGIN_CONTACT_SUCCESS_JSON
+        return buildSignInResponse(
+            userProfileJson = profile,
+            isPhoneVerified = loginType.equals("PHONE", ignoreCase = true)
+        )
+    }
+
+    fun buildEmailOrPhoneSignUpSuccessJson(loginType: String?, identifier: String?): String {
+        val profile = buildLoginProfile(loginType, identifier)
+            ?: return SIGN_UP_WITHOUT_LOGIN_CONTACT_SUCCESS_JSON
+        return buildSignUpResponse(userProfileJson = profile)
+    }
+
+    private fun buildLoginProfile(loginType: String?, identifier: String?): String? {
+        if (identifier.isNullOrBlank()) return null
+        return when (loginType?.uppercase()) {
+            "EMAIL" -> MockProfileData.buildProfileJson(email = identifier, phoneNumber = "")
+            "PHONE" -> MockProfileData.buildProfileJson(email = "", phoneNumber = identifier)
+            else -> null
         }
     }
+
+    private fun buildSignInResponse(userProfileJson: String, isPhoneVerified: Boolean): String = """
+        {
+            "access_token": "${MockAuthConstants.SAMPLE_ACCESS_TOKEN}",
+            "refresh_token": "${MockAuthConstants.SAMPLE_REFRESH_TOKEN}",
+            "expires_in": 3600,
+            "user": $userProfileJson,
+            "account_completion_state": {
+                "is_phone_verified": $isPhoneVerified,
+                "has_passcode": false,
+                "is_profile_completed": false,
+                "is_address_completed": false,
+                "kyc_tier": "TIER_0_UNVERIFIED"
+            }
+        }
     """.trimIndent()
 
-    val SIGN_UP_SUCCESS_JSON: String = """
-    {
-        "access_token": "${MockAuthConstants.SAMPLE_PENDING_ACCESS_TOKEN}",
-        "refresh_token": "${MockAuthConstants.SAMPLE_PENDING_REFRESH_TOKEN}",
-        "expires_in": 3600,
-        "account_completion_state": {
-            "is_phone_verified": false,
-            "has_passcode": false,
-            "is_profile_completed": false,
-            "is_address_completed": false,
-            "kyc_tier": "TIER_0_UNVERIFIED"
+    private fun buildSignUpResponse(userProfileJson: String): String = """
+        {
+            "access_token": "${MockAuthConstants.SAMPLE_PENDING_ACCESS_TOKEN}",
+            "refresh_token": "${MockAuthConstants.SAMPLE_PENDING_REFRESH_TOKEN}",
+            "expires_in": 3600,
+            "user": $userProfileJson,
+            "account_completion_state": {
+                "is_phone_verified": false,
+                "has_passcode": false,
+                "is_profile_completed": false,
+                "is_address_completed": false,
+                "kyc_tier": "TIER_0_UNVERIFIED"
+            }
         }
-    }
     """.trimIndent()
 
     val ERROR_CREDENTIALS_JSON: String = """

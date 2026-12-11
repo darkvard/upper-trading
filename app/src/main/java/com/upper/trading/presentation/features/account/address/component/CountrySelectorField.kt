@@ -5,7 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -26,8 +26,9 @@ import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.core.utils.bounceClick
 import com.upper.trading.domain.model.Country
 import com.upper.trading.presentation.components.shimmer.LoadingContent
-import com.upper.trading.presentation.components.shimmer.SharedShimmer
-import com.upper.trading.presentation.components.shimmer.ShimmerShapeSlot
+import com.upper.trading.presentation.components.shimmer.Shimmer
+import com.upper.trading.presentation.components.shimmer.ShimmerSlotText
+import com.upper.trading.presentation.components.textfield.AppTextFieldDefault
 import com.upper.trading.presentation.components.textfield.CountryDropdownIcon
 
 /** Displays the labeled country picker field with inner shimmer content while loading. */
@@ -47,69 +48,54 @@ fun CountrySelectorField(
             modifier = Modifier.padding(bottom = 6.dp)
         )
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(40.dp)
-                .border(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.outline,
-                    shape = RoundedCornerShape(4.dp)
-                )
-                .then(
-                    if (isLoading) Modifier
-                    else Modifier.bounceClick(onCLick = onToggleBottomSheet)
-                )
-                .padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            if (isLoading) {
-                LoadingContent { shimmer, _ ->
-                    CountrySelectorFieldShimmerContent(shimmer)
+        LoadingContent(enabled = isLoading) { loadingModifier ->
+            Row(
+                modifier = loadingModifier
+                    .fillMaxWidth()
+                    .height(40.dp)
+                    .border(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.outline,
+                        shape = RoundedCornerShape(4.dp)
+                    )
+                    .then(
+                        if (isLoading) Modifier
+                        else Modifier.bounceClick(onCLick = onToggleBottomSheet)
+                    )
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Shimmer(
+                    isLoading,
+                    RoundedCornerShape(4.dp),
+                    Modifier.size(24.dp, 18.dp),
+                    Modifier.size(24.dp)
+                ) {
+                    Image(
+                        painter = painterResource(selectedCountry.flagRes),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop,
+                    )
                 }
-            } else {
-                Image(
-                    painter = painterResource(selectedCountry.flagRes),
-                    contentDescription = null,
-                    modifier = Modifier.size(24.dp),
-                    contentScale = ContentScale.Crop
-                )
-                Text(
+                ShimmerSlotText(
+                    isLoading = isLoading,
                     text = selectedCountry.name,
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    placeholderWidth = 96.dp,
                 )
-                CountryDropdownIcon(
-                    isExpanded = isExpanded,
-                    onClick = onToggleBottomSheet
-                )
+                Shimmer(
+                    isLoading, RoundedCornerShape(4.dp), Modifier.fillMaxSize(),
+                    Modifier.size(AppTextFieldDefault.style.iconSize),
+                ) {
+                    CountryDropdownIcon(isExpanded = isExpanded, onClick = onToggleBottomSheet)
+                }
             }
         }
     }
-}
-
-/** Shimmer skeleton for the inner content of [CountrySelectorField]. */
-@Composable
-private fun RowScope.CountrySelectorFieldShimmerContent(shimmer: SharedShimmer) {
-    ShimmerShapeSlot(
-        shimmer = shimmer,
-        modifier = Modifier.size(width = 24.dp, height = 18.dp),
-        shape = RoundedCornerShape(4.dp)
-    )
-    ShimmerShapeSlot(
-        shimmer = shimmer,
-        modifier = Modifier
-            .weight(1f)
-            .height(14.dp),
-        shape = RoundedCornerShape(4.dp)
-    )
-    ShimmerShapeSlot(
-        shimmer = shimmer,
-        modifier = Modifier.size(18.dp),
-        shape = RoundedCornerShape(4.dp)
-    )
 }
 
 @ThemePreviews

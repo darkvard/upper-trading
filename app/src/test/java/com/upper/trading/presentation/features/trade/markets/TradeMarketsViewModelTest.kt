@@ -10,7 +10,7 @@ import com.upper.trading.domain.model.TradeServicesOverview
 import com.upper.trading.domain.model.TradeWatchlistSymbolParams
 import com.upper.trading.domain.repository.MarketRepository
 import com.upper.trading.domain.usecase.market.ListMarketTickersUseCase
-import com.upper.trading.presentation.base.ContentStatus
+import com.upper.trading.presentation.model.ContentStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -44,14 +44,14 @@ class TradeMarketsViewModelTest {
     }
 
     @Test
-    fun loadsCryptoAndCancelsAnInFlightSearchWhenChangingTab() = runTest(dispatcher) {
+    fun loadsAllAndCancelsAnInFlightSearchWhenChangingTab() = runTest(dispatcher) {
         val viewModel = createViewModel()
         assertEquals(ContentStatus.InitialLoading, viewModel.state.value.listStatus)
         runCurrent()
-        assertEquals(listOf(TradeTickerCategory.CRYPTO to null), repository.calls)
+        assertEquals(listOf(TradeTickerCategory.ALL to null), repository.calls)
 
         repository.response = { category, _ ->
-            if (category == TradeTickerCategory.CRYPTO) {
+            if (category == TradeTickerCategory.ALL) {
                 delay(1_000)
                 Result.success(listOf(ticker("ETH", "Ethereum", 6.66)))
             } else {
@@ -65,7 +65,7 @@ class TradeMarketsViewModelTest {
         assertEquals(1, repository.calls.size)
         advanceTimeBy(1)
         runCurrent()
-        assertEquals(TradeTickerCategory.CRYPTO to "btc", repository.calls.last())
+        assertEquals(TradeTickerCategory.ALL to "btc", repository.calls.last())
 
         viewModel.onIntent(TradeMarketsIntent.CategoryTabClick(TradeMarketsState.Category.Favorites))
         runCurrent()
@@ -79,22 +79,25 @@ class TradeMarketsViewModelTest {
     fun restoresCachedTabAndEmptyResultsImmediately() = runTest(dispatcher) {
         val viewModel = createViewModel()
         runCurrent()
-        val crypto = viewModel.state.value.assets
+        val allAssets = viewModel.state.value.assets
         repository.response = { _, _ -> Result.success(emptyList()) }
 
         viewModel.onIntent(TradeMarketsIntent.CategoryTabClick(TradeMarketsState.Category.Favorites))
         assertEquals(ContentStatus.Updating, viewModel.state.value.listStatus)
         runCurrent()
 
-        viewModel.onIntent(TradeMarketsIntent.CategoryTabClick(TradeMarketsState.Category.Crypto))
+        viewModel.onIntent(TradeMarketsIntent.CategoryTabClick(TradeMarketsState.Category.All))
         assertEquals(ContentStatus.Ready, viewModel.state.value.listStatus)
-        assertEquals(crypto, viewModel.state.value.assets)
+        assertEquals(allAssets, viewModel.state.value.assets)
 
         viewModel.onIntent(TradeMarketsIntent.CategoryTabClick(TradeMarketsState.Category.Favorites))
         assertEquals(ContentStatus.Ready, viewModel.state.value.listStatus)
         assertTrue(viewModel.state.value.assets.isEmpty())
         runCurrent()
-        assertEquals(listOf(TradeTickerCategory.CRYPTO to null, TradeTickerCategory.FAVORITES to null), repository.calls)
+        assertEquals(
+            listOf(TradeTickerCategory.ALL to null, TradeTickerCategory.FAVORITES to null),
+            repository.calls
+        )
     }
 
     @Test
@@ -148,7 +151,7 @@ class TradeMarketsViewModelTest {
         viewModel.onIntent(TradeMarketsIntent.SearchQueryChanged("eth"))
         advanceTimeBy(300)
         runCurrent()
-        val cache = viewModel.state.value.tickerCache.getValue(TradeMarketsState.Category.Crypto)
+        val cache = viewModel.state.value.tickerCache.getValue(TradeMarketsState.Category.All)
         assertEquals(setOf("", "eth"), cache.keys)
     }
 
@@ -167,7 +170,10 @@ class TradeMarketsViewModelTest {
         repository.response = { _, _ -> Result.success(listOf(ticker("DOGE", "Dogecoin", -1.24))) }
         viewModel.onIntent(TradeMarketsIntent.RetryClick)
         runCurrent()
-        assertEquals(listOf(TradeTickerCategory.CRYPTO to "doge", TradeTickerCategory.CRYPTO to "doge"), repository.calls.takeLast(2))
+        assertEquals(
+            listOf(TradeTickerCategory.ALL to "doge", TradeTickerCategory.ALL to "doge"),
+            repository.calls.takeLast(2)
+        )
         assertEquals(ContentStatus.Ready, viewModel.state.value.listStatus)
         assertEquals("DOGE_USDT", viewModel.state.value.visibleAssets.single().symbol)
     }
@@ -181,9 +187,13 @@ class TradeMarketsViewModelTest {
         assertTrue(viewModel.state.value.isFilterOpen)
         viewModel.onIntent(TradeMarketsIntent.FilterSelected(TradeMarketsState.Filter.Hot))
         viewModel.onIntent(TradeMarketsIntent.SortSelected(TradeMarketsState.Sort.ChangeAscending))
-        assertEquals(listOf("XRP_USDT", "BTC_USDT"), viewModel.state.value.visibleAssets.map { it.symbol })
+        assertEquals(
+            listOf("XRP_USDT", "BTC_USDT"),
+            viewModel.state.value.visibleAssets.map { it.symbol })
         viewModel.onIntent(TradeMarketsIntent.SortSelected(TradeMarketsState.Sort.NameAscending))
-        assertEquals(listOf("BTC_USDT", "XRP_USDT"), viewModel.state.value.visibleAssets.map { it.symbol })
+        assertEquals(
+            listOf("BTC_USDT", "XRP_USDT"),
+            viewModel.state.value.visibleAssets.map { it.symbol })
         viewModel.onIntent(TradeMarketsIntent.FilterDismiss)
         assertFalse(viewModel.state.value.isFilterOpen)
 
@@ -191,7 +201,12 @@ class TradeMarketsViewModelTest {
             viewModel.onIntent(TradeMarketsIntent.AssetClick("LTC_USDT"))
             viewModel.onIntent(TradeMarketsIntent.AssetClick("XRP_USDT"))
             assertEquals(
-                TradeMarketsEffect.ShowInfo(UiText.StringResource(R.string.market_detail_unavailable, "XRP_USDT")),
+                TradeMarketsEffect.ShowInfo(
+                    UiText.StringResource(
+                        R.string.market_detail_unavailable,
+                        "XRP_USDT"
+                    )
+                ),
                 awaitItem(),
             )
             expectNoEvents()
@@ -206,17 +221,21 @@ class TradeMarketsViewModelTest {
 
     private class FakeMarketRepository : MarketRepository {
         val calls = mutableListOf<Pair<TradeTickerCategory, String?>>()
-        var response: suspend (TradeTickerCategory, String?) -> Result<List<TradeTickerItem>> = { _, _ ->
-            Result.success(
-                listOf(
-                    ticker("BTC", "Bitcoin", 3.25, isHot = true),
-                    ticker("LTC", "Litecoin", 0.0),
-                    ticker("XRP", "Ripple", -4.31, isHot = true),
+        var response: suspend (TradeTickerCategory, String?) -> Result<List<TradeTickerItem>> =
+            { _, _ ->
+                Result.success(
+                    listOf(
+                        ticker("BTC", "Bitcoin", 3.25, isHot = true),
+                        ticker("LTC", "Litecoin", 0.0),
+                        ticker("XRP", "Ripple", -4.31, isHot = true),
+                    )
                 )
-            )
-        }
+            }
 
-        override suspend fun listMarketTickers(category: TradeTickerCategory, search: String?): Result<List<TradeTickerItem>> {
+        override suspend fun listMarketTickers(
+            category: TradeTickerCategory,
+            search: String?
+        ): Result<List<TradeTickerItem>> {
             calls += category to search
             return response(category, search)
         }
@@ -225,22 +244,34 @@ class TradeMarketsViewModelTest {
             error("Unexpected request")
 
         override suspend fun listTradingSymbolRules() = error("Unexpected request")
-        override suspend fun addWatchlistSymbol(params: TradeWatchlistSymbolParams) = error("Unexpected request")
+        override suspend fun addWatchlistSymbol(params: TradeWatchlistSymbolParams) =
+            error("Unexpected request")
+
         override suspend fun removeWatchlistSymbol(symbol: String) = error("Unexpected request")
-        override suspend fun getSymbolCandles(symbol: String, interval: TradeCandleInterval, limit: Int) = error("Unexpected request")
-        override suspend fun getSymbolOrderBook(symbol: String, depth: Int) = error("Unexpected request")
-        override suspend fun getSymbolRecentTrades(symbol: String, limit: Int) = error("Unexpected request")
+        override suspend fun getSymbolCandles(
+            symbol: String,
+            interval: TradeCandleInterval,
+            limit: Int
+        ) = error("Unexpected request")
+
+        override suspend fun getSymbolOrderBook(symbol: String, depth: Int) =
+            error("Unexpected request")
+
+        override suspend fun getSymbolRecentTrades(symbol: String, limit: Int) =
+            error("Unexpected request")
+
         override fun observeWatchlist() = emptyFlow<List<TradeTickerItem>>()
         override suspend fun refreshWatchlist() = error("Unexpected request")
     }
 
     private companion object {
-        fun ticker(asset: String, name: String, change: Double, isHot: Boolean = false) = TradeTickerItem(
-            symbol = "${asset}_USDT",
-            baseAsset = asset,
-            baseName = name,
-            change24HPercent = change,
-            isHot = isHot,
-        )
+        fun ticker(asset: String, name: String, change: Double, isHot: Boolean = false) =
+            TradeTickerItem(
+                symbol = "${asset}_USDT",
+                baseAsset = asset,
+                baseName = name,
+                change24HPercent = change,
+                isHot = isHot,
+            )
     }
 }

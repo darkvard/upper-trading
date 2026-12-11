@@ -22,7 +22,6 @@ import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -36,6 +35,7 @@ import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.domain.model.Country
 import com.upper.trading.domain.model.CountryPickerData
+import com.upper.trading.presentation.components.shimmer.LoadingContent
 import com.upper.trading.presentation.features.country.components.CountryContent
 import com.upper.trading.presentation.features.country.components.SearchCountryBar
 import com.upper.trading.presentation.features.country.components.TitleHeaderAction
@@ -43,7 +43,6 @@ import com.upper.trading.presentation.features.country.components.mockGroupedCou
 import com.upper.trading.presentation.features.country.components.mockPopularCountries
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
-
 
 data class CountryBottomSheetStyle(
     val topCornerRadius: Dp = 28.dp,
@@ -140,55 +139,57 @@ fun CountryBottomSheet(
             shouldDismissOnClickOutside = searchQueryState.text.isEmpty()
         )
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(
-                    if (sheetMaxHeight != null) {
-                        Modifier.height(sheetMaxHeight)
-                    } else {
-                        Modifier.fillMaxHeight(0.75f)
-                    }
-                )
-                .padding(horizontal = style.contentPadding)
-                .navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(style.contentSpacing)
-        ) {
-            TitleHeaderAction(
-                onCloseClick = {
-                    closeSheet(null)
-                },
-                style = style
-            )
-
-            SearchCountryBar(
-                searchQueryState = searchQueryState,
-                style = style
-            )
-
-            CountryContent(
-                groupedCountries = countries.groupedCountries,
-                popularCountries = if (searchQueryState.text.isEmpty()) countries.popularCountries else persistentListOf(),
-                selectedCountry = selectedCountry,
-                onCountryClick = { country ->
-                    onSelectCountry(country)
-                },
-                searchQuery = searchQueryState.text.toString(),
-                isLoading = isLoading,
-                modifier = Modifier
+        LoadingContent(enabled = isLoading) { loadingModifier ->
+            Column(
+                modifier = loadingModifier
                     .fillMaxWidth()
-                    .weight(1f),
-                style = style
-            )
+                    .then(
+                        if (sheetMaxHeight != null) {
+                            Modifier.height(sheetMaxHeight)
+                        } else {
+                            Modifier.fillMaxHeight(0.75f)
+                        }
+                    )
+                    .padding(horizontal = style.contentPadding)
+                    .navigationBarsPadding(),
+                verticalArrangement = Arrangement.spacedBy(style.contentSpacing)
+            ) {
+                TitleHeaderAction(
+                    onCloseClick = {
+                        closeSheet(null)
+                    },
+                    style = style
+                )
+
+                SearchCountryBar(
+                    isLoading = isLoading,
+                    searchQueryState = searchQueryState,
+                    style = style
+                )
+
+                CountryContent(
+                    groupedCountries = countries.groupedCountries,
+                    popularCountries = if (searchQueryState.text.isEmpty()) countries.popularCountries else persistentListOf(),
+                    selectedCountry = selectedCountry,
+                    onCountryClick = { country ->
+                        onSelectCountry(country)
+                    },
+                    searchQuery = searchQueryState.text.toString(),
+                    isLoading = isLoading,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    style = style
+                )
+            }
         }
     }
 }
 
 
 @OptIn(ExperimentalMaterial3Api::class)
-@ThemePreviews
 @Composable
-fun PreviewCountryBottomSheet() {
+private fun CountryBottomSheetPreview(isLoading: Boolean) {
     TradingPreview(modifier = Modifier.fillMaxSize()) {
         val countries = remember {
             val popularCountries = mockPopularCountries()
@@ -211,8 +212,20 @@ fun PreviewCountryBottomSheet() {
             searchQueryState = searchQueryState,
             onSelectCountry = {},
             sheetState = previewSheetState,
+            isLoading = isLoading,
         )
 
     }
 }
 
+@ThemePreviews
+@Composable
+private fun PreviewCountryBottomSheet() {
+    CountryBottomSheetPreview(isLoading = false)
+}
+
+@ThemePreviews
+@Composable
+private fun PreviewCountryBottomSheetLoading() {
+    CountryBottomSheetPreview(isLoading = true)
+}

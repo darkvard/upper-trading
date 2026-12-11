@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -37,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import com.upper.trading.R
 import com.upper.trading.core.utils.bounceClick
+import com.upper.trading.presentation.components.shimmer.Shimmer
 import com.upper.trading.presentation.theme.purple5
 
 @Composable
@@ -87,50 +90,58 @@ internal fun CardTitleHeaderAction(
 internal fun SearchCardBar(
     searchQueryState: TextFieldState = rememberTextFieldState(),
     modifier: Modifier = Modifier,
-    style: CardBrandBottomSheetStyle = CardBrandBottomSheetDefaults.style
+    style: CardBrandBottomSheetStyle = CardBrandBottomSheetDefaults.style,
+    isLoading: Boolean = false,
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val searchQuery = searchQueryState.text.toString()
 
-    OutlinedTextField(
-        state = searchQueryState,
-        placeholder = {
-            Text(
-                text = stringResource(R.string.search_card_type),
-                style = MaterialTheme.typography.bodyMedium
-            )
-        },
-        leadingIcon = {
-            Icon(
-                imageVector = Icons.Rounded.Search,
-                contentDescription = null,
-                modifier = Modifier.size(style.searchIconSize)
-            )
-        },
-        trailingIcon = {
-            if (searchQuery.isNotEmpty() && isFocused) {
-                IconButton(onClick = { searchQueryState.clearText() }) {
-                    Icon(
-                        imageVector = Icons.Rounded.Clear,
-                        contentDescription = null,
-                        modifier = Modifier.size(style.clearIconSize)
-                    )
-                }
-            }
-        },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+    Shimmer(
+        isLoading = isLoading,
         shape = OutlinedTextFieldDefaults.roundedShape,
-        lineLimits = TextFieldLineLimits.SingleLine,
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-            focusedLeadingIconColor = MaterialTheme.colorScheme.primary,
-            unfocusedLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            cursorColor = MaterialTheme.colorScheme.primary
-        ),
-        modifier = modifier
-            .fillMaxWidth()
-            .onFocusChanged { isFocused = it.isFocused }
-    )
+        placeholderModifier = Modifier.fillMaxWidth().height(OutlinedTextFieldDefaults.MinHeight),
+        modifier = modifier.fillMaxWidth().heightIn(min = OutlinedTextFieldDefaults.MinHeight),
+    ) {
+        OutlinedTextField(
+            state = searchQueryState,
+            placeholder = {
+                Text(
+                    text = stringResource(R.string.search_card_type),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Rounded.Search,
+                    contentDescription = null,
+                    modifier = Modifier.size(style.searchIconSize)
+                )
+            },
+            trailingIcon = {
+                if (searchQuery.isNotEmpty() && isFocused) {
+                    IconButton(onClick = { searchQueryState.clearText() }) {
+                        Icon(
+                            imageVector = Icons.Rounded.Clear,
+                            contentDescription = null,
+                            modifier = Modifier.size(style.clearIconSize)
+                        )
+                    }
+                }
+            },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            shape = OutlinedTextFieldDefaults.roundedShape,
+            lineLimits = TextFieldLineLimits.SingleLine,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                focusedLeadingIconColor = MaterialTheme.colorScheme.primary,
+                unfocusedLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                cursorColor = MaterialTheme.colorScheme.primary
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .onFocusChanged { isFocused = it.isFocused }
+        )
+    }
 }

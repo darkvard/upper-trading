@@ -8,7 +8,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.upper.trading.R
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
-import com.upper.trading.presentation.base.ContentStatus
+import com.upper.trading.presentation.model.ContentStatus
 import com.upper.trading.presentation.components.layout.UnavailableContent
 import com.upper.trading.presentation.components.shimmer.LoadingContent
 import com.upper.trading.presentation.features.analytics.home.components.AnalyticsHomeContent
@@ -24,12 +24,13 @@ internal fun AnalyticsHomeRoute(
 
 @Composable
 internal fun AnalyticsHomeScreen(state: AnalyticsHomeState, modifier: Modifier = Modifier) {
-    when (state.contentStatus) {
-        ContentStatus.Failed -> UnavailableContent(R.string.main_home, modifier)
-        ContentStatus.InitialLoading, ContentStatus.Updating -> LoadingContent(modifier) { shimmer, loadingModifier ->
-            AnalyticsHomeContent(shimmer = shimmer, modifier = loadingModifier)
+    if (state.contentStatus == ContentStatus.Failed) {
+        UnavailableContent(R.string.main_home, modifier)
+    } else {
+        val isLoading = state.contentStatus != ContentStatus.Ready
+        LoadingContent(modifier, enabled = isLoading) { loadingModifier ->
+            AnalyticsHomeContent(isLoading = isLoading, modifier = loadingModifier)
         }
-        ContentStatus.Ready -> AnalyticsHomeContent(shimmer = null, modifier = modifier)
     }
 }
 

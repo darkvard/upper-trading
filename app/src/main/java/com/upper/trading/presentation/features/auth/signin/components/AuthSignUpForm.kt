@@ -27,6 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
@@ -149,6 +151,8 @@ fun AgreeTermPolicy(
     modifier: Modifier = Modifier,
     style: AuthSignUpFormStyle = AuthSignUpFormDefaults.style,
 ) {
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
     val containerColor = if (isAgreeTerms) {
         MaterialTheme.colorScheme.primary
     } else {
@@ -163,7 +167,13 @@ fun AgreeTermPolicy(
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Checkbox) {
+                focusManager.clearFocus()
+                keyboardController?.hide()
+                onIntent(AuthSignInIntent.ToggleAgreeTerms(!isAgreeTerms))
+            },
         horizontalArrangement = Arrangement.spacedBy(style.checkboxSpacing)
     ) {
         Box(
@@ -171,13 +181,7 @@ fun AgreeTermPolicy(
                 .size(style.checkboxSize)
                 .clip(style.checkboxShape)
                 .background(containerColor)
-                .border(width = style.checkboxBorderWidth, color = borderColor, shape = style.checkboxShape)
-                .clickable(
-                    role = Role.Checkbox,
-                    onClick = {
-                        onIntent(AuthSignInIntent.ToggleAgreeTerms(!isAgreeTerms))
-                    }
-                ),
+                .border(width = style.checkboxBorderWidth, color = borderColor, shape = style.checkboxShape),
             contentAlignment = Alignment.Center
         ) {
             if (isAgreeTerms) {

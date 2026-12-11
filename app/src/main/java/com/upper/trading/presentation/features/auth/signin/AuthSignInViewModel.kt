@@ -55,7 +55,7 @@ class AuthSignInViewModel @AssistedInject constructor(
     private var confirmPasswordValidationJob: Job? = null
 
     companion object {
-        private const val TYPING_DEBOUNCE_MS = 450L
+        private const val TYPING_DEBOUNCE_MS = 300L
     }
 
     private var isAwaitingEnrollment: Boolean = false

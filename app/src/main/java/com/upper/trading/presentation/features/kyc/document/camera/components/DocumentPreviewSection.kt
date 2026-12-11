@@ -49,7 +49,7 @@ import com.upper.trading.core.utils.bounceClick
 import com.upper.trading.domain.model.KycIdDocumentType
 import com.upper.trading.presentation.components.button.AppPrimaryButton
 import com.upper.trading.presentation.components.shimmer.LoadingContent
-import com.upper.trading.presentation.components.shimmer.ShimmerShapeSlot
+import com.upper.trading.presentation.components.shimmer.Shimmer
 import com.upper.trading.presentation.components.tab.AppSegmentedControl
 import com.upper.trading.presentation.features.kyc.document.camera.DocumentScanSide
 import com.upper.trading.presentation.features.kyc.document.camera.KycDocumentCameraState
@@ -143,50 +143,47 @@ fun DocumentPreviewSection(
             }
 
             // Document Image Container (clean preview without corner badges).
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(state.frameAspectRatio)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(
-                        Brush.linearGradient(
-                            colors = if (isDark) {
-                                listOf(Color(0xFF282D3B), Color(0xFF1A1E28))
-                            } else {
-                                listOf(Color(0xFFE7E9EF), Color(0xFFD5DAE5))
-                            }
+            LoadingContent(enabled = state.isCheckingCache) { loadingModifier ->
+                Shimmer(
+                    isLoading = state.isCheckingCache,
+                    shape = RoundedCornerShape(16.dp),
+                    placeholderModifier = Modifier.fillMaxSize(),
+                    alignment = Alignment.Center,
+                    modifier = loadingModifier
+                        .fillMaxWidth()
+                        .aspectRatio(state.frameAspectRatio)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(
+                            Brush.linearGradient(
+                                colors = if (isDark) {
+                                    listOf(Color(0xFF282D3B), Color(0xFF1A1E28))
+                                } else {
+                                    listOf(Color(0xFFE7E9EF), Color(0xFFD5DAE5))
+                                }
+                            )
                         )
-                    )
-                    .border(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.7f),
-                        shape = RoundedCornerShape(16.dp)
-                    )
-            ) {
-                if (state.isCheckingCache) {
-                    LoadingContent { shimmer, _ ->
-                        ShimmerShapeSlot(
-                            shimmer = shimmer,
-                            modifier = Modifier.fillMaxSize(),
+                        .border(
+                            width = 1.dp,
+                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.7f),
                             shape = RoundedCornerShape(16.dp)
                         )
+                ) {
+                    if (decodedBitmap != null) {
+                        Image(
+                            bitmap = decodedBitmap,
+                            contentDescription = stringResource(R.string.kyc_document_preview_title),
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Rounded.Badge,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+                            modifier = Modifier
+                                .size(64.dp)
+                        )
                     }
-                } else if (decodedBitmap != null) {
-                    Image(
-                        bitmap = decodedBitmap,
-                        contentDescription = stringResource(R.string.kyc_document_preview_title),
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Rounded.Badge,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
-                        modifier = Modifier
-                            .size(64.dp)
-                            .align(Alignment.Center)
-                    )
                 }
             }
             Spacer(modifier = Modifier.height(16.dp))

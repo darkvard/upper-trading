@@ -1,17 +1,18 @@
 package com.upper.trading.presentation.components.layout
 
 import androidx.compose.foundation.border
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -23,16 +24,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.upper.trading.R
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.presentation.components.shimmer.LoadingContent
-import com.upper.trading.presentation.components.shimmer.SharedShimmer
-import com.upper.trading.presentation.components.shimmer.ShimmerShapeSlot
-import com.upper.trading.presentation.components.shimmer.SkeletonTextLine
+import com.upper.trading.presentation.components.shimmer.Shimmer
+import com.upper.trading.presentation.components.shimmer.ShimmerSlotText
 
 private val controlSpacing = 8.dp
 private val tabVerticalPadding = 10.dp
@@ -45,123 +44,125 @@ private val controlShape = RoundedCornerShape(4.dp)
 internal fun StaticSectionTabs(
     vararg labels: Int,
     selected: Int = 0,
-    shimmer: SharedShimmer? = null,
+    isLoading: Boolean = false,
     onTabSelected: ((Int) -> Unit)? = null,
 ) {
-    if (shimmer != null) {
-        SkeletonSectionTabs(shimmer, labels)
-        return
-    }
-
     Column {
         Row(
-            modifier = Modifier.fillMaxWidth()
-                .then(if (onTabSelected != null) Modifier.selectableGroup() else Modifier),
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(if (!isLoading && onTabSelected != null) Modifier.selectableGroup() else Modifier),
             horizontalArrangement = Arrangement.spacedBy(controlSpacing)
         ) {
             labels.forEachIndexed { index, label ->
                 Column(
-                    modifier = Modifier.weight(1f).then(
-                        if (onTabSelected != null) {
-                            Modifier.selectable(
-                                selected = index == selected,
-                                role = Role.Tab,
-                                onClick = { onTabSelected(index) },
-                            )
-                        } else {
-                            Modifier
-                        }
-                    ),
+                    modifier = Modifier
+                        .weight(1f)
+                        .then(
+                            if (!isLoading && onTabSelected != null) {
+                                Modifier.selectable(
+                                    selected = index == selected,
+                                    role = Role.Tab,
+                                    onClick = { onTabSelected(index) },
+                                )
+                            } else {
+                                Modifier
+                            }
+                        ),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(
+                    ShimmerSlotText(
+                        isLoading = isLoading,
                         text = stringResource(label),
                         modifier = Modifier.padding(vertical = tabVerticalPadding),
                         style = MaterialTheme.typography.labelMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
                         color = if (index == selected) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.onSurface
+                        else MaterialTheme.colorScheme.onSurface,
                     )
                     if (index == selected) {
-                        HorizontalDivider(thickness = tabIndicatorHeight, color = MaterialTheme.colorScheme.primary)
+                        if (isLoading) Spacer(Modifier.height(tabIndicatorHeight))
+                        else HorizontalDivider(
+                            thickness = tabIndicatorHeight,
+                            color = MaterialTheme.colorScheme.primary
+                        )
                     }
                 }
             }
         }
-        HorizontalDivider()
-    }
-}
-
-/** Reserves the footprint of the content tabs without rendering labels or tab indicators. */
-@Composable
-private fun SkeletonSectionTabs(shimmer: SharedShimmer, labels: IntArray) {
-    Column {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(controlSpacing)
-        ) {
-            labels.forEach { label ->
-                Box(
-                    modifier = Modifier.weight(1f).padding(vertical = tabVerticalPadding),
-                    contentAlignment = Alignment.Center
-                ) {
-                    SkeletonTextLine(label, shimmer, MaterialTheme.typography.labelMedium, Modifier.fillMaxWidth(0.48f))
-                }
-            }
-        }
-        Spacer(Modifier.height(tabIndicatorHeight))
-        Spacer(Modifier.height(1.dp))
+        if (isLoading) Spacer(Modifier.height(1.dp)) else HorizontalDivider()
     }
 }
 
 /** Renders the search and filter chrome for available content. */
 @Composable
-internal fun StaticSearchFilter() {
+internal fun StaticSearchFilter(isLoading: Boolean = false) {
     val colors = MaterialTheme.colorScheme
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(controlSpacing),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    SearchFilterSlots(isLoading, searchControlHeight, search = {
         Row(
             modifier = Modifier
-                .weight(1f)
-                .height(searchControlHeight)
+                .fillMaxSize()
                 .border(1.dp, colors.outline, controlShape)
                 .padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 stringResource(R.string.main_search),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurfaceVariant
+                color = colors.onSurfaceVariant,
             )
-            Icon(painterResource(R.drawable.ic_search), contentDescription = null, modifier = Modifier.size(20.dp))
+            Icon(
+                painterResource(R.drawable.ic_search),
+                contentDescription = null,
+                modifier = Modifier.size(20.dp)
+            )
         }
+    }, filter = {
         Box(
-            modifier = Modifier.size(searchControlHeight).border(1.dp, colors.outline, controlShape),
-            contentAlignment = Alignment.Center
+            modifier = Modifier
+                .fillMaxSize()
+                .border(1.dp, colors.outline, controlShape),
+            contentAlignment = Alignment.Center,
         ) {
             Icon(
                 painterResource(R.drawable.ic_filter_outline),
                 contentDescription = stringResource(R.string.main_filter),
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(20.dp),
             )
         }
-    }
+    })
 }
 
-/** Reserves the search and filter bounds while the screen has no content. */
+/** Keeps search and filter bounds stable while the controls are loading. */
 @Composable
-internal fun SkeletonSearchFilter(shimmer: SharedShimmer, controlHeight: Dp = searchControlHeight) {
+internal fun SearchFilterSlots(
+    isLoading: Boolean,
+    controlHeight: androidx.compose.ui.unit.Dp,
+    search: @Composable () -> Unit,
+    filter: @Composable () -> Unit,
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(controlSpacing)
+        horizontalArrangement = Arrangement.spacedBy(controlSpacing),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        ShimmerShapeSlot(shimmer, Modifier.weight(1f).height(controlHeight), controlShape)
-        ShimmerShapeSlot(shimmer, Modifier.size(controlHeight), controlShape)
+        Shimmer(
+            isLoading,
+            controlShape,
+            Modifier.fillMaxSize(),
+            Modifier
+                .weight(1f)
+                .height(controlHeight),
+            content = search
+        )
+        Shimmer(
+            isLoading,
+            controlShape,
+            Modifier.fillMaxSize(),
+            Modifier.size(controlHeight),
+            content = filter
+        )
     }
 }
 
@@ -169,7 +170,12 @@ internal fun SkeletonSearchFilter(shimmer: SharedShimmer, controlHeight: Dp = se
 @Composable
 private fun StaticSectionTabsComponent() {
     TradingPreview {
-        StaticSectionTabs(R.string.main_all, R.string.main_cryptocurrency, R.string.main_favorites, selected = 1)
+        StaticSectionTabs(
+            R.string.main_all,
+            R.string.main_cryptocurrency,
+            R.string.main_favorites,
+            selected = 1
+        )
     }
 }
 
@@ -187,13 +193,18 @@ private fun StaticSearchFilterComponent() {
 @Composable
 private fun PreviewSkeletonSectionControls() {
     TradingPreview {
-        LoadingContent { shimmer, loadingModifier ->
+        LoadingContent { loadingModifier ->
             Column(
                 modifier = loadingModifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                SkeletonSectionTabs(shimmer, intArrayOf(R.string.main_all, R.string.main_cryptocurrency, R.string.main_favorites))
-                SkeletonSearchFilter(shimmer)
+                StaticSectionTabs(
+                    R.string.main_all,
+                    R.string.main_cryptocurrency,
+                    R.string.main_favorites,
+                    isLoading = true
+                )
+                StaticSearchFilter(isLoading = true)
             }
         }
     }

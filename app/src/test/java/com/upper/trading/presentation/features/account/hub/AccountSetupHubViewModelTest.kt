@@ -9,6 +9,7 @@ import com.upper.trading.domain.model.KycPresignedDocumentType
 import com.upper.trading.domain.model.KycPresignedUrl
 import com.upper.trading.domain.model.KycStatus
 import com.upper.trading.domain.model.KycTier
+import com.upper.trading.domain.model.OtpChannel
 import com.upper.trading.domain.model.PasscodeVerifyResult
 import com.upper.trading.domain.model.UpdateProfileParams
 import com.upper.trading.domain.model.UserAddress
@@ -58,7 +59,10 @@ class AccountSetupHubViewModelTest {
             profileRepository = FakeProfileRepository(profileFlow),
             securityRepository = FakeSecurityRepository(passcodeFlow),
             kycRepository = FakeKycRepository(kycTierFlow),
-            userSessionDataStorage = FakeUserSessionDataStorage(linkedCardFlow, completedContactFlow)
+            userSessionDataStorage = FakeUserSessionDataStorage(
+                linkedCardFlow,
+                completedContactFlow
+            )
         )
     }
 
@@ -80,36 +84,37 @@ class AccountSetupHubViewModelTest {
     }
 
     @Test
-    fun `completing steps sequentially unlocks next step and enables continue at 4 of 4`() = runTest {
-        advanceUntilIdle()
+    fun `completing steps sequentially unlocks next step and enables continue at 4 of 4`() =
+        runTest {
+            advanceUntilIdle()
 
-        profileFlow.value = UserProfile(
-            userId = "u1",
-            email = "a@b.com",
-            phoneNumber = "+84912345678",
-            fullName = "Robert Robson",
-            username = "@rob",
-            avatarUrl = null,
-            dateOfBirth = "2000-01-01",
-            address = UserAddress("123 Street", "Paris", "75001", "FR"),
-            security = UserSecurityFlags(),
-            kycTier = KycTier.TIER_0_UNVERIFIED,
-            createdAt = null
-        )
-        completedContactFlow.value = true
-        advanceUntilIdle()
-        assertEquals(SetupStepStatus.COMPLETED, viewModel.state.value.steps[0].status)
-        assertEquals(SetupStepStatus.CURRENT, viewModel.state.value.steps[1].status)
-        assertEquals(1, viewModel.state.value.completedCount)
+            profileFlow.value = UserProfile(
+                userId = "u1",
+                email = "a@b.com",
+                phoneNumber = "+84912345678",
+                fullName = "Robert Robson",
+                username = "@rob",
+                avatarUrl = null,
+                dateOfBirth = "2000-01-01",
+                address = UserAddress("123 Street", "Paris", "75001", "FR"),
+                security = UserSecurityFlags(),
+                kycTier = KycTier.TIER_0_UNVERIFIED,
+                createdAt = null
+            )
+            completedContactFlow.value = true
+            advanceUntilIdle()
+            assertEquals(SetupStepStatus.COMPLETED, viewModel.state.value.steps[0].status)
+            assertEquals(SetupStepStatus.CURRENT, viewModel.state.value.steps[1].status)
+            assertEquals(1, viewModel.state.value.completedCount)
 
-        passcodeFlow.value = true
-        kycTierFlow.value = KycTier.TIER_1_PENDING
-        linkedCardFlow.value = true
-        advanceUntilIdle()
+            passcodeFlow.value = true
+            kycTierFlow.value = KycTier.TIER_1_PENDING
+            linkedCardFlow.value = true
+            advanceUntilIdle()
 
-        assertTrue(viewModel.state.value.allCompleted)
-        assertEquals(4, viewModel.state.value.completedCount)
-    }
+            assertTrue(viewModel.state.value.allCompleted)
+            assertEquals(4, viewModel.state.value.completedCount)
+        }
 
     @Test
     fun `clicking locked step emits ShowLockedToast`() = runTest {
@@ -124,10 +129,17 @@ class AccountSetupHubViewModelTest {
     @Test
     fun `clicking continue when all completed emits NavigateToWelcome`() = runTest {
         profileFlow.value = UserProfile(
-            userId = "u1", email = "a@b.com", phoneNumber = "+84912345678", fullName = "Rob", username = "@rob",
-            avatarUrl = null, dateOfBirth = "2000-05-15",
+            userId = "u1",
+            email = "a@b.com",
+            phoneNumber = "+84912345678",
+            fullName = "Rob",
+            username = "@rob",
+            avatarUrl = null,
+            dateOfBirth = "2000-05-15",
             address = UserAddress("123", "Paris", "75001", "FR"),
-            security = UserSecurityFlags(), kycTier = KycTier.TIER_2_VERIFIED, createdAt = null
+            security = UserSecurityFlags(),
+            kycTier = KycTier.TIER_2_VERIFIED,
+            createdAt = null
         )
         completedContactFlow.value = true
         passcodeFlow.value = true
@@ -144,29 +156,67 @@ class AccountSetupHubViewModelTest {
 
     private class FakeProfileRepository(private val flow: Flow<UserProfile?>) : ProfileRepository {
         override suspend fun getProfile(): Result<UserProfile> = error("unused")
-        override suspend fun updateProfile(params: UpdateProfileParams): Result<UserProfile> = error("unused")
-        override suspend fun updateAddress(address: UserAddress): Result<UserProfile> = error("unused")
+        override suspend fun updateProfile(params: UpdateProfileParams): Result<UserProfile> =
+            error("unused")
+
+        override suspend fun updateAddress(address: UserAddress): Result<UserProfile> =
+            error("unused")
+
         override fun observeCachedProfile(): Flow<UserProfile?> = flow
     }
 
     private class FakeSecurityRepository(private val flow: Flow<Boolean>) : SecurityRepository {
         override suspend fun createPasscode(passcode: String): Result<Unit> = Result.success(Unit)
-        override suspend fun changePasscode(oldPasscode: String, newPasscode: String): Result<Unit> = Result.success(Unit)
-        override suspend fun verifyPasscode(passcode: String): Result<PasscodeVerifyResult> = error("unused")
-        override suspend fun enrollBiometricKey(publicKeyPem: String, passcode: String): Result<Unit> = Result.success(Unit)
-        override suspend fun getActiveDevices(): Result<List<ActiveDevice>> = Result.success(emptyList())
+        override suspend fun changePasscode(
+            oldPasscode: String,
+            newPasscode: String
+        ): Result<Unit> = Result.success(Unit)
+
+        override suspend fun verifyPasscode(passcode: String): Result<PasscodeVerifyResult> =
+            error("unused")
+
+        override suspend fun enrollBiometricKey(
+            publicKeyPem: String,
+            passcode: String
+        ): Result<Unit> = Result.success(Unit)
+
+        override suspend fun getActiveDevices(): Result<List<ActiveDevice>> =
+            Result.success(emptyList())
+
         override fun observeHasPasscode(): Flow<Boolean> = flow
     }
 
     private class FakeKycRepository(private val flow: Flow<KycTier>) : KycRepository {
         override suspend fun getKycStatus(): Result<KycStatus> = error("unused")
-        override suspend fun createPresignedUrl(documentType: KycPresignedDocumentType, contentType: String): Result<KycPresignedUrl> = error("unused")
-        override suspend fun uploadToPresignedUrl(uploadUrl: String, documentType: KycPresignedDocumentType, fileKey: String, imageBytes: ByteArray, contentType: String): Result<Unit> = Result.success(Unit)
-        override suspend fun submitDocuments(idDocumentType: KycIdDocumentType, idFrontKey: String, idBackKey: String?, selfieKey: String): Result<Unit> = Result.success(Unit)
+        override suspend fun createPresignedUrl(
+            documentType: KycPresignedDocumentType,
+            contentType: String
+        ): Result<KycPresignedUrl> = error("unused")
+
+        override suspend fun uploadToPresignedUrl(
+            uploadUrl: String,
+            documentType: KycPresignedDocumentType,
+            fileKey: String,
+            imageBytes: ByteArray,
+            contentType: String
+        ): Result<Unit> = Result.success(Unit)
+
+        override suspend fun submitDocuments(
+            idDocumentType: KycIdDocumentType,
+            idFrontKey: String,
+            idBackKey: String?,
+            selfieKey: String
+        ): Result<Unit> = Result.success(Unit)
+
         override fun observeKycTier(): Flow<KycTier> = flow
         override fun observeSavedSelfiePath(): Flow<String> = MutableStateFlow("")
         override suspend fun getCachedSelfie(): CachedKycSelfie? = null
-        override suspend fun saveSubmittedDocumentMetadata(documentType: KycIdDocumentType, signature: String) {}
+        override suspend fun saveSubmittedDocumentMetadata(
+            documentType: KycIdDocumentType,
+            signature: String
+        ) {
+        }
+
         override suspend fun getCachedDocuments(): CachedKycDocuments? = null
     }
 
@@ -174,6 +224,8 @@ class AccountSetupHubViewModelTest {
         override val hasLinkedCard: Flow<Boolean>,
         override val hasCompletedContactStep: Flow<Boolean> = MutableStateFlow(false)
     ) : UserSessionDataStorage {
+        override val verifiedContactChannel: Flow<OtpChannel?> = MutableStateFlow(null)
+        override suspend fun setVerifiedContactChannel(channel: OtpChannel?) {}
         override val accessToken: Flow<String> = MutableStateFlow("")
         override suspend fun setAccessToken(token: String) {}
         override val refreshToken: Flow<String> = MutableStateFlow("")

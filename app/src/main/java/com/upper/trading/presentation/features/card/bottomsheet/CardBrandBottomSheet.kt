@@ -36,6 +36,7 @@ import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.data.local.datasource.CardBrandLocalDataSource
 import com.upper.trading.domain.model.CardBrand
 import com.upper.trading.domain.model.CardPickerData
+import com.upper.trading.presentation.components.shimmer.LoadingContent
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.collections.immutable.toPersistentList
@@ -133,42 +134,45 @@ fun CardBrandBottomSheet(
             shouldDismissOnClickOutside = searchQueryState.text.isEmpty()
         )
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(
-                    if (sheetMaxHeight != null) {
-                        Modifier.height(sheetMaxHeight)
-                    } else {
-                        Modifier.fillMaxHeight(0.75f)
-                    }
-                )
-                .padding(horizontal = style.contentPadding)
-                .navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(style.contentSpacing)
-        ) {
-            CardTitleHeaderAction(
-                onCloseClick = closeSheet,
-                style = style
-            )
-
-            SearchCardBar(
-                searchQueryState = searchQueryState,
-                style = style
-            )
-
-            CardBrandContent(
-                groupedCards = cards.groupedCards,
-                popularCards = if (searchQueryState.text.isEmpty()) cards.popularCards else persistentListOf(),
-                selectedCard = selectedCard,
-                onCardClick = onSelectCard,
-                searchQuery = searchQueryState.text.toString(),
-                isLoading = isLoading,
-                modifier = Modifier
+        LoadingContent(enabled = isLoading) { loadingModifier ->
+            Column(
+                modifier = loadingModifier
                     .fillMaxWidth()
-                    .weight(1f),
-                style = style
-            )
+                    .then(
+                        if (sheetMaxHeight != null) {
+                            Modifier.height(sheetMaxHeight)
+                        } else {
+                            Modifier.fillMaxHeight(0.75f)
+                        }
+                    )
+                    .padding(horizontal = style.contentPadding)
+                    .navigationBarsPadding(),
+                verticalArrangement = Arrangement.spacedBy(style.contentSpacing)
+            ) {
+                CardTitleHeaderAction(
+                    onCloseClick = closeSheet,
+                    style = style
+                )
+
+                SearchCardBar(
+                    isLoading = isLoading,
+                    searchQueryState = searchQueryState,
+                    style = style
+                )
+
+                CardBrandContent(
+                    groupedCards = cards.groupedCards,
+                    popularCards = if (searchQueryState.text.isEmpty()) cards.popularCards else persistentListOf(),
+                    selectedCard = selectedCard,
+                    onCardClick = onSelectCard,
+                    searchQuery = searchQueryState.text.toString(),
+                    isLoading = isLoading,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    style = style
+                )
+            }
         }
     }
 }
