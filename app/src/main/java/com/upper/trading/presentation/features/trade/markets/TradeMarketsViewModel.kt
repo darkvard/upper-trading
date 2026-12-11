@@ -9,6 +9,7 @@ import com.upper.trading.presentation.base.BaseViewModel
 import com.upper.trading.presentation.features.trade.markets.components.toTradeMarketTickerRowModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -18,7 +19,12 @@ import kotlinx.coroutines.launch
 internal class TradeMarketsViewModel @Inject constructor(
     private val listMarketTickers: ListMarketTickersUseCase,
 ) : BaseViewModel<TradeMarketsState, TradeMarketsIntent, TradeMarketsEffect>(TradeMarketsState()) {
-    private var loadJob: Job? = null
+    private data class TickerRequestKey(
+        val category: TradeMarketsState.Category,
+        val query: String,
+    )
+
+    private val loadJobs = mutableMapOf<TickerRequestKey, Job>()
 
     init {
         loadTickers()
@@ -36,6 +42,7 @@ internal class TradeMarketsViewModel @Inject constructor(
                 if (intent.value.trim() == currentState.searchQuery.trim()) {
                     setState { copy(searchQuery = intent.value) }
                 } else {
+                    cancelJobsForObsoleteQuery(intent.value.trim())
                     loadTickers(query = intent.value, debounceMillis = 300L)
                 }
             }
@@ -69,18 +76,21 @@ internal class TradeMarketsViewModel @Inject constructor(
         query: String = currentState.searchQuery,
         debounceMillis: Long = 0L,
     ) {
-        loadJob?.cancel()
-        val queryKey = query.trim()
-        if (currentState.tickerCache[category]?.containsKey(queryKey) == true) {
+        val requestKey = TickerRequestKey(category, query.trim())
+        // containsKey also recognizes an empty list as a valid cached result.
+        if (currentState.tickerCache[category]?.containsKey(requestKey.query) == true) {
             setState {
                 copy(
                     selectedCategory = category,
                     searchQuery = query,
-                    listStatus = ContentStatus.Ready
+                    listStatus = ContentStatus.Ready,
                 )
             }
             return
         }
+
+        // Reuse the exact category/query job if this tab is already loading.
+        val isRequestAlreadyRunning = loadJobs[requestKey]?.isActive == true
         setState {
             copy(
                 selectedCategory = category,
@@ -92,37 +102,63 @@ internal class TradeMarketsViewModel @Inject constructor(
                 },
             )
         }
-        loadJob = viewModelScope.launch {
-            if (debounceMillis > 0L) delay(debounceMillis)
-            val result = listMarketTickers(category.tickerCategory, queryKey.ifEmpty { null })
-            ensureActive()
-            result.fold(
-                onSuccess = { tickers ->
-                    val rows = tickers.map { it.toTradeMarketTickerRowModel() }
-                    setState {
-                        val categoryCache = tickerCache[category].orEmpty().filterKeys {
-                            it.isEmpty() || queryKey.isEmpty()
-                        }
+        if (isRequestAlreadyRunning) return
 
-                        // `key to value` creates a Pair<Key, Value> for a map entry.
-                        // `map + pair` returns a new immutable map: it copies the old entries
-                        // and adds/replaces that key. It does not mutate the existing state.
-                        //
-                        // Expanded equivalent:
-                        // val updatedCategoryCache = categoryCache.toMutableMap()
-                        // updatedCategoryCache[queryKey] = rows
-                        // val updatedTickerCache = tickerCache.toMutableMap()
-                        // updatedTickerCache[category] = updatedCategoryCache
-                        copy(
-                            listStatus = ContentStatus.Ready,
-                            tickerCache = tickerCache + (category to (categoryCache + (queryKey to rows))),
-                        )
-                    }
-                },
-                onFailure = {
-                    setState { copy(listStatus = ContentStatus.Failed) }
-                },
-            )
+        startTickerLoad(requestKey, debounceMillis)
+    }
+
+    private fun startTickerLoad(requestKey: TickerRequestKey, debounceMillis: Long) {
+        lateinit var job: Job
+        job = viewModelScope.launch(start = CoroutineStart.LAZY) {
+            try {
+                if (debounceMillis > 0L) delay(debounceMillis)
+                val result = listMarketTickers(
+                    category = requestKey.category.tickerCategory,
+                    search = requestKey.query.ifEmpty { null },
+                )
+                ensureActive()
+                result.fold(
+                    onSuccess = { tickers ->
+                        val rows = tickers.map { it.toTradeMarketTickerRowModel() }
+                        setState {
+                            val categoryCache =
+                                tickerCache[requestKey.category].orEmpty().filterKeys {
+                                    it.isEmpty() || requestKey.query.isEmpty()
+                                }
+                            val isVisibleRequest =
+                                selectedCategory == requestKey.category && searchQuery.trim() == requestKey.query
+                            copy(
+                                listStatus = if (isVisibleRequest) ContentStatus.Ready else listStatus,
+                                tickerCache =
+                                    tickerCache + (requestKey.category to (categoryCache + (requestKey.query to rows))),
+                            )
+                        }
+                    },
+                    onFailure = {
+                        setState {
+                            if (
+                                selectedCategory == requestKey.category &&
+                                searchQuery.trim() == requestKey.query
+                            ) {
+                                copy(listStatus = ContentStatus.Failed)
+                            } else {
+                                this
+                            }
+                        }
+                    },
+                )
+            } finally {
+                if (loadJobs[requestKey] === job) loadJobs.remove(requestKey)
+            }
+        }
+        loadJobs[requestKey] = job
+        job.start()
+    }
+
+    private fun cancelJobsForObsoleteQuery(query: String) {
+        // Search is latest-wins: changing the query cancels old searches across categories.
+        loadJobs.forEach { (requestKey, job) ->
+            if (requestKey.query != query) job.cancel()
         }
     }
 }

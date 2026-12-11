@@ -8,6 +8,7 @@ import com.upper.trading.presentation.model.ContentStatus
 import com.upper.trading.presentation.features.trade.markets.TradeMarketsState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
@@ -16,7 +17,7 @@ import kotlinx.coroutines.launch
 internal class TradeServicesViewModel @Inject constructor(
     private val getServicesOverview: GetServicesOverviewUseCase,
 ) : BaseViewModel<TradeServicesState, TradeServicesIntent, TradeServicesEffect>(TradeServicesState()) {
-    private var loadJob: Job? = null
+    private val loadJobs = mutableMapOf<TradeMarketsState.Category, Job>()
     private val overviewCache = mutableMapOf<TradeMarketsState.Category, TradeServicesOverview>()
 
     init {
@@ -58,7 +59,6 @@ internal class TradeServicesViewModel @Inject constructor(
     }
 
     private fun loadOverview(category: TradeMarketsState.Category, isRefresh: Boolean = false) {
-        loadJob?.cancel()
         val cached = overviewCache[category]
         if (cached != null && !isRefresh) {
             setState {
@@ -66,11 +66,19 @@ internal class TradeServicesViewModel @Inject constructor(
                     selectedCategory = category,
                     overview = cached,
                     overviewStatus = ContentStatus.Ready,
-                    refreshStatus = null
+                    refreshStatus = null,
                 )
             }
             return
         }
+
+        if (isRefresh) {
+            // Refresh replaces only this category's request; other tabs continue loading.
+            loadJobs.remove(category)?.cancel()
+        }
+
+        // A non-refresh cache hit already returned above, so cached is null for this dedup case.
+        val isRequestAlreadyRunning = !isRefresh && cached == null && loadJobs[category]?.isActive == true
         setState {
             copy(
                 selectedCategory = category,
@@ -83,30 +91,58 @@ internal class TradeServicesViewModel @Inject constructor(
                 refreshStatus = if (isRefresh) ContentStatus.Updating else null,
             )
         }
-        loadJob = viewModelScope.launch {
-            val result = getServicesOverview(category.toTickerCategory())
-            ensureActive()
+        if (isRequestAlreadyRunning) return
 
-            result.fold(
-                onSuccess = { overview ->
-                    overviewCache[category] = overview
-                    setState {
-                        copy(
-                            overview = overview,
-                            overviewStatus = ContentStatus.Ready,
-                            refreshStatus = null
-                        )
-                    }
-                },
-                onFailure = {
-                    setState {
-                        copy(
-                            overviewStatus = if (cached == null) ContentStatus.Failed else ContentStatus.Ready,
-                            refreshStatus = null,
-                        )
-                    }
-                },
-            )
+        startOverviewLoad(category, cached)
+    }
+
+    private fun startOverviewLoad(
+        category: TradeMarketsState.Category,
+        cached: TradeServicesOverview?,
+    ) {
+        lateinit var job: Job
+        job = viewModelScope.launch(start = CoroutineStart.LAZY) {
+            try {
+                val result = getServicesOverview(category.toTickerCategory())
+                ensureActive()
+                result.fold(
+                    onSuccess = { overview ->
+                        overviewCache[category] = overview
+                        setState {
+                            if (selectedCategory != category) {
+                                this
+                            } else {
+                                copy(
+                                    overview = overview,
+                                    overviewStatus = ContentStatus.Ready,
+                                    refreshStatus = null,
+                                )
+                            }
+                        }
+                    },
+                    onFailure = {
+                        setState {
+                            if (selectedCategory != category) {
+                                this
+                            } else {
+                                // Cold-load failure has no cache; failed refresh keeps stale data usable.
+                                copy(
+                                    overviewStatus = if (cached == null) {
+                                        ContentStatus.Failed
+                                    } else {
+                                        ContentStatus.Ready
+                                    },
+                                    refreshStatus = null,
+                                )
+                            }
+                        }
+                    },
+                )
+            } finally {
+                if (loadJobs[category] === job) loadJobs.remove(category)
+            }
         }
+        loadJobs[category] = job
+        job.start()
     }
 }

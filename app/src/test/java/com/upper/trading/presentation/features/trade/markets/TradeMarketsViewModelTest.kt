@@ -13,8 +13,10 @@ import com.upper.trading.domain.usecase.market.ListMarketTickersUseCase
 import com.upper.trading.presentation.model.ContentStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
@@ -44,7 +46,7 @@ class TradeMarketsViewModelTest {
     }
 
     @Test
-    fun loadsAllAndCancelsAnInFlightSearchWhenChangingTab() = runTest(dispatcher) {
+    fun changingTabKeepsThePreviousRequestAndCachesItsResult() = runTest(dispatcher) {
         val viewModel = createViewModel()
         assertEquals(ContentStatus.InitialLoading, viewModel.state.value.listStatus)
         runCurrent()
@@ -69,10 +71,83 @@ class TradeMarketsViewModelTest {
 
         viewModel.onIntent(TradeMarketsIntent.CategoryTabClick(TradeMarketsState.Category.Favorites))
         runCurrent()
-        advanceTimeBy(1_000)
+        advanceTimeBy(1_001)
         assertEquals(TradeTickerCategory.FAVORITES to "btc", repository.calls.last())
         assertEquals("  btc  ", viewModel.state.value.searchQuery)
         assertEquals(listOf("BTC_USDT"), viewModel.state.value.assets.map { it.symbol })
+        assertEquals(
+            setOf("", "btc"),
+            viewModel.state.value.tickerCache[TradeMarketsState.Category.All]?.keys,
+        )
+
+        val callCount = repository.calls.size
+        viewModel.onIntent(TradeMarketsIntent.CategoryTabClick(TradeMarketsState.Category.All))
+        assertEquals(listOf("ETH_USDT"), viewModel.state.value.assets.map { it.symbol })
+        assertEquals(callCount, repository.calls.size)
+    }
+
+    @Test
+    fun switchingBackToAnInFlightCategoryReusesItsRequest() = runTest(dispatcher) {
+        val viewModel = createViewModel()
+        runCurrent()
+        val initialCallCount = repository.calls.size
+        repository.response = { category, _ ->
+            if (category == TradeTickerCategory.CRYPTO) {
+                delay(1_000)
+                Result.success(listOf(ticker("ETH", "Ethereum", 6.66)))
+            } else {
+                Result.success(listOf(ticker("BTC", "Bitcoin", 3.25)))
+            }
+        }
+
+        viewModel.onIntent(TradeMarketsIntent.CategoryTabClick(TradeMarketsState.Category.Crypto))
+        runCurrent()
+        viewModel.onIntent(TradeMarketsIntent.CategoryTabClick(TradeMarketsState.Category.All))
+        viewModel.onIntent(TradeMarketsIntent.CategoryTabClick(TradeMarketsState.Category.Crypto))
+        runCurrent()
+
+        assertEquals(
+            1,
+            repository.calls.drop(initialCallCount)
+                .count { it.first == TradeTickerCategory.CRYPTO },
+        )
+        advanceTimeBy(1_000)
+        runCurrent()
+
+        assertEquals(TradeMarketsState.Category.Crypto, viewModel.state.value.selectedCategory)
+        assertEquals(listOf("ETH_USDT"), viewModel.state.value.assets.map { it.symbol })
+    }
+
+    @Test
+    fun changingSearchQueryCancelsThePreviousQueryRequest() = runTest(dispatcher) {
+        val viewModel = createViewModel()
+        runCurrent()
+        var previousQueryCancelled = false
+        repository.response = { _, query ->
+            if (query == "eth") {
+                try {
+                    delay(1_000)
+                    Result.success(listOf(ticker("ETH", "Ethereum", 6.66)))
+                } finally {
+                    previousQueryCancelled = !currentCoroutineContext().isActive
+                }
+            } else {
+                Result.success(listOf(ticker("BTC", "Bitcoin", 3.25)))
+            }
+        }
+
+        viewModel.onIntent(TradeMarketsIntent.SearchQueryChanged("eth"))
+        advanceTimeBy(300)
+        runCurrent()
+        viewModel.onIntent(TradeMarketsIntent.SearchQueryChanged("btc"))
+        runCurrent()
+        assertTrue(previousQueryCancelled)
+        advanceTimeBy(300)
+        runCurrent()
+
+        assertEquals(listOf("BTC_USDT"), viewModel.state.value.assets.map { it.symbol })
+        assertEquals(TradeMarketsState.Category.All, viewModel.state.value.selectedCategory)
+        assertEquals("btc", viewModel.state.value.searchQuery.trim())
     }
 
     @Test
