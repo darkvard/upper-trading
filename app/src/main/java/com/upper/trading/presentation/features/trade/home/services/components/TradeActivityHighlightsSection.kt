@@ -1,10 +1,10 @@
-package com.upper.trading.presentation.features.trade.services.components
+package com.upper.trading.presentation.features.trade.home.services.components
 
 import com.upper.trading.presentation.components.shimmer.Shimmer
-import com.upper.trading.presentation.features.trade.services.TradeServicesIntent
+import com.upper.trading.presentation.features.trade.home.services.TradeServicesHomeIntent
 import com.upper.trading.presentation.components.layout.SectionColumn
 import com.upper.trading.presentation.components.shimmer.ShimmerSlotText
-import com.upper.trading.presentation.features.trade.services.categoryLabel
+import com.upper.trading.presentation.features.trade.home.services.categoryLabel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.basicMarquee
@@ -43,13 +43,14 @@ import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.domain.model.TradeActivityHighlight
 import com.upper.trading.domain.model.TradeActivityHighlightReason
+import com.upper.trading.domain.model.TradePriceReferencePolicy
 import com.upper.trading.domain.model.TradeTickerCategory
 import com.upper.trading.presentation.theme.AppColor
 
 @Composable
 internal fun ActivityHighlightsSection(
     highlights: List<TradeActivityHighlight>,
-    onIntent: (TradeServicesIntent) -> Unit,
+    onIntent: (TradeServicesHomeIntent) -> Unit,
     isLoading: Boolean = false,
 ) {
     SectionColumn(
@@ -63,7 +64,7 @@ internal fun ActivityHighlightsSection(
                 modifier = if (isLoading) Modifier else Modifier
                     .clickable {
                         onIntent(
-                            TradeServicesIntent.SeeAllHighlightsClick
+                            TradeServicesHomeIntent.SeeAllHighlightsClick
                         )
                     }
                     .basicMarquee(),
@@ -93,7 +94,7 @@ internal fun ActivityHighlightsSection(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         pages[page].forEach { highlight ->
                             ActivityHighlightRow(highlight) {
-                                highlight?.let { onIntent(TradeServicesIntent.HighlightClick(it.instrumentId)) }
+                                highlight?.let { onIntent(TradeServicesHomeIntent.HighlightClick(it.instrumentId)) }
                             }
                         }
                     }
@@ -219,7 +220,7 @@ internal fun previewHighlights() = listOf(
         "Bitcoin",
         TradeTickerCategory.CRYPTO,
         3.25,
-        com.upper.trading.domain.model.TradePriceReferencePolicy.ROLLING_24_HOURS,
+        TradePriceReferencePolicy.ROLLING_24_HOURS,
         TradeActivityHighlightReason.RELATIVE_VOLUME_SURGE,
         2.4,
         null,
@@ -233,7 +234,7 @@ internal fun previewHighlights() = listOf(
         "Apple",
         TradeTickerCategory.STOCKS,
         1.82,
-        com.upper.trading.domain.model.TradePriceReferencePolicy.PREVIOUS_SESSION_CLOSE,
+        TradePriceReferencePolicy.PREVIOUS_SESSION_CLOSE,
         TradeActivityHighlightReason.RELATIVE_VOLUME_SURGE,
         3.1,
         null,
@@ -247,7 +248,7 @@ internal fun previewHighlights() = listOf(
         "Euro / US Dollar",
         TradeTickerCategory.FOREX,
         -0.85,
-        com.upper.trading.domain.model.TradePriceReferencePolicy.PREVIOUS_SESSION_CLOSE,
+        TradePriceReferencePolicy.PREVIOUS_SESSION_CLOSE,
         TradeActivityHighlightReason.SIGNIFICANT_PRICE_MOVEMENT,
         null,
         null,
@@ -261,7 +262,7 @@ internal fun previewHighlights() = listOf(
         "NVIDIA",
         TradeTickerCategory.STOCKS,
         4.82,
-        com.upper.trading.domain.model.TradePriceReferencePolicy.PREVIOUS_SESSION_CLOSE,
+        TradePriceReferencePolicy.PREVIOUS_SESSION_CLOSE,
         TradeActivityHighlightReason.RELATIVE_VOLUME_SURGE,
         3.1,
         null,
@@ -275,7 +276,7 @@ internal fun previewHighlights() = listOf(
         "Microsoft",
         TradeTickerCategory.STOCKS,
         -1.42,
-        com.upper.trading.domain.model.TradePriceReferencePolicy.PREVIOUS_SESSION_CLOSE,
+        TradePriceReferencePolicy.PREVIOUS_SESSION_CLOSE,
         TradeActivityHighlightReason.SIGNIFICANT_PRICE_MOVEMENT,
         null,
         null,
@@ -289,7 +290,7 @@ internal fun previewHighlights() = listOf(
         "British Pound / US Dollar",
         TradeTickerCategory.FOREX,
         0.62,
-        com.upper.trading.domain.model.TradePriceReferencePolicy.PREVIOUS_SESSION_CLOSE,
+        TradePriceReferencePolicy.PREVIOUS_SESSION_CLOSE,
         TradeActivityHighlightReason.SIGNIFICANT_PRICE_MOVEMENT,
         null,
         null,

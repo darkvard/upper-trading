@@ -1,6 +1,6 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class)
 
-package com.upper.trading.presentation.features.trade.services
+package com.upper.trading.presentation.features.trade.home.services
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,7 +24,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -34,25 +34,26 @@ import com.upper.trading.R
 import com.upper.trading.core.utils.ObserveAsEvents
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
+import com.upper.trading.domain.model.TradeDataCoverage
 import com.upper.trading.domain.model.TradeMarketBreadth
 import com.upper.trading.domain.model.TradeMarketCapability
+import com.upper.trading.domain.model.TradePriceReferencePolicy
 import com.upper.trading.domain.model.TradeServicesOverview
 import com.upper.trading.domain.model.TradeTickerCategory
 import com.upper.trading.presentation.model.ContentStatus
 import com.upper.trading.presentation.components.shimmer.LoadingContent
 import com.upper.trading.presentation.components.tab.AppTabLayout
-import com.upper.trading.presentation.features.trade.services.components.ActivityHighlightsSection
-import com.upper.trading.presentation.features.trade.services.components.MarketMonitorsSection
-import com.upper.trading.presentation.features.trade.services.components.MarketPulseSection
-import com.upper.trading.presentation.features.trade.services.components.previewHighlights
-import kotlinx.coroutines.flow.distinctUntilChanged
+import com.upper.trading.presentation.features.trade.home.services.components.ActivityHighlightsSection
+import com.upper.trading.presentation.features.trade.home.services.components.MarketMonitorsSection
+import com.upper.trading.presentation.features.trade.home.services.components.MarketPulseSection
+import com.upper.trading.presentation.features.trade.home.services.components.previewHighlights
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun TradeServicesRoute(
+internal fun TradeServicesHomeRoute(
     modifier: Modifier = Modifier,
     onTooltipVisibilityChanged: (Boolean) -> Unit,
-    viewModel: TradeServicesViewModel = hiltViewModel(),
+    viewModel: TradeServicesHomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val tooltipState = rememberTooltipState(isPersistent = true)
@@ -69,10 +70,10 @@ internal fun TradeServicesRoute(
 
     ObserveAsEvents(viewModel.effect) { effect ->
         when (effect) {
-            TradeServicesEffect.ShowMarketBreadthTooltip -> scope.launch { tooltipState.show() }
-            is TradeServicesEffect.OpenInstrumentDetail -> Unit
-            is TradeServicesEffect.OpenMarketMonitor -> Unit
-            is TradeServicesEffect.OpenActivityScreener -> Unit
+            TradeServicesHomeEffect.ShowMarketBreadthTooltip -> scope.launch { tooltipState.show() }
+            is TradeServicesHomeEffect.OpenInstrumentDetail -> Unit
+            is TradeServicesHomeEffect.OpenMarketMonitor -> Unit
+            is TradeServicesHomeEffect.OpenActivityScreener -> Unit
         }
     }
 
@@ -81,7 +82,7 @@ internal fun TradeServicesRoute(
         tooltipState = tooltipState,
         modifier = modifier,
         onIntent = { intent ->
-            if (intent is TradeServicesIntent.CategoryTabClick) tooltipState.dismiss()
+            if (intent is TradeServicesHomeIntent.CategoryTabClick) tooltipState.dismiss()
             viewModel.onIntent(intent)
         },
     )
@@ -89,9 +90,9 @@ internal fun TradeServicesRoute(
 
 @Composable
 internal fun TradeServicesScreen(
-    state: TradeServicesState,
+    state: TradeServicesHomeState,
     tooltipState: TooltipState,
-    onIntent: (TradeServicesIntent) -> Unit,
+    onIntent: (TradeServicesHomeIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LoadingContent(modifier, enabled = state.isOverviewLoading) { loadingModifier ->
@@ -107,14 +108,14 @@ internal fun TradeServicesScreen(
                     isLoading = state.isCategoryTabsLoading,
                     items = servicesCategories,
                     label = { stringResource(it.label) },
-                    onSelect = { onIntent(TradeServicesIntent.CategoryTabClick(it)) },
+                    onSelect = { onIntent(TradeServicesHomeIntent.CategoryTabClick(it)) },
                 )
             }
 
             if (state.overviewStatus == ContentStatus.Failed) {
                 ServicesErrorContent(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                    onRetry = { onIntent(TradeServicesIntent.RetryClick) },
+                    onRetry = { onIntent(TradeServicesHomeIntent.RetryClick) },
                 )
             } else {
                 key(state.selectedCategory) {
@@ -131,9 +132,9 @@ internal fun TradeServicesScreen(
 
 @Composable
 private fun TradeServicesContent(
-    state: TradeServicesState,
+    state: TradeServicesHomeState,
     tooltipState: TooltipState,
-    onIntent: (TradeServicesIntent) -> Unit,
+    onIntent: (TradeServicesHomeIntent) -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -196,8 +197,8 @@ private fun previewOverview() = TradeServicesOverview(
         112,
         64,
         36,
-        com.upper.trading.domain.model.TradePriceReferencePolicy.MIXED_PROVIDER_REFERENCE,
-        com.upper.trading.domain.model.TradeDataCoverage.TRACKED_UNIVERSE
+        TradePriceReferencePolicy.MIXED_PROVIDER_REFERENCE,
+        TradeDataCoverage.TRACKED_UNIVERSE
     ),
     highlights = previewHighlights(),
     capabilities = mapOf(TradeTickerCategory.CRYPTO to setOf(TradeMarketCapability.PRICE_CHANGE)),
@@ -208,7 +209,7 @@ private fun previewOverview() = TradeServicesOverview(
 private fun PreviewTradeServicesScreen() {
     TradingPreview {
         TradeServicesScreen(
-            state = TradeServicesState(
+            state = TradeServicesHomeState(
                 overviewStatus = ContentStatus.Ready,
                 overview = previewOverview()
             ),
@@ -223,7 +224,7 @@ private fun PreviewTradeServicesScreen() {
 private fun PreviewTradeServicesBreadthTooltip() {
     TradingPreview {
         TradeServicesScreen(
-            state = TradeServicesState(
+            state = TradeServicesHomeState(
                 overviewStatus = ContentStatus.Ready,
                 overview = previewOverview()
             ),
@@ -238,7 +239,7 @@ private fun PreviewTradeServicesBreadthTooltip() {
 private fun PreviewTradeServicesLoading() {
     TradingPreview {
         TradeServicesScreen(
-            state = TradeServicesState(),
+            state = TradeServicesHomeState(),
             tooltipState = rememberTooltipState(isPersistent = true),
             onIntent = {},
         )
@@ -250,7 +251,7 @@ private fun PreviewTradeServicesLoading() {
 private fun PreviewTradeServicesRefreshing() {
     TradingPreview {
         TradeServicesScreen(
-            state = TradeServicesState(
+            state = TradeServicesHomeState(
                 overviewStatus = ContentStatus.Updating,
                 refreshStatus = ContentStatus.Updating,
                 overview = previewOverview(),

@@ -429,7 +429,7 @@
     <string name="market_no_matches">No markets match your search or filters.</string>
     <string name="market_no_favorites">No favorite markets yet.</string>
     <string name="market_no_tickers">No markets available.</string>
-    <string name="market_detail_unavailable">Trading details for %1$s are unavailable.</string>
+    <string name="market_detail_back">Back</string>
     <string name="market_price_with_quote">%1$s %2$s</string>
     <string name="market_price_unavailable">—</string>
     <string name="main_review">Review</string>

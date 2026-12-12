@@ -434,15 +434,7 @@ class AuthSignInViewModel @AssistedInject constructor(
                             isError = false
                         )
                     )
-                    if (fromOnboarding) {
-                        sendEffect(
-                            AuthSignInEffect.NavigateOTPScreen(
-                                form.toOtpNavKey(flowType = OtpFlowType.ONBOARDING)
-                            )
-                        )
-                    } else {
-                        sendEffect(AuthSignInEffect.NavigateHome)
-                    }
+                    sendEffect(AuthSignInEffect.NavigateHome)
                 }
                 .onFailure { error ->
                     val errorMsg = UiText.DynamicString(error.message ?: "Sign in failed")

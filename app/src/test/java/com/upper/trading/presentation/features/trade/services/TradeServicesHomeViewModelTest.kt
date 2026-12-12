@@ -14,7 +14,9 @@ import com.upper.trading.domain.model.TradeTradingSymbolRule
 import com.upper.trading.domain.model.TradeWatchlistSymbolParams
 import com.upper.trading.domain.repository.MarketRepository
 import com.upper.trading.domain.usecase.market.GetServicesOverviewUseCase
-import com.upper.trading.presentation.features.trade.markets.TradeMarketsState
+import com.upper.trading.presentation.features.trade.home.markets.TradeMarketsHomeState
+import com.upper.trading.presentation.features.trade.home.services.TradeServicesHomeIntent
+import com.upper.trading.presentation.features.trade.home.services.TradeServicesHomeViewModel
 import com.upper.trading.presentation.model.ContentStatus
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -36,7 +38,7 @@ import org.junit.Before
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class TradeServicesViewModelTest {
+class TradeServicesHomeViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val repository = FakeMarketRepository()
 
@@ -65,7 +67,7 @@ class TradeServicesViewModelTest {
             runCurrent()
 
             viewModel.onIntent(
-                TradeServicesIntent.CategoryTabClick(TradeMarketsState.Category.Crypto)
+                TradeServicesHomeIntent.CategoryTabClick(TradeMarketsHomeState.Category.Crypto)
             )
             runCurrent()
             val visibleCryptoOverview = viewModel.state.value.overview
@@ -74,7 +76,7 @@ class TradeServicesViewModelTest {
             initialResult.complete(Result.success(overview(TradeTickerCategory.ALL)))
             runCurrent()
 
-            assertEquals(TradeMarketsState.Category.Crypto, viewModel.state.value.selectedCategory)
+            assertEquals(TradeMarketsHomeState.Category.Crypto, viewModel.state.value.selectedCategory)
             assertSame(visibleCryptoOverview, viewModel.state.value.overview)
             assertEquals(
                 listOf(TradeTickerCategory.ALL, TradeTickerCategory.CRYPTO),
@@ -82,7 +84,7 @@ class TradeServicesViewModelTest {
             )
 
             viewModel.onIntent(
-                TradeServicesIntent.CategoryTabClick(TradeMarketsState.Category.All)
+                TradeServicesHomeIntent.CategoryTabClick(TradeMarketsHomeState.Category.All)
             )
 
             assertEquals(TradeTickerCategory.ALL, viewModel.state.value.overview?.category)
@@ -103,14 +105,14 @@ class TradeServicesViewModelTest {
         runCurrent()
 
         viewModel.onIntent(
-            TradeServicesIntent.CategoryTabClick(TradeMarketsState.Category.Crypto)
+            TradeServicesHomeIntent.CategoryTabClick(TradeMarketsHomeState.Category.Crypto)
         )
         runCurrent()
         viewModel.onIntent(
-            TradeServicesIntent.CategoryTabClick(TradeMarketsState.Category.All)
+            TradeServicesHomeIntent.CategoryTabClick(TradeMarketsHomeState.Category.All)
         )
 
-        assertEquals(TradeMarketsState.Category.All, viewModel.state.value.selectedCategory)
+        assertEquals(TradeMarketsHomeState.Category.All, viewModel.state.value.selectedCategory)
         assertEquals(ContentStatus.Updating, viewModel.state.value.overviewStatus)
         assertEquals(1, repository.calls.count { it == TradeTickerCategory.ALL })
 
@@ -142,7 +144,7 @@ class TradeServicesViewModelTest {
             val viewModel = createViewModel()
             runCurrent()
             viewModel.onIntent(
-                TradeServicesIntent.CategoryTabClick(TradeMarketsState.Category.Crypto)
+                TradeServicesHomeIntent.CategoryTabClick(TradeMarketsHomeState.Category.Crypto)
             )
             runCurrent()
             val visibleCryptoOverview = viewModel.state.value.overview
@@ -154,7 +156,7 @@ class TradeServicesViewModelTest {
             assertEquals(ContentStatus.Ready, viewModel.state.value.overviewStatus)
 
             viewModel.onIntent(
-                TradeServicesIntent.CategoryTabClick(TradeMarketsState.Category.All)
+                TradeServicesHomeIntent.CategoryTabClick(TradeMarketsHomeState.Category.All)
             )
             runCurrent()
 
@@ -190,11 +192,11 @@ class TradeServicesViewModelTest {
         val viewModel = createViewModel()
         runCurrent()
         viewModel.onIntent(
-            TradeServicesIntent.CategoryTabClick(TradeMarketsState.Category.Crypto)
+            TradeServicesHomeIntent.CategoryTabClick(TradeMarketsHomeState.Category.Crypto)
         )
         runCurrent()
 
-        viewModel.onIntent(TradeServicesIntent.Refresh)
+        viewModel.onIntent(TradeServicesHomeIntent.Refresh)
         runCurrent()
 
         assertTrue(firstCryptoRequestCancelled)
@@ -207,7 +209,7 @@ class TradeServicesViewModelTest {
     }
 
     private fun createViewModel() =
-        TradeServicesViewModel(GetServicesOverviewUseCase(repository))
+        TradeServicesHomeViewModel(GetServicesOverviewUseCase(repository))
 
     private class FakeMarketRepository : MarketRepository {
         val calls = mutableListOf<TradeTickerCategory>()

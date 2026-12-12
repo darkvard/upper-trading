@@ -44,13 +44,16 @@ import com.upper.trading.presentation.features.main.screen.components.bottombar.
 import com.upper.trading.presentation.features.main.screen.components.drawer.MainDrawerContent
 import com.upper.trading.presentation.features.main.screen.components.drawer.RevealNavigationDrawer
 import com.upper.trading.presentation.features.main.screen.components.drawer.rememberDrawerMotion
-import com.upper.trading.presentation.features.trade.markets.TradeMarketsRoute
-import com.upper.trading.presentation.features.trade.services.TradeServicesRoute
+import com.upper.trading.presentation.features.trade.home.markets.TradeMarketsHomeRoute
+import com.upper.trading.presentation.features.trade.home.services.TradeServicesHomeRoute
 import com.upper.trading.presentation.features.wallet.home.WalletHomeRoute
 import com.upper.trading.presentation.theme.LocalIsDarkTheme
 
 @Composable
-internal fun MainRoute(viewModel: MainViewModel = hiltViewModel()) {
+internal fun MainRoute(
+    onOpenMarketDetail: (String) -> Unit,
+    viewModel: MainViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val motion = rememberDrawerMotion(state.isDrawerOpen)
     val menuFocus = remember { FocusRequester() }
@@ -84,10 +87,13 @@ internal fun MainRoute(viewModel: MainViewModel = hiltViewModel()) {
                 MainModule.Trade -> screenStates.SaveableStateProvider("Trade:${state.selectedTradeTab.name}") {
                     when (state.selectedTradeTab) {
                         TradeTab.Markets -> {
-                            TradeMarketsRoute(modifier.consumeWindowInsets(padding))
+                            TradeMarketsHomeRoute(
+                                onOpenMarketDetail = onOpenMarketDetail,
+                                modifier = modifier.consumeWindowInsets(padding),
+                            )
                         }
                         TradeTab.Services -> {
-                            TradeServicesRoute(
+                            TradeServicesHomeRoute(
                                 modifier = modifier.consumeWindowInsets(padding),
                                 onTooltipVisibilityChanged = { isServicesTooltipVisible = it },
                             )

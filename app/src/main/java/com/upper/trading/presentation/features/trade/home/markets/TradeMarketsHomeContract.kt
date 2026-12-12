@@ -1,10 +1,9 @@
-package com.upper.trading.presentation.features.trade.markets
+package com.upper.trading.presentation.features.trade.home.markets
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import com.upper.trading.R
-import com.upper.trading.core.utils.UiText
 import com.upper.trading.domain.model.TradeTickerCategory
 import com.upper.trading.presentation.base.UiEffect
 import com.upper.trading.presentation.base.UiIntent
@@ -12,7 +11,7 @@ import com.upper.trading.presentation.base.UiState
 import com.upper.trading.presentation.model.ContentStatus
 
 @Immutable
-internal data class TradeMarketsState(
+internal data class TradeMarketsHomeState(
     val listStatus: ContentStatus = ContentStatus.InitialLoading,
     val selectedCategory: Category = Category.All,
     val searchQuery: String = "",
@@ -103,18 +102,18 @@ internal data class TradeMarketsState(
         }
 }
 
-internal sealed interface TradeMarketsIntent : UiIntent {
-    data class CategoryTabClick(val category: TradeMarketsState.Category) : TradeMarketsIntent
-    data class SearchQueryChanged(val value: String) : TradeMarketsIntent
-    data object FilterClick : TradeMarketsIntent
-    data object FilterDismiss : TradeMarketsIntent
-    data class FilterSelected(val filter: TradeMarketsState.Filter) : TradeMarketsIntent
-    data class SortSelected(val sort: TradeMarketsState.Sort) : TradeMarketsIntent
-    data object FilterReset : TradeMarketsIntent
-    data object RetryClick : TradeMarketsIntent
-    data class AssetClick(val symbol: String) : TradeMarketsIntent
+internal sealed interface TradeMarketsHomeIntent : UiIntent {
+    data class CategoryTabClick(val category: TradeMarketsHomeState.Category) : TradeMarketsHomeIntent
+    data class SearchQueryChanged(val value: String) : TradeMarketsHomeIntent
+    data object FilterClick : TradeMarketsHomeIntent
+    data object FilterDismiss : TradeMarketsHomeIntent
+    data class FilterSelected(val filter: TradeMarketsHomeState.Filter) : TradeMarketsHomeIntent
+    data class SortSelected(val sort: TradeMarketsHomeState.Sort) : TradeMarketsHomeIntent
+    data object FilterReset : TradeMarketsHomeIntent
+    data object RetryClick : TradeMarketsHomeIntent
+    data class AssetClick(val symbol: String) : TradeMarketsHomeIntent
 }
 
-internal sealed interface TradeMarketsEffect : UiEffect {
-    data class ShowInfo(val title: UiText) : TradeMarketsEffect
+internal sealed interface TradeMarketsHomeEffect : UiEffect {
+    data class OpenMarketDetail(val symbol: String) : TradeMarketsHomeEffect
 }

@@ -1,4 +1,4 @@
-package com.upper.trading.presentation.features.trade.markets
+package com.upper.trading.presentation.features.trade.home.markets
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,21 +24,20 @@ import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
 import com.upper.trading.presentation.model.ContentStatus
 import com.upper.trading.presentation.components.shimmer.LoadingContent
-import com.upper.trading.presentation.components.state.LocalAppState
 import com.upper.trading.presentation.components.tab.AppTabLayout
-import com.upper.trading.presentation.features.trade.markets.components.MarketSearchFilter
-import com.upper.trading.presentation.features.trade.markets.components.MarketTickerList
-import com.upper.trading.presentation.features.trade.markets.components.bottomsheet.TradeMarketFilterBottomSheet
-import com.upper.trading.presentation.features.trade.markets.components.previewMarketTickers
+import com.upper.trading.presentation.features.trade.home.markets.components.MarketSearchFilter
+import com.upper.trading.presentation.features.trade.home.markets.components.MarketTickerList
+import com.upper.trading.presentation.features.trade.home.markets.components.bottomsheet.TradeMarketFilterBottomSheet
+import com.upper.trading.presentation.features.trade.home.markets.components.previewMarketTickers
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun TradeMarketsRoute(
+internal fun TradeMarketsHomeRoute(
+    onOpenMarketDetail: (String) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: TradeMarketsViewModel = hiltViewModel(),
+    viewModel: TradeMarketsHomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val snackbar = LocalAppState.current.snackbar
     val focusManager = LocalFocusManager.current
     val listState = rememberLazyListState()
     var resetScrollAfterClear by rememberSaveable { mutableStateOf(false) }
@@ -51,16 +50,16 @@ internal fun TradeMarketsRoute(
 
     ObserveAsEvents(viewModel.effect) { effect ->
         when (effect) {
-            is TradeMarketsEffect.ShowInfo -> snackbar.showInfo(title = effect.title)
+            is TradeMarketsHomeEffect.OpenMarketDetail -> onOpenMarketDetail(effect.symbol)
         }
     }
 
     TradeMarketsScreen(
         state = state,
         onIntent = { intent ->
-            if (intent is TradeMarketsIntent.SearchQueryChanged) resetScrollAfterClear = false
-            if (intent is TradeMarketsIntent.CategoryTabClick || intent is TradeMarketsIntent.AssetClick ||
-                intent == TradeMarketsIntent.FilterClick || intent == TradeMarketsIntent.RetryClick
+            if (intent is TradeMarketsHomeIntent.SearchQueryChanged) resetScrollAfterClear = false
+            if (intent is TradeMarketsHomeIntent.CategoryTabClick || intent is TradeMarketsHomeIntent.AssetClick ||
+                intent == TradeMarketsHomeIntent.FilterClick || intent == TradeMarketsHomeIntent.RetryClick
             ) {
                 focusManager.clearFocus()
             }
@@ -70,7 +69,7 @@ internal fun TradeMarketsRoute(
         listState = listState,
         onClearQuery = {
             resetScrollAfterClear = true
-            viewModel.onIntent(TradeMarketsIntent.SearchQueryChanged(""))
+            viewModel.onIntent(TradeMarketsHomeIntent.SearchQueryChanged(""))
         },
     )
     if (state.isFilterOpen) {
@@ -84,11 +83,11 @@ internal fun TradeMarketsRoute(
 
 @Composable
 internal fun TradeMarketsScreen(
-    state: TradeMarketsState,
-    onIntent: (TradeMarketsIntent) -> Unit,
+    state: TradeMarketsHomeState,
+    onIntent: (TradeMarketsHomeIntent) -> Unit,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
-    onClearQuery: () -> Unit = { onIntent(TradeMarketsIntent.SearchQueryChanged("")) },
+    onClearQuery: () -> Unit = { onIntent(TradeMarketsHomeIntent.SearchQueryChanged("")) },
 ) {
     val isInitialLoading = state.listStatus == ContentStatus.InitialLoading
     LoadingContent(modifier, enabled = isInitialLoading) { loadingModifier ->
@@ -98,17 +97,17 @@ internal fun TradeMarketsScreen(
         ) {
             AppTabLayout(
                 isLoading = isInitialLoading,
-                items = TradeMarketsState.Category.entries,
+                items = TradeMarketsHomeState.Category.entries,
                 selected = state.selectedCategory,
-                onSelect = { onIntent(TradeMarketsIntent.CategoryTabClick(it)) },
+                onSelect = { onIntent(TradeMarketsHomeIntent.CategoryTabClick(it)) },
                 label = { stringResource(it.label) },
             )
             MarketSearchFilter(
                 isLoading = isInitialLoading,
                 query = state.searchQuery,
-                onQueryChanged = { onIntent(TradeMarketsIntent.SearchQueryChanged(it)) },
+                onQueryChanged = { onIntent(TradeMarketsHomeIntent.SearchQueryChanged(it)) },
                 onClearQuery = onClearQuery,
-                onFilterClick = { onIntent(TradeMarketsIntent.FilterClick) },
+                onFilterClick = { onIntent(TradeMarketsHomeIntent.FilterClick) },
             )
             MarketTickerList(state, listState, onIntent)
         }
@@ -119,7 +118,7 @@ internal fun TradeMarketsScreen(
 @Composable
 private fun PreviewMarketsLoading() {
     TradingPreview {
-        TradeMarketsScreen(state = TradeMarketsState(), onIntent = {})
+        TradeMarketsScreen(state = TradeMarketsHomeState(), onIntent = {})
     }
 }
 
@@ -128,9 +127,9 @@ private fun PreviewMarketsLoading() {
 private fun PreviewTradeMarketsContent() {
     TradingPreview {
         TradeMarketsScreen(
-            state = TradeMarketsState(
+            state = TradeMarketsHomeState(
                 listStatus = ContentStatus.Ready,
-                tickerCache = mapOf(TradeMarketsState.Category.All to mapOf("" to previewMarketTickers)),
+                tickerCache = mapOf(TradeMarketsHomeState.Category.All to mapOf("" to previewMarketTickers)),
             ),
             onIntent = {},
         )
@@ -143,7 +142,7 @@ private fun PreviewTradeMarketsContent() {
 private fun PreviewTradeMarketsContentLoading() {
     TradingPreview {
         TradeMarketsScreen(
-            state = TradeMarketsState(listStatus = ContentStatus.Updating),
+            state = TradeMarketsHomeState(listStatus = ContentStatus.Updating),
             onIntent = {},
         )
     }

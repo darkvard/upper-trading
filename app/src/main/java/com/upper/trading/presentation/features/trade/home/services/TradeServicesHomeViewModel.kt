@@ -1,11 +1,11 @@
-package com.upper.trading.presentation.features.trade.services
+package com.upper.trading.presentation.features.trade.home.services
 
 import androidx.lifecycle.viewModelScope
 import com.upper.trading.domain.model.TradeServicesOverview
 import com.upper.trading.domain.usecase.market.GetServicesOverviewUseCase
 import com.upper.trading.presentation.base.BaseViewModel
 import com.upper.trading.presentation.model.ContentStatus
-import com.upper.trading.presentation.features.trade.markets.TradeMarketsState
+import com.upper.trading.presentation.features.trade.home.markets.TradeMarketsHomeState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineStart
@@ -14,51 +14,51 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 @HiltViewModel
-internal class TradeServicesViewModel @Inject constructor(
+internal class TradeServicesHomeViewModel @Inject constructor(
     private val getServicesOverview: GetServicesOverviewUseCase,
-) : BaseViewModel<TradeServicesState, TradeServicesIntent, TradeServicesEffect>(TradeServicesState()) {
-    private val loadJobs = mutableMapOf<TradeMarketsState.Category, Job>()
-    private val overviewCache = mutableMapOf<TradeMarketsState.Category, TradeServicesOverview>()
+) : BaseViewModel<TradeServicesHomeState, TradeServicesHomeIntent, TradeServicesHomeEffect>(TradeServicesHomeState()) {
+    private val loadJobs = mutableMapOf<TradeMarketsHomeState.Category, Job>()
+    private val overviewCache = mutableMapOf<TradeMarketsHomeState.Category, TradeServicesOverview>()
 
     init {
         loadOverview(currentState.selectedCategory)
     }
 
-    override fun onIntent(intent: TradeServicesIntent) {
+    override fun onIntent(intent: TradeServicesHomeIntent) {
         when (intent) {
-            is TradeServicesIntent.CategoryTabClick -> if (
+            is TradeServicesHomeIntent.CategoryTabClick -> if (
                 intent.category in servicesCategories && intent.category != currentState.selectedCategory
             ) {
                 loadOverview(intent.category)
             }
 
-            TradeServicesIntent.MarketBreadthInfoClick -> sendEffect(TradeServicesEffect.ShowMarketBreadthTooltip)
-            is TradeServicesIntent.MonitorClick -> sendEffect(
-                TradeServicesEffect.OpenMarketMonitor(
+            TradeServicesHomeIntent.MarketBreadthInfoClick -> sendEffect(TradeServicesHomeEffect.ShowMarketBreadthTooltip)
+            is TradeServicesHomeIntent.MonitorClick -> sendEffect(
+                TradeServicesHomeEffect.OpenMarketMonitor(
                     intent.monitor,
                     currentState.selectedCategory.toTickerCategory()
                 )
             )
 
-            is TradeServicesIntent.HighlightClick -> if (
+            is TradeServicesHomeIntent.HighlightClick -> if (
                 currentState.overview?.highlights?.any { it.instrumentId == intent.instrumentId } == true
             ) {
-                sendEffect(TradeServicesEffect.OpenInstrumentDetail(intent.instrumentId))
+                sendEffect(TradeServicesHomeEffect.OpenInstrumentDetail(intent.instrumentId))
             }
 
-            TradeServicesIntent.SeeAllHighlightsClick -> sendEffect(
-                TradeServicesEffect.OpenActivityScreener(currentState.selectedCategory.toTickerCategory())
+            TradeServicesHomeIntent.SeeAllHighlightsClick -> sendEffect(
+                TradeServicesHomeEffect.OpenActivityScreener(currentState.selectedCategory.toTickerCategory())
             )
 
-            TradeServicesIntent.RetryClick -> loadOverview(currentState.selectedCategory)
-            TradeServicesIntent.Refresh -> loadOverview(
+            TradeServicesHomeIntent.RetryClick -> loadOverview(currentState.selectedCategory)
+            TradeServicesHomeIntent.Refresh -> loadOverview(
                 currentState.selectedCategory,
                 isRefresh = true
             )
         }
     }
 
-    private fun loadOverview(category: TradeMarketsState.Category, isRefresh: Boolean = false) {
+    private fun loadOverview(category: TradeMarketsHomeState.Category, isRefresh: Boolean = false) {
         val cached = overviewCache[category]
         if (cached != null && !isRefresh) {
             setState {
@@ -97,7 +97,7 @@ internal class TradeServicesViewModel @Inject constructor(
     }
 
     private fun startOverviewLoad(
-        category: TradeMarketsState.Category,
+        category: TradeMarketsHomeState.Category,
         cached: TradeServicesOverview?,
     ) {
         lateinit var job: Job

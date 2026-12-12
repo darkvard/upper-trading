@@ -133,4 +133,7 @@ sealed interface CardNavKey : AppNavKey {
 sealed interface MainNavKey : AppNavKey {
     @Serializable
     data object Shell : MainNavKey
+
+    @Serializable
+    data class MarketDetail(val symbol: String) : MainNavKey
 }

@@ -1,8 +1,6 @@
 package com.upper.trading.presentation.features.trade.markets
 
 import app.cash.turbine.test
-import com.upper.trading.R
-import com.upper.trading.core.utils.UiText
 import com.upper.trading.domain.model.TradeCandleInterval
 import com.upper.trading.domain.model.TradeTickerCategory
 import com.upper.trading.domain.model.TradeTickerItem
@@ -10,6 +8,10 @@ import com.upper.trading.domain.model.TradeServicesOverview
 import com.upper.trading.domain.model.TradeWatchlistSymbolParams
 import com.upper.trading.domain.repository.MarketRepository
 import com.upper.trading.domain.usecase.market.ListMarketTickersUseCase
+import com.upper.trading.presentation.features.trade.home.markets.TradeMarketsHomeEffect
+import com.upper.trading.presentation.features.trade.home.markets.TradeMarketsHomeIntent
+import com.upper.trading.presentation.features.trade.home.markets.TradeMarketsHomeState
+import com.upper.trading.presentation.features.trade.home.markets.TradeMarketsHomeViewModel
 import com.upper.trading.presentation.model.ContentStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -31,7 +33,7 @@ import org.junit.Before
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class TradeMarketsViewModelTest {
+class TradeMarketsHomeViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val repository = FakeMarketRepository()
 
@@ -60,16 +62,16 @@ class TradeMarketsViewModelTest {
                 Result.success(listOf(ticker("BTC", "Bitcoin", 3.25)))
             }
         }
-        viewModel.onIntent(TradeMarketsIntent.SearchQueryChanged("b"))
+        viewModel.onIntent(TradeMarketsHomeIntent.SearchQueryChanged("b"))
         advanceTimeBy(150)
-        viewModel.onIntent(TradeMarketsIntent.SearchQueryChanged("  btc  "))
+        viewModel.onIntent(TradeMarketsHomeIntent.SearchQueryChanged("  btc  "))
         advanceTimeBy(299)
         assertEquals(1, repository.calls.size)
         advanceTimeBy(1)
         runCurrent()
         assertEquals(TradeTickerCategory.ALL to "btc", repository.calls.last())
 
-        viewModel.onIntent(TradeMarketsIntent.CategoryTabClick(TradeMarketsState.Category.Favorites))
+        viewModel.onIntent(TradeMarketsHomeIntent.CategoryTabClick(TradeMarketsHomeState.Category.Favorites))
         runCurrent()
         advanceTimeBy(1_001)
         assertEquals(TradeTickerCategory.FAVORITES to "btc", repository.calls.last())
@@ -77,11 +79,11 @@ class TradeMarketsViewModelTest {
         assertEquals(listOf("BTC_USDT"), viewModel.state.value.assets.map { it.symbol })
         assertEquals(
             setOf("", "btc"),
-            viewModel.state.value.tickerCache[TradeMarketsState.Category.All]?.keys,
+            viewModel.state.value.tickerCache[TradeMarketsHomeState.Category.All]?.keys,
         )
 
         val callCount = repository.calls.size
-        viewModel.onIntent(TradeMarketsIntent.CategoryTabClick(TradeMarketsState.Category.All))
+        viewModel.onIntent(TradeMarketsHomeIntent.CategoryTabClick(TradeMarketsHomeState.Category.All))
         assertEquals(listOf("ETH_USDT"), viewModel.state.value.assets.map { it.symbol })
         assertEquals(callCount, repository.calls.size)
     }
@@ -100,10 +102,10 @@ class TradeMarketsViewModelTest {
             }
         }
 
-        viewModel.onIntent(TradeMarketsIntent.CategoryTabClick(TradeMarketsState.Category.Crypto))
+        viewModel.onIntent(TradeMarketsHomeIntent.CategoryTabClick(TradeMarketsHomeState.Category.Crypto))
         runCurrent()
-        viewModel.onIntent(TradeMarketsIntent.CategoryTabClick(TradeMarketsState.Category.All))
-        viewModel.onIntent(TradeMarketsIntent.CategoryTabClick(TradeMarketsState.Category.Crypto))
+        viewModel.onIntent(TradeMarketsHomeIntent.CategoryTabClick(TradeMarketsHomeState.Category.All))
+        viewModel.onIntent(TradeMarketsHomeIntent.CategoryTabClick(TradeMarketsHomeState.Category.Crypto))
         runCurrent()
 
         assertEquals(
@@ -114,7 +116,7 @@ class TradeMarketsViewModelTest {
         advanceTimeBy(1_000)
         runCurrent()
 
-        assertEquals(TradeMarketsState.Category.Crypto, viewModel.state.value.selectedCategory)
+        assertEquals(TradeMarketsHomeState.Category.Crypto, viewModel.state.value.selectedCategory)
         assertEquals(listOf("ETH_USDT"), viewModel.state.value.assets.map { it.symbol })
     }
 
@@ -136,17 +138,17 @@ class TradeMarketsViewModelTest {
             }
         }
 
-        viewModel.onIntent(TradeMarketsIntent.SearchQueryChanged("eth"))
+        viewModel.onIntent(TradeMarketsHomeIntent.SearchQueryChanged("eth"))
         advanceTimeBy(300)
         runCurrent()
-        viewModel.onIntent(TradeMarketsIntent.SearchQueryChanged("btc"))
+        viewModel.onIntent(TradeMarketsHomeIntent.SearchQueryChanged("btc"))
         runCurrent()
         assertTrue(previousQueryCancelled)
         advanceTimeBy(300)
         runCurrent()
 
         assertEquals(listOf("BTC_USDT"), viewModel.state.value.assets.map { it.symbol })
-        assertEquals(TradeMarketsState.Category.All, viewModel.state.value.selectedCategory)
+        assertEquals(TradeMarketsHomeState.Category.All, viewModel.state.value.selectedCategory)
         assertEquals("btc", viewModel.state.value.searchQuery.trim())
     }
 
@@ -157,15 +159,15 @@ class TradeMarketsViewModelTest {
         val allAssets = viewModel.state.value.assets
         repository.response = { _, _ -> Result.success(emptyList()) }
 
-        viewModel.onIntent(TradeMarketsIntent.CategoryTabClick(TradeMarketsState.Category.Favorites))
+        viewModel.onIntent(TradeMarketsHomeIntent.CategoryTabClick(TradeMarketsHomeState.Category.Favorites))
         assertEquals(ContentStatus.Updating, viewModel.state.value.listStatus)
         runCurrent()
 
-        viewModel.onIntent(TradeMarketsIntent.CategoryTabClick(TradeMarketsState.Category.All))
+        viewModel.onIntent(TradeMarketsHomeIntent.CategoryTabClick(TradeMarketsHomeState.Category.All))
         assertEquals(ContentStatus.Ready, viewModel.state.value.listStatus)
         assertEquals(allAssets, viewModel.state.value.assets)
 
-        viewModel.onIntent(TradeMarketsIntent.CategoryTabClick(TradeMarketsState.Category.Favorites))
+        viewModel.onIntent(TradeMarketsHomeIntent.CategoryTabClick(TradeMarketsHomeState.Category.Favorites))
         assertEquals(ContentStatus.Ready, viewModel.state.value.listStatus)
         assertTrue(viewModel.state.value.assets.isEmpty())
         runCurrent()
@@ -180,21 +182,21 @@ class TradeMarketsViewModelTest {
         val viewModel = createViewModel()
         runCurrent()
         val categories = listOf(
-            TradeMarketsState.Category.All to TradeTickerCategory.ALL,
-            TradeMarketsState.Category.Stocks to TradeTickerCategory.STOCKS,
-            TradeMarketsState.Category.Forex to TradeTickerCategory.FOREX,
-            TradeMarketsState.Category.Indices to TradeTickerCategory.INDICES,
-            TradeMarketsState.Category.Commodities to TradeTickerCategory.COMMODITIES,
-            TradeMarketsState.Category.Favorites to TradeTickerCategory.FAVORITES,
+            TradeMarketsHomeState.Category.All to TradeTickerCategory.ALL,
+            TradeMarketsHomeState.Category.Stocks to TradeTickerCategory.STOCKS,
+            TradeMarketsHomeState.Category.Forex to TradeTickerCategory.FOREX,
+            TradeMarketsHomeState.Category.Indices to TradeTickerCategory.INDICES,
+            TradeMarketsHomeState.Category.Commodities to TradeTickerCategory.COMMODITIES,
+            TradeMarketsHomeState.Category.Favorites to TradeTickerCategory.FAVORITES,
         )
         categories.forEach { (tab, category) ->
-            viewModel.onIntent(TradeMarketsIntent.CategoryTabClick(tab))
+            viewModel.onIntent(TradeMarketsHomeIntent.CategoryTabClick(tab))
             runCurrent()
             assertEquals(category to null, repository.calls.last())
         }
         val callCount = repository.calls.size
         categories.forEach { (tab, _) ->
-            viewModel.onIntent(TradeMarketsIntent.CategoryTabClick(tab))
+            viewModel.onIntent(TradeMarketsHomeIntent.CategoryTabClick(tab))
             assertEquals(ContentStatus.Ready, viewModel.state.value.listStatus)
         }
         runCurrent()
@@ -208,25 +210,25 @@ class TradeMarketsViewModelTest {
         val baseList = viewModel.state.value.assets
         repository.response = { _, _ -> Result.success(emptyList()) }
 
-        viewModel.onIntent(TradeMarketsIntent.SearchQueryChanged("aaa"))
+        viewModel.onIntent(TradeMarketsHomeIntent.SearchQueryChanged("aaa"))
         advanceTimeBy(300)
         runCurrent()
         assertTrue(viewModel.state.value.assets.isEmpty())
 
-        viewModel.onIntent(TradeMarketsIntent.SearchQueryChanged(""))
+        viewModel.onIntent(TradeMarketsHomeIntent.SearchQueryChanged(""))
         assertEquals(ContentStatus.Ready, viewModel.state.value.listStatus)
         assertEquals(baseList, viewModel.state.value.assets)
 
-        viewModel.onIntent(TradeMarketsIntent.SearchQueryChanged("  aaa "))
+        viewModel.onIntent(TradeMarketsHomeIntent.SearchQueryChanged("  aaa "))
         assertEquals(ContentStatus.Ready, viewModel.state.value.listStatus)
         assertTrue(viewModel.state.value.assets.isEmpty())
         runCurrent()
         assertEquals(2, repository.calls.size)
 
-        viewModel.onIntent(TradeMarketsIntent.SearchQueryChanged("eth"))
+        viewModel.onIntent(TradeMarketsHomeIntent.SearchQueryChanged("eth"))
         advanceTimeBy(300)
         runCurrent()
-        val cache = viewModel.state.value.tickerCache.getValue(TradeMarketsState.Category.All)
+        val cache = viewModel.state.value.tickerCache.getValue(TradeMarketsHomeState.Category.All)
         assertEquals(setOf("", "eth"), cache.keys)
     }
 
@@ -236,14 +238,14 @@ class TradeMarketsViewModelTest {
         runCurrent()
         repository.response = { _, _ -> Result.failure(IllegalStateException("offline")) }
 
-        viewModel.onIntent(TradeMarketsIntent.SearchQueryChanged("doge"))
+        viewModel.onIntent(TradeMarketsHomeIntent.SearchQueryChanged("doge"))
         advanceTimeBy(300)
         runCurrent()
         assertEquals(ContentStatus.Failed, viewModel.state.value.listStatus)
         assertTrue(viewModel.state.value.assets.isEmpty())
 
         repository.response = { _, _ -> Result.success(listOf(ticker("DOGE", "Dogecoin", -1.24))) }
-        viewModel.onIntent(TradeMarketsIntent.RetryClick)
+        viewModel.onIntent(TradeMarketsHomeIntent.RetryClick)
         runCurrent()
         assertEquals(
             listOf(TradeTickerCategory.ALL to "doge", TradeTickerCategory.ALL to "doge"),
@@ -258,41 +260,36 @@ class TradeMarketsViewModelTest {
         val viewModel = createViewModel()
         runCurrent()
 
-        viewModel.onIntent(TradeMarketsIntent.FilterClick)
+        viewModel.onIntent(TradeMarketsHomeIntent.FilterClick)
         assertTrue(viewModel.state.value.isFilterOpen)
-        viewModel.onIntent(TradeMarketsIntent.FilterSelected(TradeMarketsState.Filter.Hot))
-        viewModel.onIntent(TradeMarketsIntent.SortSelected(TradeMarketsState.Sort.ChangeAscending))
+        viewModel.onIntent(TradeMarketsHomeIntent.FilterSelected(TradeMarketsHomeState.Filter.Hot))
+        viewModel.onIntent(TradeMarketsHomeIntent.SortSelected(TradeMarketsHomeState.Sort.ChangeAscending))
         assertEquals(
             listOf("XRP_USDT", "BTC_USDT"),
             viewModel.state.value.visibleAssets.map { it.symbol })
-        viewModel.onIntent(TradeMarketsIntent.SortSelected(TradeMarketsState.Sort.NameAscending))
+        viewModel.onIntent(TradeMarketsHomeIntent.SortSelected(TradeMarketsHomeState.Sort.NameAscending))
         assertEquals(
             listOf("BTC_USDT", "XRP_USDT"),
             viewModel.state.value.visibleAssets.map { it.symbol })
-        viewModel.onIntent(TradeMarketsIntent.FilterDismiss)
+        viewModel.onIntent(TradeMarketsHomeIntent.FilterDismiss)
         assertFalse(viewModel.state.value.isFilterOpen)
 
         viewModel.effect.test {
-            viewModel.onIntent(TradeMarketsIntent.AssetClick("LTC_USDT"))
-            viewModel.onIntent(TradeMarketsIntent.AssetClick("XRP_USDT"))
+            viewModel.onIntent(TradeMarketsHomeIntent.AssetClick("LTC_USDT"))
+            viewModel.onIntent(TradeMarketsHomeIntent.AssetClick("XRP_USDT"))
             assertEquals(
-                TradeMarketsEffect.ShowInfo(
-                    UiText.StringResource(
-                        R.string.market_detail_unavailable,
-                        "XRP_USDT"
-                    )
-                ),
+                TradeMarketsHomeEffect.OpenMarketDetail("XRP_USDT"),
                 awaitItem(),
             )
             expectNoEvents()
         }
 
-        viewModel.onIntent(TradeMarketsIntent.FilterReset)
+        viewModel.onIntent(TradeMarketsHomeIntent.FilterReset)
         assertEquals(viewModel.state.value.assets, viewModel.state.value.visibleAssets)
         assertEquals(1, repository.calls.size)
     }
 
-    private fun createViewModel() = TradeMarketsViewModel(ListMarketTickersUseCase(repository))
+    private fun createViewModel() = TradeMarketsHomeViewModel(ListMarketTickersUseCase(repository))
 
     private class FakeMarketRepository : MarketRepository {
         val calls = mutableListOf<Pair<TradeTickerCategory, String?>>()

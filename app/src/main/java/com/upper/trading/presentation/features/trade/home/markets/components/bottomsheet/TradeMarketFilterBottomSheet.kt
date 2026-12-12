@@ -1,4 +1,4 @@
-package com.upper.trading.presentation.features.trade.markets.components.bottomsheet
+package com.upper.trading.presentation.features.trade.home.markets.components.bottomsheet
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -44,13 +44,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.upper.trading.R
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
-import com.upper.trading.presentation.features.trade.markets.TradeMarketsIntent
-import com.upper.trading.presentation.features.trade.markets.TradeMarketsState
+import com.upper.trading.presentation.features.trade.home.markets.TradeMarketsHomeIntent
+import com.upper.trading.presentation.features.trade.home.markets.TradeMarketsHomeState
 import com.upper.trading.presentation.theme.LocalIsDarkTheme
 import com.upper.trading.presentation.theme.darkMainHeaderColors
 import com.upper.trading.presentation.theme.lightMainHeaderColors
@@ -59,9 +58,9 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun TradeMarketFilterBottomSheet(
-    filter: TradeMarketsState.Filter,
-    sort: TradeMarketsState.Sort,
-    onIntent: (TradeMarketsIntent) -> Unit,
+    filter: TradeMarketsHomeState.Filter,
+    sort: TradeMarketsHomeState.Sort,
+    onIntent: (TradeMarketsHomeIntent) -> Unit,
     sheetState: SheetState? = null,
 ) {
     val resolvedSheetState = sheetState ?: rememberBottomSheetState(
@@ -70,7 +69,7 @@ internal fun TradeMarketFilterBottomSheet(
     )
     val scope = rememberCoroutineScope()
     ModalBottomSheet(
-        onDismissRequest = { onIntent(TradeMarketsIntent.FilterDismiss) },
+        onDismissRequest = { onIntent(TradeMarketsHomeIntent.FilterDismiss) },
         sheetState = resolvedSheetState,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         containerColor = MaterialTheme.colorScheme.surface,
@@ -88,7 +87,7 @@ internal fun TradeMarketFilterBottomSheet(
             onDone = {
                 scope.launch {
                     resolvedSheetState.hide()
-                    onIntent(TradeMarketsIntent.FilterDismiss)
+                    onIntent(TradeMarketsHomeIntent.FilterDismiss)
                 }
             },
             modifier = Modifier.navigationBarsPadding(),
@@ -98,9 +97,9 @@ internal fun TradeMarketFilterBottomSheet(
 
 @Composable
 private fun MarketFilterContent(
-    filter: TradeMarketsState.Filter,
-    sort: TradeMarketsState.Sort,
-    onIntent: (TradeMarketsIntent) -> Unit,
+    filter: TradeMarketsHomeState.Filter,
+    sort: TradeMarketsHomeState.Sort,
+    onIntent: (TradeMarketsHomeIntent) -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -116,8 +115,8 @@ private fun MarketFilterContent(
                 fontWeight = FontWeight.Bold,
             )
             TextButton(
-                enabled = filter != TradeMarketsState.Filter.All || sort != TradeMarketsState.Sort.Default,
-                onClick = { onIntent(TradeMarketsIntent.FilterReset) },
+                enabled = filter != TradeMarketsHomeState.Filter.All || sort != TradeMarketsHomeState.Sort.Default,
+                onClick = { onIntent(TradeMarketsHomeIntent.FilterReset) },
             ) {
                 Text(stringResource(R.string.market_filter_reset), style = MaterialTheme.typography.labelMedium)
             }
@@ -133,7 +132,7 @@ private fun MarketFilterContent(
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                MarketMovementChoices(filter) { onIntent(TradeMarketsIntent.FilterSelected(it)) }
+                MarketMovementChoices(filter) { onIntent(TradeMarketsHomeIntent.FilterSelected(it)) }
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -142,9 +141,9 @@ private fun MarketFilterContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Column(Modifier.selectableGroup()) {
-                    TradeMarketsState.Sort.entries.forEach { option ->
+                    TradeMarketsHomeState.Sort.entries.forEach { option ->
                         MarketSortOption(option.label, selected = option == sort) {
-                            onIntent(TradeMarketsIntent.SortSelected(option))
+                            onIntent(TradeMarketsHomeIntent.SortSelected(option))
                         }
                     }
                 }
@@ -163,8 +162,8 @@ private fun MarketFilterContent(
 
 @Composable
 private fun MarketMovementChoices(
-    selected: TradeMarketsState.Filter,
-    onSelect: (TradeMarketsState.Filter) -> Unit,
+    selected: TradeMarketsHomeState.Filter,
+    onSelect: (TradeMarketsHomeState.Filter) -> Unit,
 ) {
     val colors = if (LocalIsDarkTheme.current) darkMainHeaderColors else lightMainHeaderColors
     FlowRow(
@@ -172,7 +171,7 @@ private fun MarketMovementChoices(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        TradeMarketsState.Filter.entries.forEach { option ->
+        TradeMarketsHomeState.Filter.entries.forEach { option ->
             val isSelected = option == selected
             val background by animateColorAsState(
                 if (isSelected) colors.selectedContainer else colors.controlContainer,
@@ -260,8 +259,8 @@ private fun PreviewTradeMarketFilterBottomSheet() {
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         )
         TradeMarketFilterBottomSheet(
-            filter = TradeMarketsState.Filter.All,
-            sort = TradeMarketsState.Sort.Default,
+            filter = TradeMarketsHomeState.Filter.All,
+            sort = TradeMarketsHomeState.Sort.Default,
             onIntent = {},
             sheetState = previewSheetState,
         )

@@ -1,12 +1,10 @@
-package com.upper.trading.presentation.features.trade.markets
+package com.upper.trading.presentation.features.trade.home.markets
 
 import androidx.lifecycle.viewModelScope
-import com.upper.trading.R
-import com.upper.trading.core.utils.UiText
 import com.upper.trading.domain.usecase.market.ListMarketTickersUseCase
 import com.upper.trading.presentation.model.ContentStatus
 import com.upper.trading.presentation.base.BaseViewModel
-import com.upper.trading.presentation.features.trade.markets.components.toTradeMarketTickerRowModel
+import com.upper.trading.presentation.features.trade.home.markets.components.toTradeMarketTickerRowModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineStart
@@ -16,11 +14,11 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 @HiltViewModel
-internal class TradeMarketsViewModel @Inject constructor(
+internal class TradeMarketsHomeViewModel @Inject constructor(
     private val listMarketTickers: ListMarketTickersUseCase,
-) : BaseViewModel<TradeMarketsState, TradeMarketsIntent, TradeMarketsEffect>(TradeMarketsState()) {
+) : BaseViewModel<TradeMarketsHomeState, TradeMarketsHomeIntent, TradeMarketsHomeEffect>(TradeMarketsHomeState()) {
     private data class TickerRequestKey(
-        val category: TradeMarketsState.Category,
+        val category: TradeMarketsHomeState.Category,
         val query: String,
     )
 
@@ -30,15 +28,15 @@ internal class TradeMarketsViewModel @Inject constructor(
         loadTickers()
     }
 
-    override fun onIntent(intent: TradeMarketsIntent) {
+    override fun onIntent(intent: TradeMarketsHomeIntent) {
         when (intent) {
-            is TradeMarketsIntent.CategoryTabClick -> {
+            is TradeMarketsHomeIntent.CategoryTabClick -> {
                 if (intent.category != currentState.selectedCategory) {
                     loadTickers(category = intent.category)
                 }
             }
 
-            is TradeMarketsIntent.SearchQueryChanged -> {
+            is TradeMarketsHomeIntent.SearchQueryChanged -> {
                 if (intent.value.trim() == currentState.searchQuery.trim()) {
                     setState { copy(searchQuery = intent.value) }
                 } else {
@@ -47,32 +45,28 @@ internal class TradeMarketsViewModel @Inject constructor(
                 }
             }
 
-            TradeMarketsIntent.FilterClick -> setState { copy(isFilterOpen = true) }
-            TradeMarketsIntent.FilterDismiss -> setState { copy(isFilterOpen = false) }
-            is TradeMarketsIntent.FilterSelected -> setState { copy(filter = intent.filter) }
-            is TradeMarketsIntent.SortSelected -> setState { copy(sort = intent.sort) }
-            TradeMarketsIntent.FilterReset -> setState {
-                copy(filter = TradeMarketsState.Filter.All, sort = TradeMarketsState.Sort.Default)
+            TradeMarketsHomeIntent.FilterClick -> setState { copy(isFilterOpen = true) }
+            TradeMarketsHomeIntent.FilterDismiss -> setState { copy(isFilterOpen = false) }
+            is TradeMarketsHomeIntent.FilterSelected -> setState { copy(filter = intent.filter) }
+            is TradeMarketsHomeIntent.SortSelected -> setState { copy(sort = intent.sort) }
+            TradeMarketsHomeIntent.FilterReset -> setState {
+                copy(filter = TradeMarketsHomeState.Filter.All, sort = TradeMarketsHomeState.Sort.Default)
             }
 
-            TradeMarketsIntent.RetryClick -> {
+            TradeMarketsHomeIntent.RetryClick -> {
                 if (currentState.listStatus == ContentStatus.Failed) loadTickers()
             }
 
-            is TradeMarketsIntent.AssetClick -> {
+            is TradeMarketsHomeIntent.AssetClick -> {
                 if (currentState.visibleAssets.any { it.symbol == intent.symbol }) {
-                    sendEffect(
-                        TradeMarketsEffect.ShowInfo(
-                            UiText.StringResource(R.string.market_detail_unavailable, intent.symbol)
-                        )
-                    )
+                    sendEffect(TradeMarketsHomeEffect.OpenMarketDetail(intent.symbol))
                 }
             }
         }
     }
 
     private fun loadTickers(
-        category: TradeMarketsState.Category = currentState.selectedCategory,
+        category: TradeMarketsHomeState.Category = currentState.selectedCategory,
         query: String = currentState.searchQuery,
         debounceMillis: Long = 0L,
     ) {

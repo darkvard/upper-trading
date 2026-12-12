@@ -1,9 +1,9 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class)
 
-package com.upper.trading.presentation.features.trade.services.components
+package com.upper.trading.presentation.features.trade.home.services.components
 
 import com.upper.trading.presentation.components.shimmer.Shimmer
-import com.upper.trading.presentation.features.trade.services.TradeServicesIntent
+import com.upper.trading.presentation.features.trade.home.services.TradeServicesHomeIntent
 import com.upper.trading.presentation.components.layout.SectionColumn
 import com.upper.trading.presentation.components.shimmer.ShimmerSlotText
 import androidx.compose.foundation.background
@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -78,7 +79,7 @@ import com.upper.trading.presentation.theme.red7
 internal fun MarketPulseSection(
     breadth: TradeMarketBreadth?,
     tooltipState: TooltipState,
-    onIntent: (TradeServicesIntent) -> Unit,
+    onIntent: (TradeServicesHomeIntent) -> Unit,
     isLoading: Boolean = false,
 ) {
     SectionColumn(title = stringResource(R.string.services_market_pulse), isLoading = isLoading) {
@@ -90,7 +91,7 @@ internal fun MarketPulseSection(
 private fun MarketPulseCard(
     breadth: TradeMarketBreadth?,
     tooltipState: TooltipState,
-    onIntent: (TradeServicesIntent) -> Unit,
+    onIntent: (TradeServicesHomeIntent) -> Unit,
     isLoading: Boolean = false,
 ) {
     val advancing = breadth?.advancingPercentage
@@ -166,7 +167,7 @@ private fun MarketPulseCard(
                     enableUserInput = false,
                 ) {
                     IconButton(
-                        onClick = { onIntent(TradeServicesIntent.MarketBreadthInfoClick) },
+                        onClick = { onIntent(TradeServicesHomeIntent.MarketBreadthInfoClick) },
                         modifier = Modifier
                             .size(32.dp)
                             .semantics { contentDescription = infoDescription },

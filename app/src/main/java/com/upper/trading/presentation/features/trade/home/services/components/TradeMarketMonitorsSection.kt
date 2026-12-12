@@ -1,8 +1,8 @@
-package com.upper.trading.presentation.features.trade.services.components
+package com.upper.trading.presentation.features.trade.home.services.components
 
 import com.upper.trading.presentation.components.shimmer.Shimmer
-import com.upper.trading.presentation.features.trade.services.TradeServicesIntent
-import com.upper.trading.presentation.features.trade.services.MarketMonitorType
+import com.upper.trading.presentation.features.trade.home.services.TradeServicesHomeIntent
+import com.upper.trading.presentation.features.trade.home.services.MarketMonitorType
 import com.upper.trading.presentation.components.layout.SectionColumn
 import com.upper.trading.presentation.components.shimmer.ShimmerSlotText
 import androidx.compose.foundation.background
@@ -27,7 +27,6 @@ import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.ShowChart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -35,11 +34,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.vector.ImageVector
 import com.upper.trading.presentation.theme.LocalIsDarkTheme
 import com.upper.trading.presentation.theme.purple7
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import com.upper.trading.R
 import com.upper.trading.core.utils.ThemePreviews
@@ -47,7 +46,7 @@ import com.upper.trading.core.utils.TradingPreview
 
 @Composable
 internal fun MarketMonitorsSection(
-    onIntent: (TradeServicesIntent) -> Unit,
+    onIntent: (TradeServicesHomeIntent) -> Unit,
     isLoading: Boolean = false
 ) {
     SectionColumn(
@@ -97,7 +96,7 @@ internal fun MarketMonitorsSection(
                         MonitorCard(monitor, Modifier
                             .weight(1f)
                             .fillMaxHeight(), isLoading) {
-                            onIntent(TradeServicesIntent.MonitorClick(monitor.type))
+                            onIntent(TradeServicesHomeIntent.MonitorClick(monitor.type))
                         }
                     }
                 }
@@ -108,7 +107,7 @@ internal fun MarketMonitorsSection(
 
 private data class MonitorSpec(
     val type: MarketMonitorType,
-    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val icon: ImageVector,
     val titleRes: Int,
     val descriptionRes: Int,
 )

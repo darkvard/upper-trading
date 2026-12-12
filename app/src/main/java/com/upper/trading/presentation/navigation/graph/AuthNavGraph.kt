@@ -10,16 +10,16 @@ import com.upper.trading.presentation.navigation.AppNavKey
 import com.upper.trading.presentation.navigation.AuthNavKey
 import com.upper.trading.presentation.navigation.CardNavKey
 import com.upper.trading.presentation.navigation.MainNavKey
-import com.upper.trading.presentation.navigation.NAV_METADATA_PROGRESS_STEP
 import com.upper.trading.presentation.navigation.Navigator
 import com.upper.trading.presentation.navigation.OtpFlowType
 import com.upper.trading.presentation.navigation.ProfileNavKey
 import com.upper.trading.presentation.navigation.SecurityNavKey
 import com.upper.trading.presentation.navigation.closeStepToHubOrHome
+import com.upper.trading.presentation.navigation.progressStepMetadata
 
 fun EntryProviderScope<AppNavKey>.authGraph(navigator: Navigator<AppNavKey>) {
     entry<AuthNavKey.SignIn>(
-        metadata = { key -> mapOf(NAV_METADATA_PROGRESS_STEP to key.isSkipTransitionAnimation) }
+        metadata = { key -> progressStepMetadata(key.isSkipTransitionAnimation) }
     ) { entry ->
         val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
         AuthSignInRoute(
@@ -42,7 +42,7 @@ fun EntryProviderScope<AppNavKey>.authGraph(navigator: Navigator<AppNavKey>) {
     }
 
     entry<AuthNavKey.ForgotPassword>(
-        metadata = { key -> mapOf(NAV_METADATA_PROGRESS_STEP to key.isSkipTransitionAnimation) }
+        metadata = { key -> progressStepMetadata(key.isSkipTransitionAnimation) }
     ) { key ->
         AuthForgotPasswordRoute(
             onBackClick = { navigator.pop() },
@@ -61,7 +61,7 @@ fun EntryProviderScope<AppNavKey>.authGraph(navigator: Navigator<AppNavKey>) {
     }
 
     entry<AuthNavKey.Otp>(
-        metadata = { key -> mapOf(NAV_METADATA_PROGRESS_STEP to (key.flowType != OtpFlowType.SIGN_IN)) }
+        metadata = { key -> progressStepMetadata(key.flowType != OtpFlowType.SIGN_IN) }
     ) { entry ->
         AuthOtpRoute(
             navKeyOtp = entry,
@@ -112,7 +112,7 @@ fun EntryProviderScope<AppNavKey>.authGraph(navigator: Navigator<AppNavKey>) {
     }
 
     entry<AuthNavKey.CreatePassword>(
-        metadata = { key -> mapOf(NAV_METADATA_PROGRESS_STEP to key.isSkipTransitionAnimation) }
+        metadata = { key -> progressStepMetadata(key.isSkipTransitionAnimation) }
     ) { key ->
         val onPopToOriginalScreen: () -> Unit = {
             repeat(3) {

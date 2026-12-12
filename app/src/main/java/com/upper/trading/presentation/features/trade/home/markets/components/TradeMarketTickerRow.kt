@@ -1,4 +1,4 @@
-package com.upper.trading.presentation.features.trade.markets.components
+package com.upper.trading.presentation.features.trade.home.markets.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -35,9 +35,9 @@ import com.upper.trading.domain.model.TradeTickerItem
 import com.upper.trading.presentation.components.shimmer.LoadingContent
 import com.upper.trading.presentation.components.shimmer.Shimmer
 import com.upper.trading.presentation.components.shimmer.ShimmerSlotText
-import com.upper.trading.presentation.features.trade.markets.TradeMarketsState.ChangeDirection
-import com.upper.trading.presentation.features.trade.markets.TradeMarketsState.TickerIcon
-import com.upper.trading.presentation.features.trade.markets.TradeMarketsState.TickerRow
+import com.upper.trading.presentation.features.trade.home.markets.TradeMarketsHomeState.ChangeDirection
+import com.upper.trading.presentation.features.trade.home.markets.TradeMarketsHomeState.TickerIcon
+import com.upper.trading.presentation.features.trade.home.markets.TradeMarketsHomeState.TickerRow
 import com.upper.trading.presentation.theme.AppColor
 import java.text.DecimalFormat
 import java.text.NumberFormat

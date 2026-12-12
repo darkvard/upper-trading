@@ -1,14 +1,6 @@
 package com.upper.trading.presentation.navigation
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ExitToApp
 import androidx.compose.runtime.Composable
@@ -19,10 +11,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
-import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import androidx.navigation3.ui.defaultPredictivePopTransitionSpec
 import com.upper.trading.R
 import com.upper.trading.core.utils.UiText
 import com.upper.trading.core.utils.findActivity
@@ -37,41 +29,6 @@ import com.upper.trading.presentation.navigation.graph.onboardingGraph
 import com.upper.trading.presentation.navigation.graph.profileGraph
 import com.upper.trading.presentation.navigation.graph.securityGraph
 import com.upper.trading.presentation.navigation.graph.splashGraph
-
-const val NAV_METADATA_PROGRESS_STEP = "is_progress_step"
-const val NAV_METADATA_SETUP_HUB = "is_setup_hub"
-internal const val NAV_METADATA_SPLASH = "is_splash"
-internal val SplashMetadata = mapOf(NAV_METADATA_SPLASH to true)
-
-internal fun Map<String, Any?>.isProgressStep(): Boolean =
-    this[NAV_METADATA_PROGRESS_STEP] == true
-
-internal fun Map<String, Any?>.isSetupHub(): Boolean =
-    this[NAV_METADATA_SETUP_HUB] == true
-
-internal fun Map<String, Any?>.isSplash(): Boolean =
-    this[NAV_METADATA_SPLASH] == true
-
-inline fun <reified K : AppNavKey> EntryProviderScope<AppNavKey>.stepEntry(
-    noinline content: @Composable (K) -> Unit
-) {
-    entry<K>(
-        metadata = mapOf(NAV_METADATA_PROGRESS_STEP to true),
-        content = content
-    )
-}
-
-inline fun <reified K : AppNavKey> EntryProviderScope<AppNavKey>.setupHubEntry(
-    noinline content: @Composable (K) -> Unit
-) {
-    entry<K>(
-        metadata = mapOf(
-            NAV_METADATA_PROGRESS_STEP to true,
-            NAV_METADATA_SETUP_HUB to true
-        ),
-        content = content
-    )
-}
 
 @Composable
 fun AppNavDisplay(
@@ -105,69 +62,17 @@ fun AppNavDisplay(
                 rememberViewModelStoreNavEntryDecorator()
             ),
             transitionSpec = {
-                val isFromSplash = initialState.metadata.isSplash()
-                val isFromSetupHubToSubStep =
-                    initialState.metadata.isSetupHub() && targetState.metadata.isProgressStep()
-                val isStepTransition =
-                    initialState.metadata.isProgressStep() &&
-                        targetState.metadata.isProgressStep()
-
-                when {
-                    isFromSetupHubToSubStep -> {
-                        ContentTransform(
-                            targetContentEnter = slideInHorizontally(tween(320)) { it },
-                            initialContentExit = fadeOut(tween(320), targetAlpha = 0.92f),
-                            targetContentZIndex = 1f
-                        )
-                    }
-                    isFromSplash || isStepTransition -> {
-                        ContentTransform(
-                            targetContentEnter = EnterTransition.None,
-                            initialContentExit = ExitTransition.None
-                        )
-                    }
-                    else -> {
-                        ContentTransform(
-                            targetContentEnter = fadeIn(tween(300)),
-                            initialContentExit = fadeOut(tween(300))
-                        )
-                    }
-                }
-            },
-            popTransitionSpec = {
-                val isBackFromSubStepToSetupHub =
-                    initialState.metadata.isProgressStep() && targetState.metadata.isSetupHub()
-                val isStepTransition =
-                    initialState.metadata.isProgressStep() &&
-                        targetState.metadata.isProgressStep()
-
-                when {
-                    isBackFromSubStepToSetupHub -> {
-                        ContentTransform(
-                            targetContentEnter = fadeIn(tween(320), initialAlpha = 0.92f),
-                            initialContentExit = slideOutHorizontally(tween(320)) { it },
-                            targetContentZIndex = -1f
-                        )
-                    }
-                    isStepTransition -> {
-                        ContentTransform(
-                            targetContentEnter = EnterTransition.None,
-                            initialContentExit = ExitTransition.None
-                        )
-                    }
-                    else -> {
-                        ContentTransform(
-                            targetContentEnter = fadeIn(tween(300)),
-                            initialContentExit = fadeOut(tween(300))
-                        )
-                    }
+                if (initialState.metadata.isSplash()) {
+                    noAnimationContentTransform()
+                } else {
+                    fadeContentTransform()
                 }
             },
             entryProvider = entryProvider {
                 splashGraph(navigator)
                 onboardingGraph(navigator)
                 authGraph(navigator)
-                mainGraph()
+                mainGraph(navigator)
                 profileGraph(navigator)
                 securityGraph(navigator)
                 kycGraph(navigator)

@@ -1,4 +1,4 @@
-package com.upper.trading.presentation.features.trade.markets.components
+package com.upper.trading.presentation.features.trade.home.markets.components
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,8 +29,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,17 +46,17 @@ import com.upper.trading.R
 import com.upper.trading.presentation.model.ContentStatus
 import com.upper.trading.presentation.components.layout.SearchFilterSlots
 import com.upper.trading.presentation.components.shimmer.LoadingContent
-import com.upper.trading.presentation.features.trade.markets.TradeMarketsIntent
-import com.upper.trading.presentation.features.trade.markets.TradeMarketsState
+import com.upper.trading.presentation.features.trade.home.markets.TradeMarketsHomeIntent
+import com.upper.trading.presentation.features.trade.home.markets.TradeMarketsHomeState
 
 private val marketSearchControlSize = 48.dp
 private val marketRowSpacing = 10.dp
 
 @Composable
 internal fun ColumnScope.MarketTickerList(
-    state: TradeMarketsState,
+    state: TradeMarketsHomeState,
     listState: LazyListState,
-    onIntent: (TradeMarketsIntent) -> Unit,
+    onIntent: (TradeMarketsHomeIntent) -> Unit,
 ) {
     val isListLoading = state.listStatus.isLoading()
     when (state.listStatus) {
@@ -72,7 +70,7 @@ internal fun ColumnScope.MarketTickerList(
                 stringResource(R.string.market_list_load_failed),
                 style = MaterialTheme.typography.bodyMedium
             )
-            TextButton(onClick = { onIntent(TradeMarketsIntent.RetryClick) }) {
+            TextButton(onClick = { onIntent(TradeMarketsHomeIntent.RetryClick) }) {
                 Text(stringResource(R.string.retry))
             }
         }
@@ -89,10 +87,10 @@ internal fun ColumnScope.MarketTickerList(
                     Text(
                         text = stringResource(
                             when {
-                                state.searchQuery.isNotBlank() || state.filter != TradeMarketsState.Filter.All ->
+                                state.searchQuery.isNotBlank() || state.filter != TradeMarketsHomeState.Filter.All ->
                                     R.string.market_no_matches
 
-                                state.selectedCategory == TradeMarketsState.Category.Favorites ->
+                                state.selectedCategory == TradeMarketsHomeState.Category.Favorites ->
                                     R.string.market_no_favorites
 
                                 else -> R.string.market_no_tickers
@@ -122,7 +120,7 @@ internal fun ColumnScope.MarketTickerList(
                             items(assets, key = { it.symbol }) { asset ->
                                 TradeMarketTickerRow(
                                     asset,
-                                    onClick = { onIntent(TradeMarketsIntent.AssetClick(asset.symbol)) })
+                                    onClick = { onIntent(TradeMarketsHomeIntent.AssetClick(asset.symbol)) })
                             }
                         }
                         if (hasImeInset) {
