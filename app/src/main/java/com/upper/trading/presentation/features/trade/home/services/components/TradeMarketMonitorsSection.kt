@@ -21,10 +21,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ShowChart
 import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Layers
-import androidx.compose.material.icons.outlined.ShowChart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -63,7 +63,7 @@ internal fun MarketMonitorsSection(
                 ),
                 MonitorSpec(
                     MarketMonitorType.VOLATILITY,
-                    Icons.Outlined.ShowChart,
+                    Icons.AutoMirrored.Outlined.ShowChart,
                     R.string.services_volatility,
                     R.string.services_volatility_description
                 ),

@@ -51,7 +51,7 @@ import com.upper.trading.presentation.theme.LocalIsDarkTheme
 
 @Composable
 internal fun MainRoute(
-    onOpenMarketDetail: (String) -> Unit,
+    onOpenMarketDetail: (symbolId: String, symbol: String, isFavorite: Boolean) -> Unit,
     viewModel: MainViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()

@@ -40,7 +40,7 @@ class NetworkSimulationInterceptor @Inject constructor(
             return chain.proceed(request)
         }
 
-        // 2. Simulate network delay (configurable, 0ms for unit tests)
+        // 2. Apply optional artificial delay for loading-state demos.
         val delayMs = NetworkConfig.simulationDelayMs
         if (delayMs > 0) {
             try {

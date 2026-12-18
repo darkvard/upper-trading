@@ -1,17 +1,17 @@
 package com.upper.trading.domain.storage
 
-import kotlinx.coroutines.flow.Flow
 import com.upper.trading.domain.model.OtpChannel
+import kotlinx.coroutines.flow.Flow
 
 interface UserSessionDataStorage {
-    val accessToken : Flow<String>
+    val accessToken: Flow<String>
+
+    /** Emits the signed-in account ID, or null when no valid account ID is stored. */
+    val userId: Flow<String?>
 
     suspend fun setAccessToken(token: String)
 
-    suspend fun startSession(accessToken: String, refreshToken: String) {
-        setAccessToken(accessToken)
-        setRefreshToken(refreshToken)
-    }
+    suspend fun startSession(accessToken: String, refreshToken: String, userId: String)
 
     val refreshToken: Flow<String>
 

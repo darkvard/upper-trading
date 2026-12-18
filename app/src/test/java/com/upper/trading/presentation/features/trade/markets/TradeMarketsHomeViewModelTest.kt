@@ -1,13 +1,12 @@
 package com.upper.trading.presentation.features.trade.markets
 
 import app.cash.turbine.test
-import com.upper.trading.domain.model.TradeCandleInterval
 import com.upper.trading.domain.model.TradeTickerCategory
 import com.upper.trading.domain.model.TradeTickerItem
-import com.upper.trading.domain.model.TradeServicesOverview
-import com.upper.trading.domain.model.TradeWatchlistSymbolParams
-import com.upper.trading.domain.repository.MarketRepository
-import com.upper.trading.domain.usecase.market.ListMarketTickersUseCase
+import com.upper.trading.domain.model.TradeTradingSymbolRule
+import com.upper.trading.domain.repository.TradingSymbolRepository
+import com.upper.trading.domain.usecase.symbol.ListMarketTickersUseCase
+import com.upper.trading.domain.usecase.symbol.ObserveFavoriteStatesUseCase
 import com.upper.trading.presentation.features.trade.home.markets.TradeMarketsHomeEffect
 import com.upper.trading.presentation.features.trade.home.markets.TradeMarketsHomeIntent
 import com.upper.trading.presentation.features.trade.home.markets.TradeMarketsHomeState
@@ -18,6 +17,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -35,7 +35,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class TradeMarketsHomeViewModelTest {
     private val dispatcher = StandardTestDispatcher()
-    private val repository = FakeMarketRepository()
+    private val repository = FakeTradingSymbolRepository()
 
     @Before
     fun setUp() {
@@ -275,10 +275,9 @@ class TradeMarketsHomeViewModelTest {
         assertFalse(viewModel.state.value.isFilterOpen)
 
         viewModel.effect.test {
-            viewModel.onIntent(TradeMarketsHomeIntent.AssetClick("LTC_USDT"))
-            viewModel.onIntent(TradeMarketsHomeIntent.AssetClick("XRP_USDT"))
+            viewModel.onIntent(TradeMarketsHomeIntent.AssetClick("symbol-xrp", "XRP_USDT"))
             assertEquals(
-                TradeMarketsHomeEffect.OpenMarketDetail("XRP_USDT"),
+                TradeMarketsHomeEffect.OpenMarketDetail("symbol-xrp", "XRP_USDT", false),
                 awaitItem(),
             )
             expectNoEvents()
@@ -289,10 +288,81 @@ class TradeMarketsHomeViewModelTest {
         assertEquals(1, repository.calls.size)
     }
 
-    private fun createViewModel() = TradeMarketsHomeViewModel(ListMarketTickersUseCase(repository))
+    @Test
+    fun favoriteChangesUpdateCachedTickerRows() = runTest(dispatcher) {
+        repository.response = { category, _ ->
+            if (category == TradeTickerCategory.FAVORITES) {
+                Result.success(emptyList())
+            } else {
+                Result.success(
+                    listOf(
+                        ticker("BTC", "Bitcoin", 3.25),
+                        ticker("ETH", "Ethereum", 1.2),
+                    ),
+                )
+            }
+        }
+        val viewModel = createViewModel()
+        runCurrent()
+        assertFalse(viewModel.state.value.assets.first().isFavorite)
 
-    private class FakeMarketRepository : MarketRepository {
+        viewModel.onIntent(
+            TradeMarketsHomeIntent.CategoryTabClick(TradeMarketsHomeState.Category.Favorites),
+        )
+        runCurrent()
+        viewModel.onIntent(
+            TradeMarketsHomeIntent.CategoryTabClick(TradeMarketsHomeState.Category.All),
+        )
+        val listRequestCount = repository.calls.size
+
+        repository.favoriteStates.value = mapOf("symbol-btc" to true)
+        runCurrent()
+
+        assertEquals(listRequestCount, repository.calls.size)
+        assertTrue(viewModel.state.value.assets.first().isFavorite)
+        assertEquals(
+            listOf("symbol-btc"),
+            viewModel.state.value.tickerCache
+                .getValue(TradeMarketsHomeState.Category.Favorites)
+                .getValue("")
+                .map(TradeMarketsHomeState.TickerRow::id),
+        )
+
+        viewModel.onIntent(
+            TradeMarketsHomeIntent.CategoryTabClick(TradeMarketsHomeState.Category.Favorites),
+        )
+        assertEquals(listRequestCount, repository.calls.size)
+        assertEquals(listOf("symbol-btc"), viewModel.state.value.visibleAssets.map { it.id })
+
+        repository.favoriteStates.value = mapOf("symbol-btc" to false)
+        runCurrent()
+
+        assertEquals(listRequestCount, repository.calls.size)
+        assertTrue(viewModel.state.value.visibleAssets.isEmpty())
+        assertEquals(ContentStatus.Ready, viewModel.state.value.listStatus)
+    }
+
+    @Test
+    fun resumingHomeWithinRefreshWindowDoesNotReloadTickers() = runTest(dispatcher) {
+        val viewModel = createViewModel()
+        runCurrent()
+        val listRequestCount = repository.calls.size
+
+        viewModel.onScreenResumed()
+        runCurrent()
+
+        assertEquals(listRequestCount, repository.calls.size)
+        assertEquals(ContentStatus.Ready, viewModel.state.value.listStatus)
+    }
+
+    private fun createViewModel() = TradeMarketsHomeViewModel(
+        ListMarketTickersUseCase(repository),
+        ObserveFavoriteStatesUseCase(repository),
+    )
+
+    private class FakeTradingSymbolRepository : TradingSymbolRepository {
         val calls = mutableListOf<Pair<TradeTickerCategory, String?>>()
+        val favoriteStates = MutableStateFlow<Map<String, Boolean>>(emptyMap())
         var response: suspend (TradeTickerCategory, String?) -> Result<List<TradeTickerItem>> =
             { _, _ ->
                 Result.success(
@@ -312,33 +382,29 @@ class TradeMarketsHomeViewModelTest {
             return response(category, search)
         }
 
-        override suspend fun getServicesOverview(category: TradeTickerCategory): Result<TradeServicesOverview> =
+        override fun observeFavoriteStates() = favoriteStates
+
+        override suspend fun getFavorites(): Map<String, Boolean> = favoriteStates.value
+
+        override suspend fun getFavoriteState(symbolId: String): Boolean? = favoriteStates.value[symbolId]
+
+        override suspend fun setFavorite(symbolId: String, symbol: String, isFavorite: Boolean) =
             error("Unexpected request")
 
-        override suspend fun listTradingSymbolRules() = error("Unexpected request")
-        override suspend fun addWatchlistSymbol(params: TradeWatchlistSymbolParams) =
+        override suspend fun listTradingSymbolRules(): Result<List<TradeTradingSymbolRule>> =
             error("Unexpected request")
 
-        override suspend fun removeWatchlistSymbol(symbol: String) = error("Unexpected request")
-        override suspend fun getSymbolCandles(
-            symbol: String,
-            interval: TradeCandleInterval,
-            limit: Int
-        ) = error("Unexpected request")
-
-        override suspend fun getSymbolOrderBook(symbol: String, depth: Int) =
-            error("Unexpected request")
-
-        override suspend fun getSymbolRecentTrades(symbol: String, limit: Int) =
-            error("Unexpected request")
+        override suspend fun saveTicker(ticker: TradeTickerItem) = error("Unexpected request")
 
         override fun observeWatchlist() = emptyFlow<List<TradeTickerItem>>()
+
         override suspend fun refreshWatchlist() = error("Unexpected request")
     }
 
     private companion object {
         fun ticker(asset: String, name: String, change: Double, isHot: Boolean = false) =
             TradeTickerItem(
+                id = "symbol-${asset.lowercase()}",
                 symbol = "${asset}_USDT",
                 baseAsset = asset,
                 baseName = name,

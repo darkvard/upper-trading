@@ -14,8 +14,8 @@ class AuthLocalDataSourceImpl @Inject constructor(
     override val refreshToken: Flow<String> = userSessionDataStorage.refreshToken
     override val isBiometricEnabled: Flow<Boolean> = userSessionDataStorage.isBiometricEnabled
 
-    override suspend fun saveTokens(accessToken: String, refreshToken: String) {
-        userSessionDataStorage.startSession(accessToken, refreshToken)
+    override suspend fun saveTokens(accessToken: String, refreshToken: String, userId: String) {
+        userSessionDataStorage.startSession(accessToken, refreshToken, userId)
     }
 
     override suspend fun setBiometricEnabled(isEnabled: Boolean) {

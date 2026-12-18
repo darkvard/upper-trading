@@ -23,7 +23,9 @@ val googleWebClientId: String = localProperties.getProperty("GOOGLE_WEB_CLIENT_I
 android {
     namespace = "com.upper.trading"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
@@ -129,6 +131,7 @@ dependencies {
 
     // Vico Charts
     implementation(libs.vico.compose.m3)
+    implementation(libs.lightweightcharts)
 
     // CameraX & ML Kit Face Detection & Text Recognition
     implementation(libs.androidx.camera.core)
@@ -147,4 +150,5 @@ dependencies {
     androidTestImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.turbine)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    implementation(libs.androidx.compose.runtime.tracing)
 }

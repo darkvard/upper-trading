@@ -9,6 +9,7 @@ import com.upper.trading.presentation.base.UiEffect
 import com.upper.trading.presentation.base.UiIntent
 import com.upper.trading.presentation.base.UiState
 import com.upper.trading.presentation.features.trade.home.markets.TradeMarketsHomeState
+import kotlinx.collections.immutable.toPersistentList
 
 @Immutable
 internal data class TradeServicesHomeState(
@@ -49,9 +50,9 @@ internal sealed interface TradeServicesHomeEffect : UiEffect {
 
 internal fun TradeMarketsHomeState.Category.toTickerCategory(): TradeTickerCategory = tickerCategory
 
-internal val servicesCategories = TradeMarketsHomeState.Category.entries.filterNot {
-    it == TradeMarketsHomeState.Category.Favorites
-}
+internal val servicesCategories = TradeMarketsHomeState.Category.entries
+    .filterNot { it == TradeMarketsHomeState.Category.Favorites }
+    .toPersistentList()
 
 internal fun Set<TradeMarketCapability>.supports(capability: TradeMarketCapability): Boolean =
     capability in this

@@ -8,49 +8,51 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import com.upper.trading.core.network.util.tradingResult
-import com.upper.trading.data.local.datasource.TradingCache
-import com.upper.trading.data.local.datastore.TradingCacheSession.Companion.tradingSessionId
 import com.upper.trading.data.local.datastore.UserSessionDataStorageImpl.PreferencesKeys.ACCESS_TOKEN
 import com.upper.trading.data.local.datastore.UserSessionDataStorageImpl.PreferencesKeys.REFRESH_TOKEN
 import com.upper.trading.di.qualifier.IoDispatcher
 import com.upper.trading.di.qualifier.UserSessionDataStore
-import com.upper.trading.domain.storage.UserSessionDataStorage
 import com.upper.trading.domain.model.OtpChannel
+import com.upper.trading.domain.storage.UserSessionDataStorage
 import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import java.util.UUID
-import javax.inject.Inject
-import javax.inject.Provider
 
 class UserSessionDataStorageImpl @Inject constructor(
     @param:UserSessionDataStore private val dataStore: DataStore<Preferences>,
     @param:ApplicationContext private val context: Context,
-    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
-    private val tradingCache: Provider<TradingCache>,
+    @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : UserSessionDataStorage {
 
     override val accessToken: Flow<String>
         get() = dataStore.getPreference(ACCESS_TOKEN, "").flowOn(ioDispatcher)
 
+    override val userId: Flow<String?>
+        get() = dataStore.data
+            .map { preferences ->
+                preferences[PreferencesKeys.USER_ID]
+                    ?.takeIf { !preferences[ACCESS_TOKEN].isNullOrBlank() && it.isNotBlank() }
+            }
+            .distinctUntilChanged()
+            .flowOn(ioDispatcher)
+
     override suspend fun setAccessToken(token: String) = withContext(ioDispatcher) {
         dataStore.setPreference(ACCESS_TOKEN, token)
     }
 
-    override suspend fun startSession(accessToken: String, refreshToken: String) {
+    override suspend fun startSession(accessToken: String, refreshToken: String, userId: String) {
         withContext(ioDispatcher) {
-            var previousSession: String? = null
+            require(userId.isNotBlank()) { "Authenticated session requires a user ID" }
             dataStore.edit { preferences ->
-                previousSession = preferences.tradingSessionId()
                 preferences[ACCESS_TOKEN] = accessToken
                 preferences[REFRESH_TOKEN] = refreshToken
-                preferences[TradingCacheSession.KEY] = UUID.randomUUID().toString()
+                preferences[PreferencesKeys.USER_ID] = userId
             }
-            previousSession?.let { session -> tradingResult { tradingCache.get().deleteSession(session) } }
         }
     }
 
@@ -196,12 +198,10 @@ class UserSessionDataStorageImpl @Inject constructor(
 
     override suspend fun clearSession() {
         withContext(ioDispatcher) {
-            var previousSession: String? = null
             dataStore.edit { preferences ->
-                previousSession = preferences.tradingSessionId()
-                preferences.remove(TradingCacheSession.KEY)
                 preferences.remove(ACCESS_TOKEN)
                 preferences.remove(REFRESH_TOKEN)
+                preferences.remove(PreferencesKeys.USER_ID)
                 preferences.remove(PreferencesKeys.HAS_PASSCODE)
                 preferences.remove(PreferencesKeys.KYC_TIER)
                 preferences.remove(PreferencesKeys.KYC_SELFIE_LOCAL_PATH)
@@ -217,13 +217,13 @@ class UserSessionDataStorageImpl @Inject constructor(
                 preferences.remove(PreferencesKeys.HAS_COMPLETED_CONTACT_STEP)
                 preferences.remove(PreferencesKeys.VERIFIED_CONTACT_CHANNEL)
             }
-            previousSession?.let { session -> tradingResult { tradingCache.get().deleteSession(session) } }
         }
     }
 
     private object PreferencesKeys {
-        val ACCESS_TOKEN = TradingCacheSession.ACCESS_TOKEN
+        val ACCESS_TOKEN = stringPreferencesKey("access_token")
         val REFRESH_TOKEN = stringPreferencesKey("refresh_token")
+        val USER_ID = stringPreferencesKey("user_id")
         val BALANCE_HIDDEN = booleanPreferencesKey("is_balance_hidden")
         val BIOMETRIC_ENABLED = booleanPreferencesKey("is_biometric_enabled")
         val HAS_PASSCODE = booleanPreferencesKey("has_passcode")

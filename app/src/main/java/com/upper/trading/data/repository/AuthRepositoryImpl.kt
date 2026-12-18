@@ -166,7 +166,7 @@ class AuthRepositoryImpl @Inject constructor(
     private suspend fun saveSessionAndMap(response: AuthTokenResponseDto): AuthResult {
         val userProfile = response.user
         profileLocalDataSource.saveProfile(userProfile)
-        localDataSource.saveTokens(response.accessToken, response.refreshToken)
+        localDataSource.saveTokens(response.accessToken, response.refreshToken, userProfile.userId)
         return AuthResult(
             accessToken = response.accessToken,
             refreshToken = response.refreshToken,

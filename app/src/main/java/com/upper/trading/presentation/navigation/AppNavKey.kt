@@ -8,6 +8,17 @@ import kotlinx.serialization.Serializable
 @Serializable
 sealed interface AppNavKey : NavKey
 
+/** Identifies destinations whose background should extend behind the status bar. */
+internal fun AppNavKey.drawsBehindStatusBar(): Boolean = when (this) {
+    SplashNavKey,
+    is KycNavKey.FaceDetector,
+    is KycNavKey.SelfieCamera,
+    is KycNavKey.DocumentScan,
+    is KycNavKey.DocumentCamera -> true
+
+    else -> false
+}
+
 @Serializable
 data object SplashNavKey : AppNavKey
 
@@ -135,5 +146,14 @@ sealed interface MainNavKey : AppNavKey {
     data object Shell : MainNavKey
 
     @Serializable
-    data class MarketDetail(val symbol: String) : MainNavKey
+    data class MarketDetail(
+        val symbolId: String = "",
+        val symbol: String,
+        val isFavorite: Boolean = false,
+    ) : MainNavKey
+
+    @Serializable
+    data class TradingTerminal(
+        val symbol: String,
+    ) : MainNavKey
 }

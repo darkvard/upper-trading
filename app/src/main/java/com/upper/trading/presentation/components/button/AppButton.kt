@@ -15,6 +15,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.StarOutline
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +32,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
@@ -183,7 +188,8 @@ fun IconLabelButton(
                 .background(
                     color = MaterialTheme.colorScheme.primary,
                     shape = RoundedCornerShape(4.dp)
-                ).clickable(
+                )
+                .clickable(
                     interactionSource = interactionSource,
                     indication = null,
                     onClick = onClick
@@ -200,6 +206,38 @@ fun IconLabelButton(
             text = title,
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onBackground
+        )
+    }
+}
+
+@Composable
+fun AppIconButton(
+    imageVector: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    iconSize: Dp = 24.dp,
+    backgroundColor: Color = MaterialTheme.colorScheme.surface,
+    iconTint: Color = MaterialTheme.colorScheme.onBackground,
+    visualSize: Dp = 48.dp,
+    containerShape: Shape = RoundedCornerShape(8.dp),
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    Box(
+        modifier = modifier
+            .size(48.dp)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(Modifier.size(visualSize).background(backgroundColor, containerShape))
+        Icon(
+            imageVector = imageVector,
+            contentDescription = null,
+            tint = iconTint,
+            modifier = Modifier.size(iconSize)
         )
     }
 }
@@ -239,6 +277,14 @@ fun PreviewAppPrimaryButton() {
                 painter = painterResource(R.drawable.ic_camera),
                 title = "Camera",
                 onClick = {}
+            )
+
+            AppIconButton(
+                imageVector = Icons.Rounded.Star,
+                iconTint = AppColor.attention,
+                onClick = {
+
+                }
             )
         }
 

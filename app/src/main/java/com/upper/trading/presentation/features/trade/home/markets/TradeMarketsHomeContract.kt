@@ -18,10 +18,12 @@ internal data class TradeMarketsHomeState(
     val isFilterOpen: Boolean = false,
     val filter: Filter = Filter.All,
     val sort: Sort = Sort.Default,
+    val favoriteStates: Map<String, Boolean> = emptyMap(),
     val tickerCache: Map<Category, Map<String, List<TickerRow>>> = emptyMap(),
 ) : UiState {
     @Immutable
     data class TickerRow(
+        val id: String,
         val symbol: String,
         val baseAsset: String,
         val name: String,
@@ -30,6 +32,7 @@ internal data class TradeMarketsHomeState(
         val quoteAsset: String,
         val change24HPercent: Double,
         val isHot: Boolean,
+        val isFavorite: Boolean,
         val icon: TickerIcon,
     ) {
         val changeDirection: ChangeDirection
@@ -78,7 +81,9 @@ internal data class TradeMarketsHomeState(
     enum class ChangeDirection { Up, Down, Flat }
 
     val assets: List<TickerRow>
-        get() = tickerCache[selectedCategory]?.get(searchQuery.trim()).orEmpty()
+        get() = tickerCache[selectedCategory]?.get(searchQuery.trim()).orEmpty().map { row ->
+            row.copy(isFavorite = favoriteStates[row.id] ?: row.isFavorite)
+        }
 
     val visibleAssets: List<TickerRow>
         get() {
@@ -111,9 +116,9 @@ internal sealed interface TradeMarketsHomeIntent : UiIntent {
     data class SortSelected(val sort: TradeMarketsHomeState.Sort) : TradeMarketsHomeIntent
     data object FilterReset : TradeMarketsHomeIntent
     data object RetryClick : TradeMarketsHomeIntent
-    data class AssetClick(val symbol: String) : TradeMarketsHomeIntent
+    data class AssetClick(val symbolId: String, val symbol: String) : TradeMarketsHomeIntent
 }
 
 internal sealed interface TradeMarketsHomeEffect : UiEffect {
-    data class OpenMarketDetail(val symbol: String) : TradeMarketsHomeEffect
+    data class OpenMarketDetail(val symbolId: String, val symbol: String, val isFavorite: Boolean) : TradeMarketsHomeEffect
 }

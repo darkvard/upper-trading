@@ -6,7 +6,6 @@ import com.upper.trading.domain.model.SpotOrderFilter
 import com.upper.trading.domain.model.SpotOrderItem
 import com.upper.trading.domain.model.SpotOrderPreview
 import com.upper.trading.domain.model.SpotTrade
-import kotlinx.coroutines.flow.Flow
 
 interface SpotRepository {
 
@@ -36,7 +35,4 @@ interface SpotRepository {
         symbol: String? = null
     ): Result<List<SpotTrade>>
 
-    fun observeSpotOrders(): Flow<List<SpotOrderItem>>
-
-    suspend fun refreshSpotOrders(): Result<List<SpotOrderItem>>
 }

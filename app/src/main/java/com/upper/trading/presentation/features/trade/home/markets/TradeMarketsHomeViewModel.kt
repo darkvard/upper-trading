@@ -1,7 +1,8 @@
 package com.upper.trading.presentation.features.trade.home.markets
 
 import androidx.lifecycle.viewModelScope
-import com.upper.trading.domain.usecase.market.ListMarketTickersUseCase
+import com.upper.trading.domain.usecase.symbol.ListMarketTickersUseCase
+import com.upper.trading.domain.usecase.symbol.ObserveFavoriteStatesUseCase
 import com.upper.trading.presentation.model.ContentStatus
 import com.upper.trading.presentation.base.BaseViewModel
 import com.upper.trading.presentation.features.trade.home.markets.components.toTradeMarketTickerRowModel
@@ -11,11 +12,15 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
 @HiltViewModel
 internal class TradeMarketsHomeViewModel @Inject constructor(
     private val listMarketTickers: ListMarketTickersUseCase,
+    private val observeFavoriteStates: ObserveFavoriteStatesUseCase,
 ) : BaseViewModel<TradeMarketsHomeState, TradeMarketsHomeIntent, TradeMarketsHomeEffect>(TradeMarketsHomeState()) {
     private data class TickerRequestKey(
         val category: TradeMarketsHomeState.Category,
@@ -23,9 +28,31 @@ internal class TradeMarketsHomeViewModel @Inject constructor(
     )
 
     private val loadJobs = mutableMapOf<TickerRequestKey, Job>()
+    private val lastSuccessfulLoadAtMillis = mutableMapOf<TickerRequestKey, Long>()
+    private var hasLoadedTickers = false
 
     init {
+        observeFavoriteStates()
+            .distinctUntilChanged()
+            .onEach(::onFavoriteStatesChanged)
+            .launchIn(viewModelScope)
         loadTickers()
+    }
+
+    private fun onFavoriteStatesChanged(favorites: Map<String, Boolean>) {
+        if (favorites == currentState.favoriteStates) return
+        val changedSymbolIds = (currentState.favoriteStates.keys + favorites.keys)
+            .filterTo(mutableSetOf()) { symbolId ->
+                currentState.favoriteStates[symbolId] != favorites[symbolId]
+            }
+        if (changedSymbolIds.isEmpty()) return
+
+        setState {
+            copy(
+                favoriteStates = favorites,
+                tickerCache = tickerCache.updateFavoriteRows(changedSymbolIds, favorites),
+            )
+        }
     }
 
     override fun onIntent(intent: TradeMarketsHomeIntent) {
@@ -58,10 +85,29 @@ internal class TradeMarketsHomeViewModel @Inject constructor(
             }
 
             is TradeMarketsHomeIntent.AssetClick -> {
-                if (currentState.visibleAssets.any { it.symbol == intent.symbol }) {
-                    sendEffect(TradeMarketsHomeEffect.OpenMarketDetail(intent.symbol))
+                currentState.visibleAssets.firstOrNull { it.id == intent.symbolId }?.let { ticker ->
+                    sendEffect(
+                        TradeMarketsHomeEffect.OpenMarketDetail(
+                            symbolId = ticker.id,
+                            symbol = ticker.symbol,
+                            isFavorite = ticker.isFavorite,
+                        ),
+                    )
                 }
             }
+        }
+    }
+
+    fun onScreenResumed() {
+        if (!hasLoadedTickers || currentState.listStatus != ContentStatus.Ready) return
+
+        val requestKey = TickerRequestKey(
+            category = currentState.selectedCategory,
+            query = currentState.searchQuery.trim(),
+        )
+        val lastLoadedAt = lastSuccessfulLoadAtMillis[requestKey] ?: return
+        if (System.currentTimeMillis() - lastLoadedAt >= HOME_TICKER_REFRESH_INTERVAL_MILLIS) {
+            loadTickers(forceReload = true)
         }
     }
 
@@ -69,10 +115,11 @@ internal class TradeMarketsHomeViewModel @Inject constructor(
         category: TradeMarketsHomeState.Category = currentState.selectedCategory,
         query: String = currentState.searchQuery,
         debounceMillis: Long = 0L,
+        forceReload: Boolean = false,
     ) {
         val requestKey = TickerRequestKey(category, query.trim())
         // containsKey also recognizes an empty list as a valid cached result.
-        if (currentState.tickerCache[category]?.containsKey(requestKey.query) == true) {
+        if (!forceReload && currentState.tickerCache[category]?.containsKey(requestKey.query) == true) {
             setState {
                 copy(
                     selectedCategory = category,
@@ -85,12 +132,15 @@ internal class TradeMarketsHomeViewModel @Inject constructor(
 
         // Reuse the exact category/query job if this tab is already loading.
         val isRequestAlreadyRunning = loadJobs[requestKey]?.isActive == true
+        val hasCachedResults = currentState.tickerCache[category]?.containsKey(requestKey.query) == true
         setState {
             copy(
                 selectedCategory = category,
                 searchQuery = query,
                 listStatus = if (listStatus == ContentStatus.InitialLoading) {
                     ContentStatus.InitialLoading
+                } else if (hasCachedResults) {
+                    ContentStatus.Ready
                 } else {
                     ContentStatus.Updating
                 },
@@ -113,6 +163,8 @@ internal class TradeMarketsHomeViewModel @Inject constructor(
                 ensureActive()
                 result.fold(
                     onSuccess = { tickers ->
+                        hasLoadedTickers = true
+                        lastSuccessfulLoadAtMillis[requestKey] = System.currentTimeMillis()
                         val rows = tickers.map { it.toTradeMarketTickerRowModel() }
                         setState {
                             val categoryCache =
@@ -134,7 +186,15 @@ internal class TradeMarketsHomeViewModel @Inject constructor(
                                 selectedCategory == requestKey.category &&
                                 searchQuery.trim() == requestKey.query
                             ) {
-                                copy(listStatus = ContentStatus.Failed)
+                                copy(
+                                    listStatus = if (
+                                        tickerCache[requestKey.category]?.containsKey(requestKey.query) == true
+                                    ) {
+                                        ContentStatus.Ready
+                                    } else {
+                                        ContentStatus.Failed
+                                    },
+                                )
                             } else {
                                 this
                             }
@@ -156,3 +216,41 @@ internal class TradeMarketsHomeViewModel @Inject constructor(
         }
     }
 }
+
+private fun Map<TradeMarketsHomeState.Category, Map<String, List<TradeMarketsHomeState.TickerRow>>>
+    .updateFavoriteRows(
+        changedSymbolIds: Set<String>,
+        favoriteStates: Map<String, Boolean>,
+    ): Map<TradeMarketsHomeState.Category, Map<String, List<TradeMarketsHomeState.TickerRow>>> {
+    val favoriteCategory = TradeMarketsHomeState.Category.Favorites
+    val cachedRowsById = values
+        .asSequence()
+        .flatMap { queryResults -> queryResults.values.asSequence() }
+        .flatten()
+        .distinctBy(TradeMarketsHomeState.TickerRow::id)
+        .associateBy(TradeMarketsHomeState.TickerRow::id)
+    val currentFavoriteQueries = get(favoriteCategory) ?: return this
+
+    val updatedFavoriteQueries = currentFavoriteQueries.mapValues { (query, rows) ->
+        val updatedRows = rows.filterNot { row ->
+            row.id in changedSymbolIds && favoriteStates[row.id] != true
+        }.toMutableList()
+
+        changedSymbolIds.forEach { symbolId ->
+            if (favoriteStates[symbolId] == true && updatedRows.none { it.id == symbolId }) {
+                val row = cachedRowsById[symbolId]
+                if (row != null && row.matchesTickerQuery(query)) updatedRows += row
+            }
+        }
+
+        updatedRows
+    }
+
+    return this + (favoriteCategory to updatedFavoriteQueries)
+}
+
+private fun TradeMarketsHomeState.TickerRow.matchesTickerQuery(query: String): Boolean =
+    query.isBlank() || symbol.contains(query, ignoreCase = true) ||
+        baseAsset.contains(query, ignoreCase = true) || name.contains(query, ignoreCase = true)
+
+private const val HOME_TICKER_REFRESH_INTERVAL_MILLIS = 2 * 60 * 1000L

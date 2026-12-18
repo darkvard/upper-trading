@@ -1,6 +1,8 @@
 package com.upper.trading.presentation.navigation
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ExitToApp
 import androidx.compose.runtime.Composable
@@ -9,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
@@ -37,6 +40,7 @@ fun AppNavDisplay(
     val flowProgress = remember { FlowProgressState() }
     val context = LocalContext.current
     val snackbar = LocalAppState.current.snackbar
+    val drawBehindStatusBar = navigator.backStack.lastOrNull()?.drawsBehindStatusBar() == true
     var lastBackPressTime by remember { mutableLongStateOf(0L) }
 
     // Intercept back when at root screen (Double-back to exit)
@@ -55,6 +59,9 @@ fun AppNavDisplay(
 
     CompositionLocalProvider(LocalFlowProgress provides flowProgress) {
         NavDisplay(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(if (drawBehindStatusBar) Modifier else Modifier.statusBarsPadding()),
             backStack = navigator.backStack,
             onBack = { navigator.pop() },
             entryDecorators = listOf(

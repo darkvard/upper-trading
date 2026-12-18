@@ -16,7 +16,7 @@ interface CardDao {
     @Query("SELECT * FROM linked_cards")
     suspend fun getAllCardsOnce(): List<CardEntity>
 
-    @Query("SELECT EXISTS(SELECT 1 FROM linked_cards WHERE cardFingerprint = :fingerprint AND isVerified = 1)")
+    @Query("SELECT EXISTS(SELECT 1 FROM linked_cards WHERE card_fingerprint = :fingerprint AND is_verified = 1)")
     suspend fun existsByFingerprint(fingerprint: String): Boolean
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

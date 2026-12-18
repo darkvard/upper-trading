@@ -50,6 +50,7 @@ internal fun TradeTickerItem.toTradeMarketTickerRowModel(): TickerRow {
     val normalizedAsset = asset.uppercase(Locale.ROOT)
     val visual = MarketLocalDataSource.visualFor(normalizedAsset)
     return TickerRow(
+        id = id,
         symbol = symbol,
         baseAsset = asset,
         name = baseName.ifBlank { asset },
@@ -58,6 +59,7 @@ internal fun TradeTickerItem.toTradeMarketTickerRowModel(): TickerRow {
         quoteAsset = quoteAsset,
         change24HPercent = change24HPercent,
         isHot = isHot,
+        isFavorite = isFavorite,
         icon = visual.iconRes?.let(TickerIcon::Resource)
             ?: TickerIcon.Letter(
                 value = normalizedAsset.firstOrNull()?.toString() ?: "?",

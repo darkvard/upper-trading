@@ -19,7 +19,9 @@ import com.upper.trading.domain.repository.SecurityRepository
 import com.upper.trading.data.repository.WalletRepositoryImpl
 import com.upper.trading.domain.repository.WalletRepository
 import com.upper.trading.data.repository.MarketRepositoryImpl
+import com.upper.trading.data.repository.TradingSymbolRepositoryImpl
 import com.upper.trading.domain.repository.MarketRepository
+import com.upper.trading.domain.repository.TradingSymbolRepository
 import com.upper.trading.data.repository.SpotRepositoryImpl
 import com.upper.trading.domain.repository.SpotRepository
 import com.upper.trading.data.repository.P2PRepositoryImpl
@@ -95,6 +97,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindMarketRepository(impl: MarketRepositoryImpl): MarketRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindTradingSymbolRepository(impl: TradingSymbolRepositoryImpl): TradingSymbolRepository
 
     @Binds
     @Singleton

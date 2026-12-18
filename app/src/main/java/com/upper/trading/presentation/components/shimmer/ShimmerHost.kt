@@ -12,6 +12,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -144,8 +145,16 @@ internal fun Shimmer(
 ) {
     Box(modifier, contentAlignment = alignment) {
         if (isLoading) {
-            val shimmer = checkNotNull(LocalSharedShimmer.current)
-            Box(placeholderModifier.sharedShimmer(shimmer, shape).clearAndSetSemantics {})
+            val shimmer = LocalSharedShimmer.current
+            if (shimmer == null) {
+                Box(
+                    placeholderModifier
+                        .background(MaterialTheme.colorScheme.surfaceVariant, shape)
+                        .clearAndSetSemantics {},
+                )
+            } else {
+                Box(placeholderModifier.sharedShimmer(shimmer, shape).clearAndSetSemantics {})
+            }
         } else {
             content()
         }

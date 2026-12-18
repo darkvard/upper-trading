@@ -1,8 +1,8 @@
 package com.upper.trading.core.network.engine
 
 import com.upper.trading.core.network.mock.MockMarketData
-import okhttp3.Request
 import javax.inject.Inject
+import okhttp3.Request
 
 class MarketSimulationDispatcher @Inject constructor() {
 
@@ -25,20 +25,77 @@ class MarketSimulationDispatcher @Inject constructor() {
                 ),
             )
 
+        request.matchesSimulationRoute("GET", "markets", "symbols", "*", "detail") -> {
+            val symbol = request.url.pathSegments.getOrNull(4)
+            if (!MockMarketData.hasInstrument(symbol)) {
+                SimulationResult(404, MockMarketData.INSTRUMENT_NOT_FOUND_JSON)
+            } else {
+                SimulationResult(
+                    200,
+                    MockMarketData.marketDetail(
+                        symbol = symbol,
+                        interval = request.url.queryParameter("interval"),
+                        limit = request.url.queryParameter("limit"),
+                        range = request.url.queryParameter("range"),
+                        depth = request.url.queryParameter("depth"),
+                        tradesLimit = request.url.queryParameter("trades_limit"),
+                    ),
+                )
+            }
+        }
+
         request.matchesSimulationRoute("POST", "markets", "watchlist") ->
-            SimulationResult(201, "")
+            SimulationResult(200, "")
 
         request.matchesSimulationRoute("DELETE", "markets", "watchlist", "*") ->
-            SimulationResult(204, "")
+            SimulationResult(200, "")
 
-        request.matchesSimulationRoute("GET", "markets", "symbols", "*", "candles") ->
-            SimulationResult(200, MockMarketData.GET_SYMBOL_CANDLES)
+        request.matchesSimulationRoute("GET", "markets", "symbols", "*", "candles") -> {
+            val symbol = request.url.pathSegments.getOrNull(4)
+            if (!MockMarketData.hasInstrument(symbol)) {
+                SimulationResult(404, MockMarketData.INSTRUMENT_NOT_FOUND_JSON)
+            } else {
+                SimulationResult(
+                    200,
+                    MockMarketData.candles(
+                        symbol = symbol,
+                        interval = request.url.queryParameter("interval"),
+                        limit = request.url.queryParameter("limit"),
+                        range = request.url.queryParameter("range"),
+                    ),
+                )
+            }
+        }
 
-        request.matchesSimulationRoute("GET", "markets", "symbols", "*", "orderbook") ->
-            SimulationResult(200, MockMarketData.GET_SYMBOL_ORDER_BOOK)
+        request.matchesSimulationRoute("GET", "markets", "symbols", "*", "orderbook") -> {
+            val symbol = request.url.pathSegments.getOrNull(4)
+            if (!MockMarketData.hasInstrument(symbol)) {
+                SimulationResult(404, MockMarketData.INSTRUMENT_NOT_FOUND_JSON)
+            } else {
+                SimulationResult(
+                    200,
+                    MockMarketData.orderBook(
+                        symbol = symbol,
+                        depth = request.url.queryParameter("depth"),
+                    ),
+                )
+            }
+        }
 
-        request.matchesSimulationRoute("GET", "markets", "symbols", "*", "trades") ->
-            SimulationResult(200, MockMarketData.GET_SYMBOL_RECENT_TRADES)
+        request.matchesSimulationRoute("GET", "markets", "symbols", "*", "trades") -> {
+            val symbol = request.url.pathSegments.getOrNull(4)
+            if (!MockMarketData.hasInstrument(symbol)) {
+                SimulationResult(404, MockMarketData.INSTRUMENT_NOT_FOUND_JSON)
+            } else {
+                SimulationResult(
+                    200,
+                    MockMarketData.recentTrades(
+                        symbol = symbol,
+                        limit = request.url.queryParameter("limit"),
+                    ),
+                )
+            }
+        }
 
         else -> null
     }

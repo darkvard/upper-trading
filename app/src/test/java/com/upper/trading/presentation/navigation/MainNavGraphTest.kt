@@ -31,7 +31,11 @@ class MainNavGraphTest {
     @Test
     fun marketDetailRestoresSymbolAndPopsToCaller() {
         val caller = CardNavKey.List()
-        val detail = MainNavKey.MarketDetail("BTC_USDT")
+        val detail = MainNavKey.MarketDetail(
+            symbolId = "symbol-crypto-btc-usdt",
+            symbol = "BTC_USDT",
+            isFavorite = true,
+        )
         val navigator = NavigatorImpl(NavBackStack<AppNavKey>(MainNavKey.Shell, caller))
         val provideEntry = entryProvider<AppNavKey> { mainGraph(navigator) }
         val restoredDetail = Json.decodeFromString<AppNavKey>(Json.encodeToString<AppNavKey>(detail))
@@ -47,7 +51,12 @@ class MainNavGraphTest {
     fun marketDetailDefinesMotionForEveryBackPath() {
         val navigator = NavigatorImpl(NavBackStack<AppNavKey>(MainNavKey.Shell))
         val provideEntry = entryProvider<AppNavKey> { mainGraph(navigator) }
-        val metadata = provideEntry(MainNavKey.MarketDetail("BTC_USDT")).metadata
+        val metadata = provideEntry(
+            MainNavKey.MarketDetail(
+                symbolId = "symbol-crypto-btc-usdt",
+                symbol = "BTC_USDT",
+            ),
+        ).metadata
 
         assertTrue(NavDisplay.TransitionKey in metadata)
         assertTrue(NavDisplay.PopTransitionKey in metadata)

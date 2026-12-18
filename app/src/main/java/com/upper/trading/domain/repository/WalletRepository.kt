@@ -9,7 +9,6 @@ import com.upper.trading.domain.model.LedgerPage
 import com.upper.trading.domain.model.PortfolioOverview
 import com.upper.trading.domain.model.PortfolioTimeframe
 import com.upper.trading.domain.model.WalletBalance
-import kotlinx.coroutines.flow.Flow
 
 interface WalletRepository {
 
@@ -48,7 +47,4 @@ interface WalletRepository {
         cursor: String? = null
     ): Result<LedgerPage>
 
-    fun observeWalletBalances(): Flow<List<WalletBalance>>
-
-    suspend fun refreshWalletBalances(): Result<List<WalletBalance>>
 }

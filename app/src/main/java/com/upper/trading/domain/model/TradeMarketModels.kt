@@ -15,6 +15,7 @@ data class TradeTradingSymbolRule(
 )
 
 data class TradeTickerItem(
+    val id: String = "",
     val symbol: String = "",
     val baseAsset: String = "",
     val baseName: String = "",
@@ -27,11 +28,7 @@ data class TradeTickerItem(
     val volume24HQuote: String = "",
     val isHot: Boolean = false,
     val isFavorite: Boolean = false,
-    val assetClass: TradeTickerAssetClass = TradeTickerAssetClass.CRYPTO,
-)
-
-data class TradeWatchlistSymbolParams(
-    val symbol: String,
+    val assetCategory: TradeTickerAssetCategory = TradeTickerAssetCategory.CRYPTO,
 )
 
 data class TradeMarketCandle(
@@ -43,28 +40,87 @@ data class TradeMarketCandle(
     val volume: String = "",
 )
 
+data class TradeMarketDetail(
+    val id: String = "",
+    val symbol: String,
+    val baseAsset: String,
+    val baseName: String,
+    val quoteAsset: String,
+    val marketType: String,
+    val lastPrice: String,
+    val change24HAmount: String,
+    val change24HPercent: String,
+    val high24H: String,
+    val low24H: String,
+    val volume24H: String,
+    val isFavorite: Boolean,
+    val canTrade: Boolean = false,
+    val marketStats: TradeMarketStats,
+    val candles: List<TradeMarketCandle>,
+    val orderBook: TradeOrderBookSnapshot,
+    val recentTrades: List<TradeMarketTrade>,
+    val assetCategory: TradeTickerAssetCategory = TradeTickerAssetCategory.UNKNOWN,
+    val capabilities: Set<TradeMarketCapability> = emptySet(),
+    val priceTickSize: String = "",
+    val pricePrecision: Int = 0,
+    val quantityPrecision: Int = 0,
+    val dailyBaseVolume: String = "",
+    val dailyQuoteVolume: String = "",
+    val statisticsWindow: String = "24H",
+    val statisticsUpdatedAt: String = "",
+    val datasetVersion: String = "",
+    val asOf: String = "",
+    val coverage: TradeMarketCoverage = TradeMarketCoverage(),
+)
+
+data class TradeMarketCoverage(
+    val range: String = "",
+    val interval: String = "",
+    val requestedStart: String = "",
+    val requestedEnd: String = "",
+    val actualStart: String = "",
+    val actualEnd: String = "",
+    val timezone: String = "UTC",
+    val sessionCalendar: String = "",
+    val partialFirstBucket: Boolean = false,
+    val partialLastBucket: Boolean = false,
+    val precedingObservation: String = "",
+    val aggregationPolicy: String = "",
+    val volumeSemantics: String = "UNAVAILABLE",
+)
+
+data class TradeMarketStats(
+    val marketCap: String,
+    val circulatingSupply: String,
+    val marketCapCurrency: String = "",
+    val totalSupply: String = "",
+    val maximumSupply: String = "",
+    val supplyUnit: String = "",
+    val sharesOutstanding: String = "",
+    val source: String = "",
+    val updatedAt: String = "",
+)
+
 data class TradeOrderBookLevel(
     val price: String = "",
     val quantity: String = "",
-    val total: String = "",
-    val depthRatio: Double = 0.0,
 )
 
 data class TradeOrderBookSnapshot(
     val symbol: String = "",
+    val venue: String = "",
+    val snapshotAt: String = "",
     val lastUpdateId: Long = 0L,
-    val lastPrice: String = "",
-    val priceDirection: TradePriceDirection,
-    val localFiatDisplay: String = "",
     val asks: List<TradeOrderBookLevel> = emptyList(),
     val bids: List<TradeOrderBookLevel> = emptyList(),
 )
 
 data class TradeMarketTrade(
     val tradeId: String = "",
+    val instrumentId: String = "",
+    val venue: String = "",
     val price: String = "",
     val quantity: String = "",
-    val total: String = "",
     val takerSide: TradingSide,
     val executedAt: String = "",
 )
@@ -84,7 +140,7 @@ enum class TradeTickerCategory {
     FAVORITES,
 }
 
-enum class TradeTickerAssetClass {
+enum class TradeTickerAssetCategory {
     CRYPTO,
     STOCKS,
     FOREX,
@@ -101,12 +157,7 @@ enum class TradeCandleInterval {
     HOUR_4,
     DAY_1,
     WEEK_1,
-}
-
-enum class TradePriceDirection {
-    UP,
-    DOWN,
-    FLAT,
+    MONTH_1,
 }
 
 data class TradeServicesOverview(
@@ -177,4 +228,5 @@ enum class TradeMarketCapability {
 enum class TradingSide {
     BUY,
     SELL,
+    UNKNOWN,
 }

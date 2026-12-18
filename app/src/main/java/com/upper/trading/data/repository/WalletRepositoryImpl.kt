@@ -1,7 +1,6 @@
 package com.upper.trading.data.repository
 
 import com.upper.trading.core.network.util.tradingResult
-import com.upper.trading.data.local.datasource.TradingCache
 import com.upper.trading.data.remote.datasource.WalletRemoteDataSource
 import com.upper.trading.data.remote.dto.wallet.toDomain
 import com.upper.trading.data.remote.dto.wallet.toDto
@@ -16,12 +15,9 @@ import com.upper.trading.domain.model.PortfolioTimeframe
 import com.upper.trading.domain.model.WalletBalance
 import com.upper.trading.domain.repository.WalletRepository
 import javax.inject.Inject
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 
 class WalletRepositoryImpl @Inject constructor(
     private val remote: WalletRemoteDataSource,
-    private val cache: TradingCache
 ) : WalletRepository {
 
     override suspend fun getPortfolioOverview(
@@ -31,7 +27,7 @@ class WalletRepositoryImpl @Inject constructor(
     }
 
     override suspend fun listWalletBalances(): Result<List<WalletBalance>> = tradingResult {
-        cache.walletBalances { remote.listWalletBalances() }.map { it.toDomain() }
+        remote.listWalletBalances().map { it.toDomain() }
     }
 
     override suspend fun getSingleAssetBalance(
@@ -75,8 +71,4 @@ class WalletRepositoryImpl @Inject constructor(
         remote.listLedgerEntries(asset, cursor).toDomain()
     }
 
-    override fun observeWalletBalances(): Flow<List<WalletBalance>> =
-        cache.observeWalletBalances().map { balances -> balances.map { it.toDomain() } }
-
-    override suspend fun refreshWalletBalances(): Result<List<WalletBalance>> = listWalletBalances()
 }

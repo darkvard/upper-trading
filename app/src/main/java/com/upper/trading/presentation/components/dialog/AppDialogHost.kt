@@ -199,7 +199,7 @@ fun AppDialogHost(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(style.buttonSpacing)
                 ) {
-                    if (hasDismissButton && currentData.dismissName != null) {
+                    if (hasDismissButton) {
                         Box(
                             modifier = Modifier
                                 .weight(1f)

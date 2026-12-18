@@ -66,6 +66,7 @@ class AuthRepositoryImplTest {
         // Verify tokens stored locally
         assertEquals("test_access_token", fakeLocalDataSource.savedAccessToken)
         assertEquals("test_refresh_token", fakeLocalDataSource.savedRefreshToken)
+        assertEquals("user-1", fakeLocalDataSource.savedUserId)
         assertEquals("user@example.com", fakeProfileLocalDataSource.savedProfile?.email)
         assertEquals(listOf("profile", "tokens"), saveEvents)
     }
@@ -190,6 +191,7 @@ class AuthRepositoryImplTest {
     private class FakeAuthLocalDataSource(private val saveEvents: MutableList<String>) : AuthLocalDataSource {
         var savedAccessToken: String = ""
         var savedRefreshToken: String = ""
+        var savedUserId: String = ""
         var isBiometricEnabledValue: Boolean = false
         var deviceIdValue: String = "test_device_id"
         private val _accessTokenFlow = MutableStateFlow("")
@@ -200,10 +202,11 @@ class AuthRepositoryImplTest {
         override val refreshToken: Flow<String> get() = _refreshTokenFlow
         override val isBiometricEnabled: Flow<Boolean> get() = _biometricEnabledFlow
 
-        override suspend fun saveTokens(accessToken: String, refreshToken: String) {
+        override suspend fun saveTokens(accessToken: String, refreshToken: String, userId: String) {
             saveEvents += "tokens"
             savedAccessToken = accessToken
             savedRefreshToken = refreshToken
+            savedUserId = userId
             _accessTokenFlow.value = accessToken
             _refreshTokenFlow.value = refreshToken
         }

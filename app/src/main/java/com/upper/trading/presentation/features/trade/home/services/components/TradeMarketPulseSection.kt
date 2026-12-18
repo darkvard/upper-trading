@@ -142,9 +142,9 @@ private fun MarketPulseCard(
                 Alignment.Center
             ) {
                 TooltipBox(
-                    positionProvider = rememberBreadthTooltipPosition(),
+                    positionProvider = rememberMarketPulseTooltipPosition(),
                     tooltip = {
-                        BreadthTooltip {
+                        MarketPulseTooltip({ Text(stringResource(R.string.services_breadth_title)) }) {
                             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Text(stringResource(R.string.services_breadth_description))
                                 BreadthTooltipRow(
@@ -260,7 +260,7 @@ private fun MarketPulseCard(
 
 /** Keeps the popup inside the horizontal screen gutters when the anchor is near an edge. */
 @Composable
-private fun rememberBreadthTooltipPosition(): PopupPositionProvider {
+internal fun rememberMarketPulseTooltipPosition(): PopupPositionProvider {
     val margin = with(LocalDensity.current) { 16.dp.roundToPx() }
     val position = TooltipDefaults.rememberTooltipPositionProvider(
         TooltipAnchorPosition.Below,
@@ -288,11 +288,15 @@ private fun rememberBreadthTooltipPosition(): PopupPositionProvider {
     }
 }
 
+/** Reusable rich tooltip shell with the Market Pulse anchor arrow and theme colors. */
 @Composable
-private fun TooltipScope.BreadthTooltip(content: @Composable () -> Unit) {
+internal fun TooltipScope.MarketPulseTooltip(
+    title: @Composable () -> Unit,
+    content: @Composable () -> Unit,
+) {
     val windowWidth = LocalWindowInfo.current.containerSize.width
     val maxWidth = with(LocalDensity.current) {
-        (windowWidth.toDp() - 32.dp).coerceIn(1.dp, 320.dp)
+        (windowWidth.toDp() - 32.dp).coerceIn(1.dp, 334.dp)
     }
     val colors = MaterialTheme.colorScheme
     val container = if (LocalIsDarkTheme.current) {
@@ -340,7 +344,7 @@ private fun TooltipScope.BreadthTooltip(content: @Composable () -> Unit) {
                 titleContentColor = colors.onSurface,
                 contentColor = colors.onSurfaceVariant,
             ),
-            title = { Text(stringResource(R.string.services_breadth_title)) },
+            title = title,
             text = content,
         )
     }

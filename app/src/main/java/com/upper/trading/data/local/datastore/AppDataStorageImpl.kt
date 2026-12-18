@@ -14,7 +14,7 @@ import javax.inject.Inject
 
 class AppDataStorageImpl @Inject constructor(
     @param:AppDataStore private val dataStore: DataStore<Preferences>,
-    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : AppDataStorage {
 
     override val isOnboardingCompleted: Flow<Boolean>

@@ -23,10 +23,9 @@ object NetworkConfig {
 
     /**
      * Network simulation delay in milliseconds.
-     * Useful to test loading indicators, shimmer, and animations.
-     * Can be set to 0 in unit tests.
+     * Set above zero only when manually testing loading indicators and shimmer.
      */
-    var simulationDelayMs: Long = 800L
+    var simulationDelayMs: Long = 0L
 
     /**
      * Real production or development Golang API Gateway base URL.

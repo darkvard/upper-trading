@@ -120,7 +120,9 @@ internal fun ColumnScope.MarketTickerList(
                             items(assets, key = { it.symbol }) { asset ->
                                 TradeMarketTickerRow(
                                     asset,
-                                    onClick = { onIntent(TradeMarketsHomeIntent.AssetClick(asset.symbol)) })
+                                    onClick = {
+                                        onIntent(TradeMarketsHomeIntent.AssetClick(asset.id, asset.symbol))
+                                    })
                             }
                         }
                         if (hasImeInset) {

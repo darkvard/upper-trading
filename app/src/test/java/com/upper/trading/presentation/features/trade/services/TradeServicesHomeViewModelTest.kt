@@ -1,17 +1,12 @@
 package com.upper.trading.presentation.features.trade.services
 
-import com.upper.trading.domain.model.TradeCandleInterval
 import com.upper.trading.domain.model.TradeDataCoverage
+import com.upper.trading.domain.model.TradeCandleInterval
 import com.upper.trading.domain.model.TradeMarketBreadth
-import com.upper.trading.domain.model.TradeMarketCandle
-import com.upper.trading.domain.model.TradeMarketTrade
-import com.upper.trading.domain.model.TradeOrderBookSnapshot
+import com.upper.trading.domain.model.TradeMarketDetail
 import com.upper.trading.domain.model.TradePriceReferencePolicy
 import com.upper.trading.domain.model.TradeServicesOverview
 import com.upper.trading.domain.model.TradeTickerCategory
-import com.upper.trading.domain.model.TradeTickerItem
-import com.upper.trading.domain.model.TradeTradingSymbolRule
-import com.upper.trading.domain.model.TradeWatchlistSymbolParams
 import com.upper.trading.domain.repository.MarketRepository
 import com.upper.trading.domain.usecase.market.GetServicesOverviewUseCase
 import com.upper.trading.presentation.features.trade.home.markets.TradeMarketsHomeState
@@ -23,7 +18,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -224,39 +218,24 @@ class TradeServicesHomeViewModelTest {
             return overviewResponse(category)
         }
 
-        override suspend fun listTradingSymbolRules(): Result<List<TradeTradingSymbolRule>> =
-            error("Unexpected request")
-
-        override suspend fun listMarketTickers(
-            category: TradeTickerCategory,
-            search: String?,
-        ): Result<List<TradeTickerItem>> = error("Unexpected request")
-
-        override suspend fun addWatchlistSymbol(params: TradeWatchlistSymbolParams): Result<Unit> =
-            error("Unexpected request")
-
-        override suspend fun removeWatchlistSymbol(symbol: String): Result<Unit> =
-            error("Unexpected request")
+        override suspend fun getMarketDetail(
+            symbol: String,
+            interval: TradeCandleInterval,
+            limit: Int,
+            depth: Int,
+            tradesLimit: Int,
+        ): Result<TradeMarketDetail> = error("Unexpected request")
 
         override suspend fun getSymbolCandles(
             symbol: String,
             interval: TradeCandleInterval,
             limit: Int,
-        ): Result<List<TradeMarketCandle>> = error("Unexpected request")
+        ) = error("Unexpected request")
 
-        override suspend fun getSymbolOrderBook(
-            symbol: String,
-            depth: Int,
-        ): Result<TradeOrderBookSnapshot> = error("Unexpected request")
+        override suspend fun getSymbolOrderBook(symbol: String, depth: Int) =
+            error("Unexpected request")
 
-        override suspend fun getSymbolRecentTrades(
-            symbol: String,
-            limit: Int,
-        ): Result<List<TradeMarketTrade>> = error("Unexpected request")
-
-        override fun observeWatchlist() = emptyFlow<List<TradeTickerItem>>()
-
-        override suspend fun refreshWatchlist(): Result<List<TradeTickerItem>> =
+        override suspend fun getSymbolRecentTrades(symbol: String, limit: Int) =
             error("Unexpected request")
     }
 

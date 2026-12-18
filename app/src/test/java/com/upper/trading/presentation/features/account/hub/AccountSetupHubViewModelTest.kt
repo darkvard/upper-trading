@@ -227,7 +227,9 @@ class AccountSetupHubViewModelTest {
         override val verifiedContactChannel: Flow<OtpChannel?> = MutableStateFlow(null)
         override suspend fun setVerifiedContactChannel(channel: OtpChannel?) {}
         override val accessToken: Flow<String> = MutableStateFlow("")
+        override val userId: Flow<String?> = MutableStateFlow(null)
         override suspend fun setAccessToken(token: String) {}
+        override suspend fun startSession(accessToken: String, refreshToken: String, userId: String) {}
         override val refreshToken: Flow<String> = MutableStateFlow("")
         override suspend fun setRefreshToken(token: String) {}
         override val isBalanceHidden: Flow<Boolean> = MutableStateFlow(false)

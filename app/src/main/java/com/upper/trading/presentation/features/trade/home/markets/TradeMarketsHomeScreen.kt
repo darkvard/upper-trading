@@ -19,6 +19,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.upper.trading.core.utils.ObserveAsEvents
 import com.upper.trading.core.utils.ThemePreviews
 import com.upper.trading.core.utils.TradingPreview
@@ -29,15 +31,21 @@ import com.upper.trading.presentation.features.trade.home.markets.components.Mar
 import com.upper.trading.presentation.features.trade.home.markets.components.MarketTickerList
 import com.upper.trading.presentation.features.trade.home.markets.components.bottomsheet.TradeMarketFilterBottomSheet
 import com.upper.trading.presentation.features.trade.home.markets.components.previewMarketTickers
+import kotlinx.collections.immutable.toPersistentList
+
+private val marketCategoryTabs = TradeMarketsHomeState.Category.entries.toPersistentList()
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun TradeMarketsHomeRoute(
-    onOpenMarketDetail: (String) -> Unit,
+    onOpenMarketDetail: (symbolId: String, symbol: String, isFavorite: Boolean) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TradeMarketsHomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.onScreenResumed()
+    }
     val focusManager = LocalFocusManager.current
     val listState = rememberLazyListState()
     var resetScrollAfterClear by rememberSaveable { mutableStateOf(false) }
@@ -50,7 +58,8 @@ internal fun TradeMarketsHomeRoute(
 
     ObserveAsEvents(viewModel.effect) { effect ->
         when (effect) {
-            is TradeMarketsHomeEffect.OpenMarketDetail -> onOpenMarketDetail(effect.symbol)
+            is TradeMarketsHomeEffect.OpenMarketDetail ->
+                onOpenMarketDetail(effect.symbolId, effect.symbol, effect.isFavorite)
         }
     }
 
@@ -97,7 +106,7 @@ internal fun TradeMarketsScreen(
         ) {
             AppTabLayout(
                 isLoading = isInitialLoading,
-                items = TradeMarketsHomeState.Category.entries,
+                items = marketCategoryTabs,
                 selected = state.selectedCategory,
                 onSelect = { onIntent(TradeMarketsHomeIntent.CategoryTabClick(it)) },
                 label = { stringResource(it.label) },
