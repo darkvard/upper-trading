@@ -17,7 +17,6 @@ import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDe
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import androidx.navigation3.ui.defaultPredictivePopTransitionSpec
 import com.upper.trading.R
 import com.upper.trading.core.utils.UiText
 import com.upper.trading.core.utils.findActivity
@@ -31,11 +30,17 @@ import com.upper.trading.presentation.navigation.graph.kycGraph
 import com.upper.trading.presentation.navigation.graph.onboardingGraph
 import com.upper.trading.presentation.navigation.graph.profileGraph
 import com.upper.trading.presentation.navigation.graph.securityGraph
-import com.upper.trading.presentation.navigation.graph.splashGraph
 
 @Composable
 fun AppNavDisplay(
-    navigator: Navigator<AppNavKey> = rememberAppNavigator(startDestination = SplashNavKey)
+    isOnboardingComplete: Boolean,
+    navigator: Navigator<AppNavKey> = rememberAppNavigator(
+        startDestination = if (isOnboardingComplete) {
+            MainNavKey.Shell
+        } else {
+            OnboardingNavKey.Theme
+        }
+    )
 ) {
     val flowProgress = remember { FlowProgressState() }
     val context = LocalContext.current
@@ -68,15 +73,8 @@ fun AppNavDisplay(
                 rememberSaveableStateHolderNavEntryDecorator(),
                 rememberViewModelStoreNavEntryDecorator()
             ),
-            transitionSpec = {
-                if (initialState.metadata.isSplash()) {
-                    noAnimationContentTransform()
-                } else {
-                    fadeContentTransform()
-                }
-            },
+            transitionSpec = { fadeContentTransform() },
             entryProvider = entryProvider {
-                splashGraph(navigator)
                 onboardingGraph(navigator)
                 authGraph(navigator)
                 mainGraph(navigator)

@@ -17,17 +17,11 @@ import androidx.navigation3.ui.NavDisplay
 
 const val NAV_METADATA_PROGRESS_STEP = "is_progress_step"
 const val NAV_METADATA_SETUP_HUB = "is_setup_hub"
-internal const val NAV_METADATA_SPLASH = "is_splash"
-internal val SplashMetadata = mapOf(NAV_METADATA_SPLASH to true)
-
 internal fun Map<String, Any?>.isProgressStep(): Boolean =
     this[NAV_METADATA_PROGRESS_STEP] == true
 
 internal fun Map<String, Any?>.isSetupHub(): Boolean =
     this[NAV_METADATA_SETUP_HUB] == true
-
-internal fun Map<String, Any?>.isSplash(): Boolean =
-    this[NAV_METADATA_SPLASH] == true
 
 internal inline fun <reified K : AppNavKey> EntryProviderScope<AppNavKey>.stepEntry(
     noinline content: @Composable (K) -> Unit

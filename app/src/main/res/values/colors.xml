@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="splash_background">#613DE4</color>
+    <color name="splash_background">#5D36DC</color>
+    <color name="splash_icon_background">#F2EDFF</color>
 
     <color name="notif_primary">#613DE4</color>
     <color name="notif_card_bg">#FFFFFF</color>

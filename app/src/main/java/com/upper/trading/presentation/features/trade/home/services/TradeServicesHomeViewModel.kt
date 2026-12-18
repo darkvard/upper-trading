@@ -1,5 +1,6 @@
 package com.upper.trading.presentation.features.trade.home.services
 
+import android.os.SystemClock
 import androidx.lifecycle.viewModelScope
 import com.upper.trading.domain.model.TradeServicesOverview
 import com.upper.trading.domain.usecase.market.GetServicesOverviewUseCase
@@ -10,8 +11,11 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+
+private const val MIN_INITIAL_LOADING_DURATION_MS = 300L
 
 @HiltViewModel
 internal class TradeServicesHomeViewModel @Inject constructor(
@@ -103,7 +107,13 @@ internal class TradeServicesHomeViewModel @Inject constructor(
         lateinit var job: Job
         job = viewModelScope.launch(start = CoroutineStart.LAZY) {
             try {
+                val requestStartedAt = SystemClock.elapsedRealtime()
                 val result = getServicesOverview(category.toTickerCategory())
+                if (cached == null) {
+                    val remainingLoadingTime = MIN_INITIAL_LOADING_DURATION_MS -
+                        (SystemClock.elapsedRealtime() - requestStartedAt)
+                    if (remainingLoadingTime > 0L) delay(remainingLoadingTime)
+                }
                 ensureActive()
                 result.fold(
                     onSuccess = { overview ->

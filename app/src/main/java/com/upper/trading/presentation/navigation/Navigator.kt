@@ -61,7 +61,7 @@ class NavigatorImpl<T : NavKey>(override val backStack: NavBackStack<T>) : Navig
 
 @Composable
 fun rememberAppNavigator(
-    startDestination: AppNavKey = SplashNavKey
+    startDestination: AppNavKey = MainNavKey.Shell
 ): Navigator<AppNavKey> {
     val backStack: NavBackStack<AppNavKey> = rememberSerializable(
         serializer = NavBackStackSerializer<AppNavKey>()

@@ -49,7 +49,11 @@ class MainActivity : FragmentActivity() {
     private val viewModel: MainActivityViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        installSplashScreen().apply {
+            setKeepOnScreenCondition {
+                viewModel.state.value.isOnboardingComplete == null
+            }
+        }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
@@ -65,7 +69,11 @@ class MainActivity : FragmentActivity() {
                         color = MaterialTheme.colorScheme.background
                     ) {
                         Box(modifier = Modifier.fillMaxSize()) {
-                            AppNavDisplay()
+                            state.isOnboardingComplete?.let { isOnboardingComplete ->
+                                AppNavDisplay(
+                                    isOnboardingComplete = isOnboardingComplete
+                                )
+                            }
 
                             AppSnackbarHost(
                                 hostState = appState.topSnackbar,

@@ -10,7 +10,7 @@ sealed interface AppNavKey : NavKey
 
 /** Identifies destinations whose background should extend behind the status bar. */
 internal fun AppNavKey.drawsBehindStatusBar(): Boolean = when (this) {
-    SplashNavKey,
+    OnboardingNavKey.Theme,
     is KycNavKey.FaceDetector,
     is KycNavKey.SelfieCamera,
     is KycNavKey.DocumentScan,
@@ -18,9 +18,6 @@ internal fun AppNavKey.drawsBehindStatusBar(): Boolean = when (this) {
 
     else -> false
 }
-
-@Serializable
-data object SplashNavKey : AppNavKey
 
 @Serializable
 sealed interface OnboardingNavKey : AppNavKey {

@@ -108,7 +108,7 @@
 
     <string name="notif_permission_dialog_title">Enable OTP Notifications</string>
     <string name="notif_permission_dialog_desc">Allow notifications to receive your verification code directly on this device.</string>
-    <string name="notif_permission_dialog_confirm">Enable Notifications</string>
+    <string name="notif_permission_dialog_confirm">Enable</string>
     <string name="error_notification_permission_required">Notification permission is required for this feature</string>
     <string name="open_settings">Open Settings</string>
     <string name="notif_permission_settings_desc">Notification permission is disabled. Please enable it in Settings to receive your verification code.</string>
